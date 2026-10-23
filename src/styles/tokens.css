@@ -1,0 +1,164 @@
+/* ============================================================
+   Birthday Film — Design Tokens
+   All values live here. Never hard-code hex/px in components.
+   ============================================================ */
+
+@import "tailwindcss";
+
+/* ── Google Fonts are loaded via next/font in layout.tsx ── */
+
+/* ── Base Palette ───────────────────────────────────────── */
+:root {
+  --color-bg:           #0E0E10;
+  --color-surface:      #F7F2EA;
+  --color-accent:       #B76E79;   /* rose gold — brand / landing */
+  --color-accent-hover: #9C5A64;
+  --color-text-dark:    #F5F1E8;   /* on dark bg */
+  --color-text-light:   #1A1A1A;   /* on light bg */
+  --color-muted:        #7A7670;   /* secondary on cream */
+  --color-overlay:      rgba(14, 14, 16, 0.72);
+  --color-border:       rgba(183, 110, 121, 0.18);
+
+  /* ── Spacing (8px grid) ──────────────────────────────── */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* ── Typography ─────────────────────────────────────── */
+  --type-display-xl: clamp(3rem, 8vw, 4.5rem);     /* 72px desktop */
+  --type-display-lg: clamp(2rem, 6vw, 3.25rem);    /* 52px desktop */
+  --type-display-md: clamp(1.6rem, 4vw, 2.25rem);  /* 36px desktop */
+  --type-body-lg:    1.375rem;  /* 22px */
+  --type-ui-md:      1rem;      /* 16px */
+  --type-ui-sm:      0.8125rem; /* 13px */
+  --type-ui-xs:      0.6875rem; /* 11px */
+
+  /* ── Motion (no linear allowed) ─────────────────────── */
+  --ease-default:    cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-cinematic:  cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out:        cubic-bezier(0.0, 0.0, 0.2, 1);
+
+  /* ── Radius ──────────────────────────────────────────── */
+  --radius-sm:  8px;
+  --radius-md:  16px;
+  --radius-lg:  24px;
+  --radius-xl:  32px;
+
+  /* ── Shadows ─────────────────────────────────────────── */
+  --shadow-card: 0 8px 40px rgba(0, 0, 0, 0.5);
+  --shadow-polaroid: 0 12px 48px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* ══════════════════════════════════════════════════════════
+   THEMES — override --theme-* on [data-theme="..."]
+   ══════════════════════════════════════════════════════════ */
+
+/* Warm Letters (DEFAULT) — amber/antique brass accent */
+[data-theme="warm-letters"],
+:root {
+  --theme-accent:        #B8894F;
+  --theme-accent-hover:  #9A7040;
+  --theme-surface:       #F7F2EA;
+  --theme-shadow:        0 8px 40px rgba(0, 0, 0, 0.5);
+  --theme-tilt-max:      4;         /* degrees, used in JS */
+  --theme-develop-tint:  sepia(0.6) brightness(0.85);
+  --theme-border-color:  rgba(184, 137, 79, 0.2);
+}
+
+/* Cinematic Noir — slate blue accent, cool develop */
+[data-theme="cinematic-noir"] {
+  --theme-accent:        #8A9BAE;
+  --theme-accent-hover:  #6E82A0;
+  --theme-surface:       #E8E8E8;
+  --theme-shadow:        0 8px 48px rgba(0, 0, 0, 0.65);
+  --theme-tilt-max:      1;
+  --theme-develop-tint:  saturate(0.2) brightness(0.8);
+  --theme-border-color:  rgba(138, 155, 174, 0.2);
+}
+
+/* Rose Gold — pink/rose accent, rose-tinted surface */
+[data-theme="rose-gold"] {
+  --theme-accent:        #B76E79;
+  --theme-accent-hover:  #9C5A64;
+  --theme-surface:       #FDF0F2;
+  --theme-shadow:        0 8px 40px rgba(0, 0, 0, 0.45);
+  --theme-tilt-max:      3;
+  --theme-develop-tint:  sepia(0.3) hue-rotate(320deg) brightness(0.9);
+  --theme-border-color:  rgba(183, 110, 121, 0.2);
+}
+
+/* Playful Polaroid — warm peach accent, tape strips */
+[data-theme="playful-polaroid"] {
+  --theme-accent:        #E8A87C;
+  --theme-accent-hover:  #CC8F60;
+  --theme-surface:       #FFFDE7;
+  --theme-shadow:        0 10px 44px rgba(0, 0, 0, 0.4);
+  --theme-tilt-max:      6;
+  --theme-develop-tint:  sepia(0.2) brightness(0.9) saturate(1.1);
+  --theme-border-color:  rgba(232, 168, 124, 0.2);
+}
+
+/* ── Global base styles ──────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  background-color: var(--color-bg);
+  color: var(--color-text-dark);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+/* ── Focus ring (on-brand, not browser default) ─────────── */
+:focus-visible {
+  outline: 2px solid var(--theme-accent, var(--color-accent));
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── Reduced motion ─────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Paper grain overlay utility ────────────────────────── */
+.grain-overlay {
+  position: relative;
+}
+.grain-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+  z-index: 10;
+  border-radius: inherit;
+}
+
+/* ── Safe-area utilities ─────────────────────────────────── */
+.pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.pl-safe { padding-left: env(safe-area-inset-left, 0px); }
+.pr-safe { padding-right: env(safe-area-inset-right, 0px); }

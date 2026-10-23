@@ -1,0 +1,4 @@
+/* Import design tokens first, then Tailwind */
+@import "../styles/tokens.css";
+
+/* Tailwind base is included in tokens.css via @import "tailwindcss" */

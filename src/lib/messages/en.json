@@ -1,0 +1,163 @@
+{
+  "nav": {
+    "createGift": "Create their surprise",
+    "howItWorks": "How it works",
+    "pricing": "Pricing"
+  },
+  "landing": {
+    "headline": "Some birthdays deserve more than a WhatsApp message.",
+    "subtext": "Create a private birthday film they'll remember.",
+    "cta": "Create their surprise",
+    "finalCta": "Make someone feel truly special.",
+    "finalCtaSubtext": "Someone is waiting for this.",
+    "finalCtaButton": "Create their surprise",
+    "pricingNote": "Pay once. No subscription.",
+    "howItWorks": {
+      "overline": "How it works",
+      "step1": {
+        "number": "01",
+        "title": "Add memories",
+        "body": "Write a few lines about what makes them them. Aarav's laugh, the trip to Coorg, the thing Maa always says — the small things that last."
+      },
+      "step2": {
+        "number": "02",
+        "title": "Add photos and a voice note",
+        "body": "Choose up to twelve photos together. Record a voice note if you want them to hear your voice. A quiet nudge from the words you couldn't say."
+      },
+      "step3": {
+        "number": "03",
+        "title": "They receive a private link",
+        "body": "A single link, just for them. No account needed, no notifications. It opens quietly, on their time."
+      },
+      "step4": {
+        "number": "04",
+        "title": "They experience the reveal",
+        "body": "An envelope. Their name. Photos developing like Polaroids. A letter that writes itself. It feels like something held in both hands."
+      }
+    },
+    "demo": {
+      "overline": "See it unfold",
+      "replayLabel": "Watch again"
+    },
+    "pricing": {
+      "overline": "Simple pricing",
+      "title": "One gift. One payment.",
+      "basicFeatures": ["Up to 5 photos", "One theme", "Link active for 30 days"],
+      "premiumFeatures": ["Up to 12 photos", "All four themes", "A voice note from you", "The words, when you need help finding them", "Link active for a year"],
+      "deluxeFeatures": ["Up to 25 photos", "All four themes", "Voice note", "Words when you need them", "Scheduled delivery", "A keepsake to keep", "Link lives forever"]
+    },
+    "footer": {
+      "brandName": "Birthday Film",
+      "privacyNote": "Every film lives on a private link.",
+      "contact": "hello@birthdayfilm.in"
+    }
+  },
+  "tiers": {
+    "basic": {
+      "label": "Basic",
+      "cta": "Start with Basic"
+    },
+    "premium": {
+      "label": "Premium",
+      "badge": "Most chosen",
+      "cta": "Create their surprise"
+    },
+    "deluxe": {
+      "label": "Deluxe",
+      "cta": "Make it unforgettable"
+    }
+  },
+  "studio": {
+    "steps": {
+      "1": {
+        "title": "Who is this for?",
+        "namePlaceholder": "Their name",
+        "relationshipPlaceholder": "How do you know them? (e.g. Maa, best friend, Bhai)",
+        "toneSectionLabel": "What's the mood of this gift?"
+      },
+      "2": {
+        "title": "A few memories",
+        "subtitle": "Help us understand what makes them special to you.",
+        "prompt1": "What's one memory you both always laugh about?",
+        "prompt2": "What do you love most about them?",
+        "prompt3": "What do you want them to never forget?",
+        "charsRemaining": "{n} left"
+      },
+      "3": {
+        "title": "Add your moments",
+        "photoHint": "Add photos of your time together",
+        "photoProgress": "Adding photo {n}…",
+        "photoRemove": "Remove photo",
+        "captionPlaceholder": "A short caption (optional)",
+        "voiceTitle": "A voice note from you",
+        "voiceRecord": "Hold to record",
+        "voiceRetake": "Record again",
+        "voicePlay": "Play back",
+        "voiceSkip": "Skip for now",
+        "premiumVoiceHint": "Voice notes are part of Premium.",
+        "premiumVoiceCta": "Switch to Premium"
+      },
+      "4": {
+        "title": "Choose the mood",
+        "subtitle": "This shapes how the film looks and feels.",
+        "lockedHint": "This theme is part of Premium.",
+        "lockedCta": "Switch to Premium"
+      },
+      "5": {
+        "title": "Seal your gift",
+        "letterLabel": "Write them a letter",
+        "letterPlaceholder": "Start writing…",
+        "aiHelp": "Help me find the words",
+        "aiRegenerating": "Finding the right words…",
+        "aiRegenerate": "Try again",
+        "scheduledLabel": "Deliver on their birthday",
+        "scheduledHint": "The film unlocks on the date you choose.",
+        "nameInPreviewLabel": "Show their name in the link preview",
+        "planChip": "Your gift plan",
+        "changePlan": "Change",
+        "sealCta": "Seal & Publish",
+        "premiumAiHint": "AI letter writing is part of Premium.",
+        "premiumAiCta": "Switch to Premium"
+      }
+    },
+    "preview": {
+      "openButton": "Preview gift",
+      "close": "Close preview"
+    },
+    "reelProgress": {
+      "frameLabel": "Scene {current} of {total}",
+      "builderFrameLabel": "Step {current} of {total}",
+      "sealFrame": "Seal the gift"
+    }
+  },
+  "film": {
+    "envelope": {
+      "tapHint": "Tap to open"
+    },
+    "chapter": {
+      "paused": "Paused",
+      "next": "Next memory",
+      "back": "Previous memory",
+      "photoAlt": "Photo {n}"
+    },
+    "voice": {
+      "play": "Play voice note",
+      "pause": "Pause",
+      "skip": "Skip to letter"
+    },
+    "music": {
+      "play": "Play background music",
+      "mute": "Mute background music"
+    },
+    "finale": {
+      "happyBirthday": "Happy Birthday, {name}",
+      "save": "Save this memory",
+      "create": "Create one for someone",
+      "celebrateAgain": "Celebrate again"
+    }
+  },
+  "errors": {
+    "notFound": "This gift hasn't been sealed yet.",
+    "generic": "Something went wrong. Please try again."
+  }
+}
