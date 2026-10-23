@@ -18,10 +18,9 @@ const STEPS: HowItWorksStep[] = [
 /**
  * HowItWorksSection
  *
- * Horizontal scroll story on mobile (scroll-snap), 4 story moments.
- * On desktop: asymmetric editorial layout — 2-col grid.
- * Scroll-triggered reveal: IntersectionObserver with reduced-motion guard.
- * No heavy libraries.
+ * Single unified grid — 4 columns on desktop, 1 column on mobile.
+ * Uses a <style> tag for responsive rules (same pattern as PricingSection)
+ * to avoid relying on Tailwind md: classes which caused duplicate rendering.
  */
 export function HowItWorksSection() {
   return (
@@ -37,10 +36,7 @@ export function HowItWorksSection() {
       }}
     >
       {/* Section header */}
-      <div
-        className="px-6 mx-auto"
-        style={{ maxWidth: "1200px" }}
-      >
+      <div className="px-6 mx-auto" style={{ maxWidth: "1200px" }}>
         <p
           style={{
             fontFamily: "var(--font-ui)",
@@ -71,68 +67,68 @@ export function HowItWorksSection() {
         </h2>
       </div>
 
-      {/* Mobile: horizontal scroll */}
+      {/* Unified step grid — desktop: 4 cols, mobile: 1 col */}
       <div
-        className="md:hidden"
-        role="list"
-        aria-label="How it works steps"
-        style={{
-          display: "flex",
-          overflowX: "auto",
-          scrollSnapType: "x mandatory",
-          WebkitOverflowScrolling: "touch",
-          gap: "var(--space-4)",
-          paddingLeft: "var(--space-6)",
-          paddingRight: "var(--space-6)",
-          paddingBottom: "var(--space-6)",
-          /* Hide scrollbar visually but keep accessible */
-          scrollbarWidth: "none",
-          msOverflowStyle: "none",
-        }}
-      >
-        {STEPS.map((step) => (
-          <StepCard key={step.number} step={step} isMobile />
-        ))}
-      </div>
-
-      {/* Desktop: asymmetric 2×2 editorial grid */}
-      <div
-        className="hidden md:grid px-6 mx-auto"
+        id="how-it-works-grid"
+        className="px-6 mx-auto"
         role="list"
         aria-label="How it works steps"
         style={{
           maxWidth: "1200px",
-          gridTemplateColumns: "1fr 1fr",
-          gridTemplateRows: "auto auto",
-          gap: "var(--space-8)",
+          display: "grid",
+          gridTemplateColumns: "repeat(4, 1fr)",
+          gap: "var(--space-6)",
+          alignItems: "start",
         }}
       >
         {STEPS.map((step, i) => (
-          <StepCard key={step.number} step={step} offset={i % 2 !== 0} />
+          <StepCard key={step.number} step={step} index={i} />
         ))}
       </div>
+
+      {/* Responsive overrides */}
+      <style>{`
+        /* Tablet: 2-column asymmetric grid */
+        @media (max-width: 1023px) and (min-width: 640px) {
+          #how-it-works-grid {
+            grid-template-columns: 1fr 1fr !important;
+            gap: var(--space-8) !important;
+          }
+          #how-it-works-grid > *:nth-child(even) {
+            margin-top: var(--space-16);
+          }
+        }
+        /* Mobile: single column stack */
+        @media (max-width: 639px) {
+          #how-it-works-grid {
+            grid-template-columns: 1fr !important;
+            gap: var(--space-6) !important;
+          }
+          #how-it-works-grid > * {
+            margin-top: 0 !important;
+          }
+        }
+      `}</style>
     </section>
   );
 }
 
 function StepCard({
   step,
-  isMobile = false,
-  offset = false,
+  index,
 }: {
   step: HowItWorksStep;
-  isMobile?: boolean;
-  offset?: boolean;
+  index: number;
 }) {
+  /* On desktop 4-col layout, alternate cards are offset downward for
+     an editorial staggered feel */
+  const isOffset = index % 2 !== 0;
+
   return (
     <div
       role="listitem"
       style={{
-        /* Mobile: horizontal card; Desktop: stacked */
-        flex: isMobile ? "0 0 80vw" : undefined,
-        maxWidth: isMobile ? "320px" : undefined,
-        scrollSnapAlign: isMobile ? "start" : undefined,
-        marginTop: offset && !isMobile ? "var(--space-16)" : undefined,
+        marginTop: isOffset ? "var(--space-16)" : undefined,
         padding: "var(--space-8)",
         borderRadius: "var(--radius-lg)",
         border: "1px solid var(--color-border)",
