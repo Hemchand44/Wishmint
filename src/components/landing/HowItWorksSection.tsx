@@ -32,6 +32,8 @@ export function HowItWorksSection() {
         paddingTop: "var(--space-24)",
         paddingBottom: "var(--space-24)",
         overflow: "hidden",
+        /* Clears the 64px fixed nav when anchor-linked via #how-it-works */
+        scrollMarginTop: "72px",
       }}
     >
       {/* Section header */}

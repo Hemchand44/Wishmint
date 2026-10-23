@@ -4,6 +4,24 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 
+/*
+ * Height tokens that MUST stay in sync with DemoSectionInner:
+ *
+ * Desktop (≥ lg = 1024px):
+ *   – Section header padding: var(--space-24) top + var(--space-16) bottom
+ *     = 96px + 64px = 160px
+ *   – Sticky scroll region: MOMENTS.length (4) × 100vh = 400vh
+ *   → Total: calc(160px + 400vh)
+ *
+ * Mobile (< lg):
+ *   – No sticky scroll; height is natural content.
+ *   – ScaledPhone at scale 0.78: (879px shell) × 0.78 ≈ 685px
+ *   – Plus section header (~160px), dots, copy, buttons, padding ≈ 300px
+ *   → Reserve 960px as a safe lower bound.
+ */
+const DESKTOP_PLACEHOLDER_HEIGHT = "calc(160px + 400vh)";
+const MOBILE_PLACEHOLDER_HEIGHT = "960px";
+
 // Lazy-load the heavy inner component so it does not affect first paint
 const DemoSectionInner = dynamic(
   () =>
@@ -12,55 +30,31 @@ const DemoSectionInner = dynamic(
     })),
   {
     ssr: false,
-    loading: () => (
-      // Placeholder while the JS bundle loads
-      <div
-        style={{
-          minHeight: "600px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-        aria-hidden="true"
-      >
-        <div
-          style={{
-            width: "270px",
-            height: "480px",
-            borderRadius: "40px",
-            border: "8px solid #1C1C1E",
-            background: "rgba(28,28,30,0.5)",
-            opacity: 0.4,
-            animation: "demoPulse 2s cubic-bezier(0.25, 0.1, 0.25, 1) infinite",
-          }}
-        />
-        <style>{`
-          @keyframes demoPulse {
-            0%, 100% { opacity: 0.4; }
-            50%       { opacity: 0.65; }
-          }
-          @media (prefers-reduced-motion: reduce) {
-            @keyframes demoPulse { 0%, 100% { opacity: 0.4; } }
-          }
-        `}</style>
-      </div>
-    ),
+    // No loading spinner — the outer wrapper already reserves height.
+    loading: () => null,
   }
 );
-
 
 /**
  * DemoSection — lazy-loads DemoSectionInner when the section
  * enters the viewport (IntersectionObserver, ~400px threshold).
  * This keeps the demo's heavy animation/image code out of the
  * critical first-paint bundle.
- * prefersReduced is now read via useReducedMotion hook internally.
+ *
+ * Layout contract:
+ *   • The outer <div id="demo"> always reserves the same height as
+ *     DemoSectionInner (desktop: calc(160px + 400vh), mobile: 960px)
+ *     so nothing below it shifts when the inner component mounts.
+ *   • After mount it dispatches "demo-section-mounted" so any pending
+ *     hash-scroll can re-run once the real height is in place.
  */
 export function DemoSection() {
   const prefersReduced = useReducedMotion();
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [shouldRender, setShouldRender] = useState(false);
+  const [innerMounted, setInnerMounted] = useState(false);
 
+  // Trigger lazy-load when section approaches the viewport
   useEffect(() => {
     const el = sentinelRef.current;
     if (!el) return;
@@ -81,8 +75,94 @@ export function DemoSection() {
     return () => observer.disconnect();
   }, []);
 
+  // Once DemoSectionInner has mounted, fire a custom event so that any
+  // pending hash-scroll (e.g. /#pricing on first load) can re-run after
+  // the real section height has been established.
+  useEffect(() => {
+    if (!shouldRender) return;
+    // Give the dynamic import one frame to paint before signalling
+    const raf = requestAnimationFrame(() => {
+      setInnerMounted(true);
+      window.dispatchEvent(new CustomEvent("demo-section-mounted"));
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [shouldRender]);
+
+  // While the placeholder is showing, reserve the same space the loaded
+  // section will occupy so there is no layout shift.
+  const showPlaceholder = !innerMounted;
+
   return (
-    <div id="demo" ref={sentinelRef}>
+    <div
+      id="demo"
+      ref={sentinelRef}
+      style={showPlaceholder ? undefined : undefined}
+    >
+      {/* Height-reserving placeholder — removed once inner component mounts */}
+      {showPlaceholder && (
+        <>
+          {/* Desktop skeleton */}
+          <div
+            className="hidden lg:flex"
+            style={{
+              minHeight: DESKTOP_PLACEHOLDER_HEIGHT,
+              alignItems: "flex-start",
+              justifyContent: "center",
+              paddingTop: "var(--space-24)",
+            }}
+            aria-hidden="true"
+          >
+            <div
+              style={{
+                width: "270px",
+                height: "634px",
+                borderRadius: "40px",
+                border: "8px solid #1C1C1E",
+                background: "rgba(28,28,30,0.5)",
+                opacity: 0.4,
+                animation: "demoPulse 2s cubic-bezier(0.25, 0.1, 0.25, 1) infinite",
+                marginTop: "var(--space-16)",
+              }}
+            />
+          </div>
+
+          {/* Mobile skeleton */}
+          <div
+            className="lg:hidden"
+            style={{
+              minHeight: MOBILE_PLACEHOLDER_HEIGHT,
+              display: "flex",
+              alignItems: "flex-start",
+              justifyContent: "center",
+              paddingTop: "var(--space-24)",
+            }}
+            aria-hidden="true"
+          >
+            <div
+              style={{
+                width: "270px",
+                height: "534px",
+                borderRadius: "40px",
+                border: "8px solid #1C1C1E",
+                background: "rgba(28,28,30,0.5)",
+                opacity: 0.4,
+                animation: "demoPulse 2s cubic-bezier(0.25, 0.1, 0.25, 1) infinite",
+              }}
+            />
+          </div>
+
+          <style>{`
+            @keyframes demoPulse {
+              0%, 100% { opacity: 0.4; }
+              50%       { opacity: 0.65; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+              @keyframes demoPulse { 0%, 100% { opacity: 0.4; } }
+            }
+          `}</style>
+        </>
+      )}
+
       {shouldRender && <DemoSectionInner prefersReduced={prefersReduced} />}
     </div>
   );

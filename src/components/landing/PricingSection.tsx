@@ -62,42 +62,85 @@ function FadeUp({
   delay?: number;
 }) {
   const prefersReduced = useReducedMotion();
-  const ref = useRef<HTMLDivElement>(null);
-  // If reduced motion, start visible so content is never hidden
-  const [visible, setVisible] = useState(() => prefersReduced);
+  /*
+   * IMPORTANT: ref must be on the INNER div (which has an actual box),
+   * NOT on the outer display:contents div (which has no layout box and
+   * returns zeros from getBoundingClientRect, breaking the in-view check
+   * and making IntersectionObserver never fire).
+   */
+  const innerRef = useRef<HTMLDivElement>(null);
+
+  /*
+   * Cards are VISIBLE by default (SSR-safe: "idle" renders opacity:1).
+   * After mount we check if the card is already on screen:
+   *   – yes → stay "visible", no animation
+   *   – no  → switch to "hidden" start-state, observer reveals on entry
+   */
+  const [animState, setAnimState] = useState<"visible" | "hidden" | "idle">("idle");
 
   useEffect(() => {
-    if (prefersReduced) {
-      const t = setTimeout(() => setVisible(true), 0);
+    // No animation if reduced motion is preferred or observer is unavailable
+    if (prefersReduced || typeof IntersectionObserver === "undefined") {
+      const t = setTimeout(() => setAnimState("visible"), 0);
       return () => clearTimeout(t);
     }
-    const el = ref.current;
-    if (!el) return;
+
+    const el = innerRef.current;
+    if (!el) {
+      const t = setTimeout(() => setAnimState("visible"), 0);
+      return () => clearTimeout(t);
+    }
+
+    // Check if the element (inner div, which has a real box) is already visible
+    const rect = el.getBoundingClientRect();
+    const alreadyVisible = rect.top < window.innerHeight && rect.bottom > 0;
+    if (alreadyVisible) {
+      const t = setTimeout(() => setAnimState("visible"), 0);
+      return () => clearTimeout(t);
+    }
+
+    // Off-screen: set hidden start-state then observe the inner div
+    setAnimState("hidden");
+
     const obs = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setVisible(true);
+          setAnimState("visible");
           obs.disconnect();
         }
       },
-      { rootMargin: "0px 0px -80px 0px" }
+      { rootMargin: "0px 0px 0px 0px" }
     );
     obs.observe(el);
     return () => obs.disconnect();
   }, [prefersReduced]);
 
+  const isHidden = animState === "hidden";
+
   return (
     <div
-      ref={ref}
       style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? "translateY(0)" : "translateY(24px)",
-        transition: prefersReduced
-          ? "none"
-          : `opacity 600ms var(--ease-cinematic) ${delay}ms, transform 600ms var(--ease-cinematic) ${delay}ms`,
+        /* display:contents keeps this wrapper transparent to the grid
+           so align-items:stretch acts directly on the card inside. */
+        display: "contents",
       }}
     >
-      {children}
+      {/* ref lives here — this div has a real layout box */}
+      <div
+        ref={innerRef}
+        style={{
+          opacity: isHidden ? 0 : 1,
+          transform: isHidden ? "translateY(24px)" : "translateY(0)",
+          transition:
+            animState === "idle" || prefersReduced
+              ? "none"
+              : `opacity 600ms var(--ease-cinematic) ${delay}ms, transform 600ms var(--ease-cinematic) ${delay}ms`,
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -112,6 +155,8 @@ export function PricingSection() {
         paddingTop: "var(--space-24)",
         paddingBottom: "var(--space-24)",
         overflow: "hidden",
+        /* Ensure heading clears the 64px fixed nav on anchor navigation */
+        scrollMarginTop: "72px",
       }}
     >
       {/* Header */}
@@ -150,13 +195,16 @@ export function PricingSection() {
 
       {/* Tier grid */}
       <div
+        id="pricing-grid"
         className="px-6 mx-auto"
         style={{
           maxWidth: "1200px",
           display: "grid",
-          gridTemplateColumns: "repeat(3, 1fr)",
+          /* 1fr 1.25fr 1fr: Premium column is 25% wider than side cards */
+          gridTemplateColumns: "1fr 1.25fr 1fr",
           gap: "var(--space-6)",
-          alignItems: "start",
+          /* stretch: both side cards fill the taller one's height */
+          alignItems: "stretch",
         }}
       >
         {TIER_LIST.map((item, i) => (
@@ -188,9 +236,15 @@ export function PricingSection() {
           #pricing-grid {
             grid-template-columns: 1fr !important;
             gap: var(--space-8) !important;
+            align-items: unset !important;
           }
           .pricing-primary-card {
             order: -1;
+          }
+          /* Reset the desktop protrusion so Premium doesn't overflow on mobile */
+          .pricing-primary-wrapper {
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
           }
         }
       `}</style>
@@ -209,6 +263,11 @@ function TierCard({
   const prefersReduced = useReducedMotion();
   const isPrimary = item.isPrimary;
 
+  /*
+   * Premium: wider via grid column, taller via negative vertical margin
+   * (–24px top + bottom). No transform/scale — text stays crisp at any DPR.
+   * flex:1 fills the FadeUp inner div (a flex column).
+   */
   const cardStyle: React.CSSProperties = isPrimary
     ? {
         background: "var(--color-surface)",
@@ -217,13 +276,12 @@ function TierCard({
         display: "flex",
         flexDirection: "column",
         gap: "var(--space-6)",
-        // Slightly taller via more padding and a subtle box shadow
         boxShadow: "0 24px 72px rgba(0,0,0,0.55)",
         position: "relative",
-        // Overlaps sibling cards on desktop
-        marginTop: "-var(--space-8)",
+        marginTop: "-24px",
+        marginBottom: "-24px",
         zIndex: 2,
-        transform: "translateY(-12px)",
+        flex: 1,
       }
     : {
         background: "transparent",
@@ -235,25 +293,37 @@ function TierCard({
         gap: "var(--space-6)",
         position: "relative",
         zIndex: 1,
+        flex: 1,
       };
 
+  /*
+   * Contrast-safe colours on Premium's cream surface (#F7F2EA):
+   *   --color-accent-hover (#9C5A64) ≈ 5.1:1  ✓  (rose text)
+   *   --color-muted-dark   (#5C5652) ≈ 5.3:1  ✓  (grey text)
+   */
   const priceColor = isPrimary
     ? "var(--color-text-light)"
     : "var(--color-text-dark)";
+  /* PREMIUM label — was --color-muted @ 0.55 opacity → ~2:1 fail on cream */
   const labelColor = isPrimary
-    ? "var(--color-muted)"
+    ? "var(--color-muted-dark)"
     : "var(--color-text-dark)";
+  /* Feature lines — was --color-text-light @ 0.65 → ~2.8:1 fail on cream */
   const featureColor = isPrimary
-    ? "var(--color-text-light)"
+    ? "var(--color-muted-dark)"
     : "var(--color-text-dark)";
+  /* MOST CHOSEN badge — was --color-accent @ 0.75 → ~3.2:1 fail on cream */
+  const badgeColor = isPrimary
+    ? "var(--color-accent-hover)"
+    : "var(--color-accent)";
 
   return (
     <article
       aria-label={`${item.label} plan`}
-      className={isPrimary ? "pricing-primary-card" : ""}
+      className={isPrimary ? "pricing-primary-card pricing-primary-wrapper" : ""}
       style={cardStyle}
     >
-      {/* Most chosen — quiet, no badge */}
+      {/* Most chosen — quiet, no badge chip */}
       {item.badge && (
         <p
           style={{
@@ -261,8 +331,8 @@ function TierCard({
             fontSize: "var(--type-ui-xs)",
             letterSpacing: "0.18em",
             textTransform: "uppercase",
-            color: "var(--color-accent)",
-            opacity: 0.75,
+            /* --color-accent-hover on cream ≈ 5.1:1 — passes WCAG AA */
+            color: badgeColor,
             margin: 0,
           }}
         >
@@ -278,23 +348,29 @@ function TierCard({
           letterSpacing: "0.1em",
           textTransform: "uppercase",
           color: labelColor,
-          opacity: isPrimary ? 0.55 : 0.45,
+          /* Token is already contrast-safe; no opacity multiplication on Premium */
+          opacity: isPrimary ? 1 : 0.45,
           margin: 0,
         }}
       >
         {item.label}
       </p>
 
-      {/* Price — large serif */}
+      {/* Price — large serif with lining numerals */}
       <p
         style={{
           fontFamily: "var(--font-display), serif",
-          fontSize: "clamp(3rem, 7vw, 4.5rem)",
+          /* Slightly larger on Premium to reinforce visual hierarchy */
+          fontSize: isPrimary
+            ? "clamp(3.25rem, 7.5vw, 5rem)"
+            : "clamp(3rem, 7vw, 4.5rem)",
           fontWeight: 300,
           lineHeight: 1,
           color: priceColor,
           margin: 0,
           letterSpacing: "-0.02em",
+          /* Lining numerals sit on the cap-height baseline, not old-style */
+          fontVariantNumeric: "lining-nums",
         }}
       >
         <span
@@ -345,7 +421,8 @@ function TierCard({
               fontSize: "var(--type-ui-md)",
               lineHeight: 1.5,
               color: featureColor,
-              opacity: isPrimary ? 0.65 : 0.5,
+              /* Token is contrast-safe; opacity only on dark-bg side cards */
+              opacity: isPrimary ? 1 : 0.5,
             }}
           >
             {f}
@@ -353,7 +430,7 @@ function TierCard({
         ))}
       </ul>
 
-      {/* CTA */}
+      {/* CTA — margin-top:auto pins it to card bottom */}
       <Link
         href={`/studio?tier=${item.id}`}
         style={{
@@ -368,6 +445,7 @@ function TierCard({
           minHeight: "52px",
           padding: "14px 24px",
           textDecoration: "none",
+          marginTop: "auto",
           transition: prefersReduced
             ? "none"
             : "background 220ms var(--ease-default), transform 220ms var(--ease-default), box-shadow 220ms var(--ease-default)",
