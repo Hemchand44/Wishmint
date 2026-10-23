@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 
 // Lazy-load the heavy inner component so it does not affect first paint
 const DemoSectionInner = dynamic(
@@ -47,17 +48,16 @@ const DemoSectionInner = dynamic(
   }
 );
 
-interface DemoSectionProps {
-  prefersReduced: boolean;
-}
 
 /**
  * DemoSection — lazy-loads DemoSectionInner when the section
  * enters the viewport (IntersectionObserver, ~400px threshold).
  * This keeps the demo's heavy animation/image code out of the
  * critical first-paint bundle.
+ * prefersReduced is now read via useReducedMotion hook internally.
  */
-export function DemoSection({ prefersReduced }: DemoSectionProps) {
+export function DemoSection() {
+  const prefersReduced = useReducedMotion();
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [shouldRender, setShouldRender] = useState(false);
 

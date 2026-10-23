@@ -3,10 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import en from "@/lib/messages/en.json";
-
-interface HeroSectionProps {
-  prefersReduced: boolean;
-}
+import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 
 /**
  * HeroSection — Full-screen cinematic hero (100dvh).
@@ -14,7 +11,8 @@ interface HeroSectionProps {
  * Film grain via .grain-overlay utility from tokens.css.
  * prefers-reduced-motion: no orb animation, static layout.
  */
-export function HeroSection({ prefersReduced }: HeroSectionProps) {
+export function HeroSection() {
+  const prefersReduced = useReducedMotion();
   const orbRef = useRef<HTMLDivElement>(null);
 
   // Subtle parallax on mouse move — desktop only, not on reduced motion

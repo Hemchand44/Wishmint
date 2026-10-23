@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
 import { DemoSection } from "@/components/landing/DemoSection";
+import { PricingSection } from "@/components/landing/PricingSection";
+import { FinalCta } from "@/components/landing/FinalCta";
+import { LandingFooter } from "@/components/landing/LandingFooter";
 import en from "@/lib/messages/en.json";
 
 /* ── Page Metadata ──────────────────────────────────────────────────── */
@@ -41,27 +43,14 @@ export const metadata: Metadata = {
   },
 };
 
-/* ── Detect reduced-motion server-side via Sec-CH-Prefers-Reduced-Motion ── */
-async function getPrefersReduced(): Promise<boolean> {
-  try {
-    const h = await headers();
-    const hint = h.get("sec-ch-prefers-reduced-motion");
-    return hint === "reduce";
-  } catch {
-    return false; // client-side components guard themselves
-  }
-}
-
-/* ── Page ─────────────────────────────────────────────────────────── */
-export default async function LandingPage() {
-  const prefersReduced = await getPrefersReduced();
-
+/* ── Page (fully static — no runtime data) ────────────────────────── */
+export default function LandingPage() {
   return (
     <>
       <LandingNav />
       <main id="main-content" tabIndex={-1}>
         {/* 1. Cinematic hero */}
-        <HeroSection prefersReduced={prefersReduced} />
+        <HeroSection />
 
         {/* 2. How it works */}
         <div id="how-it-works">
@@ -69,11 +58,19 @@ export default async function LandingPage() {
         </div>
 
         {/* 3. Interactive demo — lazy-loaded */}
-        <DemoSection prefersReduced={prefersReduced} />
+        <DemoSection />
 
-        {/* Phase (c): Pricing + Final CTA + Footer will follow */}
+        {/* 4. Pricing */}
+        <div id="pricing">
+          <PricingSection />
+        </div>
+
+        {/* 5. Final CTA */}
+        <FinalCta />
       </main>
+
+      {/* 6. Footer */}
+      <LandingFooter />
     </>
   );
 }
-
