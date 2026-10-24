@@ -10,6 +10,7 @@ import {
   useContext,
   useReducer,
   useEffect,
+  useRef,
   ReactNode,
   Dispatch,
 } from "react";
@@ -25,35 +26,39 @@ interface DraftContextValue {
 
 const DraftContext = createContext<DraftContextValue | null>(null);
 
-function loadFromStorage(): DraftState {
+function loadFromStorage(): DraftState | null {
   try {
     const raw = localStorage.getItem(LS_KEY);
-    if (!raw) return EMPTY_DRAFT;
-    const parsed = JSON.parse(raw);
-    return fromPersistedDraft(parsed);
+    if (!raw) return null;
+    return fromPersistedDraft(JSON.parse(raw));
   } catch {
-    return EMPTY_DRAFT;
+    return null;
   }
 }
 
 function saveToStorage(draft: DraftState): void {
   try {
-    const persisted = toPersistedDraft(draft);
-    localStorage.setItem(LS_KEY, JSON.stringify(persisted));
+    localStorage.setItem(LS_KEY, JSON.stringify(toPersistedDraft(draft)));
   } catch {
     // quota exceeded or private browsing — silently ignore
   }
 }
 
 export function DraftProvider({ children }: { children: ReactNode }) {
-  const [draft, dispatch] = useReducer(draftReducer, EMPTY_DRAFT, () => {
-    // On server: return empty; hydration will fix on client mount
-    if (typeof window === "undefined") return EMPTY_DRAFT;
-    return loadFromStorage();
-  });
+  // First render must match the server: always start empty.
+  const [draft, dispatch] = useReducer(draftReducer, EMPTY_DRAFT);
+  const hydrated = useRef(false);
 
-  // Persist on every change (debounced to avoid excessive writes)
+  // After mount, load the saved draft (client only).
   useEffect(() => {
+    const stored = loadFromStorage();
+    if (stored) dispatch({ type: "RESET", draft: stored });
+    hydrated.current = true;
+  }, []);
+
+  // Persist changes (debounced), but never before the saved draft is loaded.
+  useEffect(() => {
+    if (!hydrated.current) return;
     const t = setTimeout(() => saveToStorage(draft), 400);
     return () => clearTimeout(t);
   }, [draft]);
