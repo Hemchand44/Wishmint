@@ -1,0 +1,442 @@
+"use client";
+
+// Birthday Film — Gift Studio Step 3: Add your moments
+
+import { useEffect, useRef, useState } from "react";
+import en from "@/lib/messages/en.json";
+import { useDraft } from "@/lib/studio/DraftContext";
+import {
+  TIERS,
+  TierId,
+  CAPTION_MAX_CHARS,
+  PHOTO_MAX_BYTES,
+  VOICE_MAX_DURATION_SECONDS,
+} from "@/lib/config/pricing";
+import { THEMES } from "@/lib/config/themes";
+
+interface Step3Props {
+  onNext: () => void;
+  onBack: () => void;
+}
+
+const NEXT_TIER: Record<TierId, TierId | null> = {
+  basic: "premium",
+  premium: "deluxe",
+  deluxe: null,
+};
+
+function newId(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
+  return `p_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/** Same id always gives the same tilt, within the theme's max angle. */
+function seededTilt(id: string, max: number): number {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
+  const n = (Math.abs(h) % 1000) / 1000;
+  return Math.round((n * 2 - 1) * max * 10) / 10;
+}
+
+function formatTime(total: number): string {
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+const CSS = `
+.s3-drop{width:100%;display:flex;flex-direction:column;align-items:center;gap:var(--space-2);
+  padding:var(--space-8);border:2px dashed rgba(255,255,255,0.18);border-radius:var(--radius-lg);
+  background:transparent;color:var(--color-text-dark);cursor:pointer;min-height:44px;
+  font-family:var(--font-ui);transition:border-color 200ms var(--ease-default),background 200ms var(--ease-default)}
+.s3-drop:hover,.s3-drop-on{border-color:var(--color-accent);background:var(--color-overlay)}
+.s3-drop small{opacity:.55;font-size:var(--type-ui-xs)}
+.s3-note{margin-top:var(--space-3);font-family:var(--font-ui);font-size:var(--type-ui-sm);color:var(--color-text-dark);opacity:.75;
+  display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center}
+.s3-desk{list-style:none;margin:var(--space-6) 0 0;padding:var(--space-6);display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--space-6);
+  background:var(--color-overlay);border-radius:var(--radius-lg)}
+.s3-item{display:flex;flex-direction:column;gap:var(--space-2);cursor:grab}
+.s3-pol{padding:8px 8px 10px;border-radius:4px}
+.s3-img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
+.s3-develop{animation:s3dev 2000ms var(--ease-default) both}
+@keyframes s3dev{from{filter:sepia(.85) brightness(.5)}to{filter:none}}
+.s3-cap{margin:8px 0 0;min-height:1.2em;text-align:center;font-style:italic;font-size:var(--type-ui-sm);
+  color:var(--color-text-light);font-family:var(--font-display),var(--font-display-deva),serif}
+.s3-input{width:100%;min-height:44px;padding:0 var(--space-3);border-radius:var(--radius-md,8px);
+  border:1px solid rgba(255,255,255,0.18);background:transparent;color:var(--color-text-dark);
+  font-family:var(--font-ui);font-size:var(--type-ui-sm)}
+.s3-row{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.s3-mini{flex:1;min-height:44px;padding:0 var(--space-3);border-radius:999px;border:1px solid rgba(255,255,255,0.18);
+  background:transparent;color:var(--color-text-dark);font-family:var(--font-ui);font-size:var(--type-ui-xs);cursor:pointer}
+.s3-mini:disabled{opacity:.35;cursor:default}
+.s3-voice{margin-top:var(--space-12);padding:var(--space-6);border-radius:var(--radius-lg);border:1px solid var(--color-border)}
+.s3-ring{width:72px;height:72px;border-radius:50%;border:2px solid var(--color-accent);background:transparent;
+  color:var(--color-accent);cursor:pointer;display:grid;place-items:center}
+.s3-ring-on{animation:s3pulse 1600ms var(--ease-default) infinite}
+@keyframes s3pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--color-accent) 45%,transparent)}100%{box-shadow:0 0 0 20px transparent}}
+@media (prefers-reduced-motion:reduce){.s3-develop,.s3-ring-on{animation:none}}
+`;
+
+export function Step3Moments({ onNext, onBack }: Step3Props) {
+  const s = (en.studio.steps as Record<string, Record<string, string>>)["3"];
+  const m = en.studio.moments;
+  const { draft, dispatch } = useDraft();
+  const tier = TIERS[draft.tierId];
+  const theme = THEMES[draft.themeId];
+  const nextTierId = NEXT_TIER[draft.tierId];
+
+  const fileRef = useRef<HTMLInputElement>(null);
+  const dragFrom = useRef<number | null>(null);
+  const [notice, setNotice] = useState<"limit" | "skipped" | null>(null);
+  const [dropActive, setDropActive] = useState(false);
+
+  // voice recorder
+  const [recording, setRecording] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [micError, setMicError] = useState(false);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const elapsedRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      if (timerRef.current) clearInterval(timerRef.current);
+      const r = recorderRef.current;
+      if (r) {
+        r.onstop = null;
+        if (r.state === "recording") r.stop();
+      }
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
+
+  // ── photos ────────────────────────────────────────────────
+  function addFiles(files: FileList | File[]) {
+    const room = tier.photos - draft.photos.length;
+    let added = 0;
+    let skipped = false;
+    let limitHit = false;
+    for (const f of Array.from(files)) {
+      if (!f.type.startsWith("image/") || f.size > PHOTO_MAX_BYTES) {
+        skipped = true;
+        continue;
+      }
+      if (added >= room) {
+        limitHit = true;
+        break;
+      }
+      const id = newId();
+      dispatch({
+        type: "ADD_PHOTO",
+        photo: {
+          id,
+          objectUrl: URL.createObjectURL(f),
+          caption: "",
+          tilt: seededTilt(id, theme.tiltMax),
+          developed: false,
+        },
+      });
+      added++;
+    }
+    setNotice(limitHit ? "limit" : skipped ? "skipped" : null);
+  }
+
+  function removePhoto(id: string, url: string) {
+    URL.revokeObjectURL(url);
+    dispatch({ type: "REMOVE_PHOTO", id });
+    setNotice(null);
+  }
+
+  function move(from: number, to: number) {
+    if (to < 0 || to >= draft.photos.length) return;
+    dispatch({ type: "MOVE_PHOTO", fromIndex: from, toIndex: to });
+  }
+
+  // ── voice note ────────────────────────────────────────────
+  function stopRecording() {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    const r = recorderRef.current;
+    if (r && r.state === "recording") r.stop();
+  }
+
+  async function startRecording() {
+    setMicError(false);
+    if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      setMicError(true);
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      const mime = ["audio/webm", "audio/mp4"].find((t) => MediaRecorder.isTypeSupported(t));
+      const r = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      chunksRef.current = [];
+      elapsedRef.current = 0;
+      setElapsed(0);
+      r.ondataavailable = (e) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+      r.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunksRef.current, { type: r.mimeType || "audio/webm" });
+        dispatch({
+          type: "SET_VOICE_NOTE",
+          voiceNote: {
+            objectUrl: URL.createObjectURL(blob),
+            durationSeconds: Math.max(1, elapsedRef.current),
+          },
+        });
+        setRecording(false);
+      };
+      recorderRef.current = r;
+      r.start();
+      setRecording(true);
+      timerRef.current = setInterval(() => {
+        elapsedRef.current += 1;
+        setElapsed(elapsedRef.current);
+        if (elapsedRef.current >= VOICE_MAX_DURATION_SECONDS) stopRecording();
+      }, 1000);
+    } catch {
+      setMicError(true);
+    }
+  }
+
+  function retake() {
+    if (draft.voiceNote) URL.revokeObjectURL(draft.voiceNote.objectUrl);
+    dispatch({ type: "SET_VOICE_NOTE", voiceNote: null });
+    setElapsed(0);
+  }
+
+  const introStyle = {
+    fontFamily: "var(--font-ui)",
+    fontSize: "var(--type-ui-sm)",
+    color: "var(--color-text-dark)",
+    opacity: 0.55,
+    marginBottom: "var(--space-8)",
+  } as const;
+
+  return (
+    <section aria-labelledby="step3-heading" className="step-section">
+      <style>{CSS}</style>
+      <h2 id="step3-heading" className="step-heading">
+        {s.title}
+      </h2>
+      <p style={introStyle}>{m.intro}</p>
+
+      {/* Photos */}
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        onChange={(e) => {
+          if (e.target.files) addFiles(e.target.files);
+          e.target.value = "";
+        }}
+      />
+      <button
+        type="button"
+        className={`s3-drop${dropActive ? " s3-drop-on" : ""}`}
+        onClick={() => fileRef.current?.click()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDropActive(true);
+        }}
+        onDragLeave={() => setDropActive(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDropActive(false);
+          if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+        }}
+      >
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <path d="M21 15l-5-5L5 21" />
+        </svg>
+        <span>{m.dropLabel}</span>
+        <small>{m.dropHint.replace("{count}", String(tier.photos))}</small>
+      </button>
+
+      {notice && (
+        <p className="s3-note" role="status">
+          <span>
+            {notice === "limit"
+              ? m.limitNote.replace("{count}", String(tier.photos))
+              : m.skippedNote}
+          </span>
+          {notice === "limit" && nextTierId && (
+            <button
+              type="button"
+              className="studio-ghost-btn"
+              onClick={() => dispatch({ type: "SET_TIER", tierId: nextTierId })}
+            >
+              {m.switchTo.replace("{tier}", TIERS[nextTierId].label)}
+            </button>
+          )}
+        </p>
+      )}
+
+      {draft.photos.length === 0 ? (
+        <p style={{ ...introStyle, marginTop: "var(--space-6)", marginBottom: 0 }}>{m.emptyDesk}</p>
+      ) : (
+        <ul className="s3-desk" aria-label={m.deskLabel}>
+          {draft.photos.map((p, i) => (
+            <li
+              key={p.id}
+              className="s3-item"
+              draggable
+              onDragStart={() => {
+                dragFrom.current = i;
+              }}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                const from = dragFrom.current;
+                dragFrom.current = null;
+                if (from !== null && from !== i) {
+                  dispatch({ type: "MOVE_PHOTO", fromIndex: from, toIndex: i });
+                }
+              }}
+            >
+              <div
+                className="s3-pol"
+                style={{
+                  background: theme.surface,
+                  boxShadow: theme.shadow,
+                  transform: `rotate(${p.tilt}deg)`,
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={p.objectUrl}
+                  alt={p.caption || `Photo ${i + 1}`}
+                  className={p.developed ? "s3-img" : "s3-img s3-develop"}
+                  draggable={false}
+                  onAnimationEnd={() => dispatch({ type: "SET_PHOTO_DEVELOPED", id: p.id })}
+                />
+                <p className="s3-cap">{p.caption}</p>
+              </div>
+              <input
+                type="text"
+                className="s3-input"
+                value={p.caption}
+                maxLength={CAPTION_MAX_CHARS}
+                placeholder={m.captionPlaceholder}
+                aria-label={`${m.captionLabel} (${i + 1})`}
+                onChange={(e) =>
+                  dispatch({ type: "SET_PHOTO_CAPTION", id: p.id, caption: e.target.value })
+                }
+              />
+              <div className="s3-row">
+                <button type="button" className="s3-mini" disabled={i === 0}
+                  aria-label={`${m.earlier}: ${i + 1}`} onClick={() => move(i, i - 1)}>
+                  {m.earlier}
+                </button>
+                <button type="button" className="s3-mini" disabled={i === draft.photos.length - 1}
+                  aria-label={`${m.later}: ${i + 1}`} onClick={() => move(i, i + 1)}>
+                  {m.later}
+                </button>
+                <button type="button" className="s3-mini"
+                  aria-label={`${m.remove}: ${i + 1}`} onClick={() => removePhoto(p.id, p.objectUrl)}>
+                  {m.remove}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {/* Voice note */}
+      <div className="s3-voice">
+        <h3 style={{
+          fontFamily: "var(--font-display), var(--font-display-deva), serif",
+          fontSize: "var(--type-display-md)", fontWeight: 400, color: "var(--color-text-dark)", margin: 0
+        }}>
+          {m.voiceTitle}
+        </h3>
+
+        {!tier.voice ? (
+          <div style={{ marginTop: "var(--space-4)" }}>
+            <p style={{ ...introStyle, marginBottom: "var(--space-3)" }}>
+              <strong>{m.voiceLocked}.</strong> {m.voiceLockedHint}
+            </p>
+            <button type="button" className="studio-ghost-btn"
+              onClick={() => dispatch({ type: "SET_TIER", tierId: "premium" })}>
+              {m.switchTo.replace("{tier}", TIERS.premium.label)}
+            </button>
+          </div>
+        ) : (
+          <div style={{
+            marginTop: "var(--space-4)", display: "flex", flexDirection: "column",
+            alignItems: "center", gap: "var(--space-3)"
+          }}>
+            <p style={{ ...introStyle, marginBottom: 0, alignSelf: "flex-start" }}>{m.voiceIntro}</p>
+
+            {draft.voiceNote ? (
+              <>
+                {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+                <audio controls src={draft.voiceNote.objectUrl} style={{ width: "100%" }} />
+                <button type="button" className="studio-ghost-btn" onClick={retake}>
+                  {m.voiceRetake} ({formatTime(draft.voiceNote.durationSeconds)})
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className={`s3-ring${recording ? " s3-ring-on" : ""}`}
+                  onClick={recording ? stopRecording : startRecording}
+                  aria-label={recording ? m.voiceStop : m.voiceStart}
+                >
+                  {recording ? (
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <rect x="6" y="6" width="12" height="12" rx="2" />
+                    </svg>
+                  ) : (
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="9" y="3" width="6" height="12" rx="3" />
+                      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                    </svg>
+                  )}
+                </button>
+                <p role="status" style={{ ...introStyle, marginBottom: 0 }}>
+                  {recording
+                    ? `${m.voiceRecording} ${formatTime(elapsed)} / ${formatTime(VOICE_MAX_DURATION_SECONDS)}`
+                    : m.voiceStart}
+                </p>
+              </>
+            )}
+            {micError && (
+              <p role="alert" style={{ ...introStyle, marginBottom: 0 }}>{m.voiceMicError}</p>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div style={{ marginTop: "var(--space-8)", display: "flex", gap: "var(--space-3)", alignItems: "center" }}>
+        <button id="step3-back" onClick={onBack} className="studio-ghost-btn" aria-label="Back to step 2">
+          Back
+        </button>
+        <button id="step3-next" onClick={onNext} className="studio-primary-btn" style={{ flex: 1 }}>
+          Continue
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"
+            style={{ marginLeft: "var(--space-2)" }}>
+            <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2"
+              strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </section>
+  );
+}

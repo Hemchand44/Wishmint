@@ -42,9 +42,27 @@
     "pricing": {
       "overline": "Simple pricing",
       "title": "One gift. One payment.",
-      "basicFeatures": ["Up to 5 photos", "One theme", "Link active for 30 days"],
-      "premiumFeatures": ["Up to 12 photos", "All four themes", "A voice note from you", "The words, when you need help finding them", "Link active for a year"],
-      "deluxeFeatures": ["Up to 25 photos", "All four themes", "Voice note", "Words when you need them", "Scheduled delivery", "A keepsake to keep", "Link lives forever"]
+      "basicFeatures": [
+        "Up to 5 photos",
+        "One theme",
+        "Link active for 30 days"
+      ],
+      "premiumFeatures": [
+        "Up to 12 photos",
+        "All four themes",
+        "A voice note from you",
+        "The words, when you need help finding them",
+        "Link active for a year"
+      ],
+      "deluxeFeatures": [
+        "Up to 25 photos",
+        "All four themes",
+        "Voice note",
+        "Words when you need them",
+        "Scheduled delivery",
+        "A keepsake to keep",
+        "Link lives forever"
+      ]
     },
     "footer": {
       "brandName": "Birthday Film",
@@ -68,6 +86,43 @@
     }
   },
   "studio": {
+    "moments": {
+      "intro": "Add photos of your time together. They appear as Polaroids inside the film.",
+      "dropLabel": "Drop your favourite photos here, or tap to choose",
+      "dropHint": "Up to {count} photos on your plan",
+      "deskLabel": "Your photos, in the order they will appear",
+      "emptyDesk": "Your first Polaroid will appear here.",
+      "captionLabel": "A few words for this moment",
+      "captionPlaceholder": "Goa, 2023",
+      "earlier": "Earlier",
+      "later": "Later",
+      "remove": "Remove",
+      "limitNote": "Your plan holds up to {count} photos.",
+      "skippedNote": "Some files could not be added. Please choose photos under 10 MB.",
+      "switchTo": "Switch to {tier}",
+      "voiceTitle": "A message in your own voice",
+      "voiceIntro": "Optional. Up to 2 minutes. Say what you would say if you were there.",
+      "voiceStart": "Start recording",
+      "voiceStop": "Stop",
+      "voiceRetake": "Record again",
+      "voiceRecording": "Recording",
+      "voiceMicError": "We could not reach your microphone. Check your browser permission and try again.",
+      "voiceLocked": "This is part of Premium",
+      "voiceLockedHint": "A voice note makes the film feel like you are in the room."
+    },
+    "mood": {
+      "lockedNote": "This is part of Premium",
+      "suggested": "Suggested for {tone}",
+      "switchTo": "Switch to Premium",
+      "previewName": "Aarav",
+      "forLabel": "For {name}",
+      "descriptions": {
+        "warm-letters": "Soft paper and quiet warmth.",
+        "cinematic-noir": "Cool, still and dramatic.",
+        "rose-gold": "Tender, romantic, a little glow.",
+        "playful-polaroid": "Tilted photos and tape. Light and fun."
+      }
+    },
     "steps": {
       "1": {
         "title": "Who is this for?",
