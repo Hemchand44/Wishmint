@@ -4,6 +4,12 @@
     "howItWorks": "How it works",
     "pricing": "Pricing"
   },
+  "publicFilm": {
+    "voiceKicker": "Just for you",
+    "voiceTitle": "A message, in their own voice",
+    "continue": "Continue",
+    "keepsakeLine": "Happy Birthday"
+  },
   "landing": {
     "headline": "Some birthdays deserve more than a WhatsApp message.",
     "subtext": "Create a private birthday film they'll remember.",
