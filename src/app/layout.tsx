@@ -37,18 +37,37 @@ const notoSansDevanagari = Noto_Sans_Devanagari({
 
 export const metadata: Metadata = {
   title: {
-    default: "Birthday Film — Create a private birthday gift they'll remember",
-    template: "%s | Birthday Film",
+    default: "WishMint — Create a private birthday gift they'll remember",
+    template: "%s | WishMint",
   },
   description:
     "Create a private birthday film for someone special. Photos, a handwritten letter, and a voice note — sealed in a cinematic experience just for them.",
+
+  applicationName: "WishMint",
+
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000"
   ),
   openGraph: {
     type: "website",
-    siteName: "Birthday Film",
+    url: "https://wishmint.in/",
+    siteName: "WishMint",
+    title: "WishMint | Personalized Digital Surprises",
+    description:
+      "Your feelings, beautifully expressed. Create a digital surprise for someone special.",
+    images: ["/og-image.png"],
   },
+
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+    },
+  },
+
   twitter: {
     card: "summary_large_image",
   },

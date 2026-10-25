@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { MusicToggle } from "@/components/film/MusicToggle";
 import { DemoShell } from "../_components/DemoShell";
 
 export default function MusicToggleDemo() {

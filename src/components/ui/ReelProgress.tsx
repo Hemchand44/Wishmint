@@ -46,8 +46,6 @@ export function ReelProgress({
 }: ReelProgressProps) {
   const stripRef = useRef<HTMLDivElement>(null);
 
-  // On mobile with >8 frames, only show current ± 2
-  const MOBILE_WINDOW = 2;
 
   const getFrameLabel = useCallback(
     (i: number) => {

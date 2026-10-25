@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ThemeSwitcher, useTheme } from "@/components/ui/ThemeSwitcher";
-import { ThemeId, THEME_ORDER, THEMES, DEFAULT_THEME } from "@/lib/config/themes";
+import { ThemeId, THEMES, DEFAULT_THEME } from "@/lib/config/themes";
 
 const COMPONENTS = [
   { slug: "cinematic-button",    label: "CinematicButton",    location: "ui/",     desc: "Primary, ghost, and text variants" },

@@ -172,9 +172,16 @@ function FinaleScreen({
   prefersReduced: boolean;
 }) {
   const [nameIn, setNameIn] = useState(false);
+  const [prevVisible, setPrevVisible] = useState(visible);
+  if (visible !== prevVisible) {
+    setPrevVisible(visible);
+    if (!visible) {
+      setNameIn(false);
+    }
+  }
 
   useEffect(() => {
-    if (!visible) { setNameIn(false); return; }
+    if (!visible) return;
     const t = setTimeout(
       () => setNameIn(true),
       prefersReduced ? 0 : 300
@@ -312,19 +319,19 @@ export function DemoSectionInner({ prefersReduced }: DemoSectionInnerProps) {
     touchStartX.current = null;
   };
 
-  const goNext = useCallback(() => {
+  const goNext = () => {
     setMoment((m) => {
       const i = MOMENTS.findIndex((x) => x.id === m);
       return MOMENTS[Math.min(MOMENTS.length - 1, i + 1)].id;
     });
-  }, []);
+  };
 
-  const goPrev = useCallback(() => {
+  const goPrev = () => {
     setMoment((m) => {
       const i = MOMENTS.findIndex((x) => x.id === m);
       return MOMENTS[Math.max(0, i - 1)].id;
     });
-  }, []);
+  };
 
   // ── Envelope tap opens → advance to polaroid after 700ms ─────────
   const handleEnvelopeOpen = useCallback(() => {

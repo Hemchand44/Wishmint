@@ -1,0 +1,82 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Tier, theme and tone are plain strings validated in code
+// (values come from src/lib/config/pricing.ts and themes.ts).
+
+model Gift {
+  id                   String    @id @default(cuid())
+  slug                 String    @unique            // random, unguessable (nanoid, made in code)
+  editTokenHash        String    @unique            // sha256 of the draft edit token, never the token itself
+  status               String    @default("draft")  // "draft" | "sealed"
+  tier                 String    @default("premium")
+
+  recipientName        String    @default("")
+  relationship         String    @default("")
+  birthdayDate         DateTime? @db.Date
+  tone                 String?
+  memory1              String    @default("")
+  memory2              String    @default("")
+  memory3              String    @default("")
+
+  theme                String    @default("warm-letters")
+  letter               String    @default("")
+  lang                 String    @default("en")
+  aiRegenerationsUsed  Int       @default(0)
+  scheduledFor         DateTime? @db.Date
+  showNameInPreview    Boolean   @default(true)
+
+  voicePublicId        String?
+  voiceDurationSeconds Int?
+
+  sealedAt             DateTime?
+  expiresAt            DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  photos               Photo[]
+  payments             Payment[]
+
+  @@index([status])
+}
+
+model Photo {
+  id        String   @id @default(cuid())
+  giftId    String
+  gift      Gift     @relation(fields: [giftId], references: [id], onDelete: Cascade)
+  publicId  String                                   // Cloudinary public_id
+  width     Int
+  height    Int
+  bytes     Int
+  caption   String   @default("")
+  position  Int
+  createdAt DateTime @default(now())
+
+  @@index([giftId, position])
+}
+
+model Payment {
+  id                String    @id @default(cuid())
+  giftId            String
+  gift              Gift      @relation(fields: [giftId], references: [id], onDelete: Cascade)
+  razorpayOrderId   String    @unique
+  razorpayPaymentId String?   @unique
+  amount            Int                              // in paise
+  currency          String    @default("INR")
+  status            String    @default("created")    // "created" | "paid" | "failed"
+  createdAt         DateTime  @default(now())
+  paidAt            DateTime?
+
+  @@index([giftId])
+}

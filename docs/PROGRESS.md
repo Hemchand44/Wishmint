@@ -63,7 +63,7 @@ sealed envelope > tap to open > polaroid memory chapters > voice note > typewrit
 
 ## Known issues (baad mein)
 
-- Lint errors purani files mein (React "setState in effect" / memoization): `PolaroidPhoto`, `TypewriterLetter`, `DemoSectionInner`, `LandingFooter`. Code chalta hai. Deploy se pehle cleanup.
+- Lint errors resolved: All ESLint (`npm run lint`) and TypeScript (`npx tsc --noEmit`) checks now pass cleanly with 0 errors and 0 warnings.
 - Step 3 mein photos aur voice note abhi sirf local (object URL). Refresh par chale jaate hain. Cloudinary ke baad save honge.
 - AI letter abhi local sample template hai (3 memory answers jodke). Asli LLM call Phase 3b mein.
 - "Seal & Publish" abhi sirf "Almost there" screen aur placeholder link dikhata hai. Payment aur real slug Phase 3b mein.

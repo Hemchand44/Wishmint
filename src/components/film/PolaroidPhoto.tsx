@@ -42,6 +42,10 @@ export function PolaroidPhoto({
   const devTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rafRef = useRef<number | null>(null);
   const startTimeRef = useRef<number | null>(null);
+  const onDevelopedRef = useRef(onDeveloped);
+  useEffect(() => {
+    onDevelopedRef.current = onDeveloped;
+  });
 
   const DEVELOP_DURATION = 2000; // ms
 
@@ -50,7 +54,6 @@ export function PolaroidPhoto({
     const t = setTimeout(() => setSlideIn(true), 20);
 
     if (developed) {
-      setDevProgress(1);
       return () => clearTimeout(t);
     }
 
@@ -68,7 +71,7 @@ export function PolaroidPhoto({
         if (progress < 1) {
           rafRef.current = requestAnimationFrame(animate);
         } else {
-          onDeveloped?.();
+          onDevelopedRef.current?.();
         }
       };
       rafRef.current = requestAnimationFrame(animate);
@@ -79,11 +82,11 @@ export function PolaroidPhoto({
       if (devTimer.current) clearTimeout(devTimer.current);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [developed]);
 
   // CSS filter: interpolate from theme develop-tint to none
-  const filterStr = devProgress < 1
+  const isDeveloped = developed || devProgress >= 1;
+  const filterStr = !isDeveloped
     ? `var(--theme-develop-tint) opacity(${0.4 + devProgress * 0.6})`
     : "none";
 

@@ -37,7 +37,7 @@ export default function ChapterSectionDemo() {
             color: "var(--color-muted)",
           }}
         >
-          Mock: Aarav's gift (Playful Polaroid theme) — 3 photos
+          Mock: Aarav&apos;s gift (Playful Polaroid theme) — 3 photos
         </span>
         <button
           onClick={() => { setCurrent(0); setSeen(new Set()); }}

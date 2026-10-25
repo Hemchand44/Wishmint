@@ -103,7 +103,6 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
 
   useEffect(() => {
     return () => {
-      // eslint-disable-next-line react-hooks/exhaustive-deps
       if (timerRef.current) clearInterval(timerRef.current);
       const r = recorderRef.current;
       if (r) {
@@ -384,7 +383,6 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
 
             {draft.voiceNote ? (
               <>
-                {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
                 <audio controls src={draft.voiceNote.objectUrl} style={{ width: "100%" }} />
                 <button type="button" className="studio-ghost-btn" onClick={retake}>
                   {m.voiceRetake} ({formatTime(draft.voiceNote.durationSeconds)})

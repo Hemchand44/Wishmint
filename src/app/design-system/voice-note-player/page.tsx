@@ -47,7 +47,9 @@ export default function VoiceNotePlayerDemo() {
             Pass a valid mp3/ogg URL as{" "}
             <code style={{ color: "var(--theme-accent, var(--color-accent))" }}>src</code>.
             The audio only loads on first play (
-            <code style={{ color: "var(--theme-accent, var(--color-accent))" }}>preload="none"</code>
+            <code style={{ color: "var(--theme-accent, var(--color-accent))" }}>
+              {"preload=\"none\""}
+            </code>
             ).
           </p>
           {/* Using a public domain audio sample */}

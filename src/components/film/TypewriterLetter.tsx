@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 interface TypewriterLetterProps {
   /** Full letter text */
@@ -27,52 +27,54 @@ export function TypewriterLetter({
   speed = 40,
   onComplete,
 }: TypewriterLetterProps) {
-  const [displayedGraphemes, setDisplayedGraphemes] = useState<string[]>([]);
-  const [done, setDone] = useState(false);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const graphemesRef = useRef<string[]>([]);
-
   // Respect prefers-reduced-motion
   const prefersReduced =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  useEffect(() => {
-    if (!text) return;
-
-    // Segment the text into grapheme clusters
+  const segments = useMemo(() => {
+    if (!text) return [];
     const segmenter = new Intl.Segmenter(lang, { granularity: "grapheme" });
-    const segments = [...segmenter.segment(text)].map((s) => s.segment);
-    graphemesRef.current = segments;
+    return [...segmenter.segment(text)].map((s) => s.segment);
+  }, [text, lang]);
+
+  const [count, setCount] = useState(0);
+  const [prevText, setPrevText] = useState(text);
+  if (text !== prevText) {
+    setPrevText(text);
+    setCount(0);
+  }
+
+  const onCompleteRef = useRef(onComplete);
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  });
+
+  const done = prefersReduced || (segments.length > 0 && count >= segments.length);
+
+  useEffect(() => {
+    if (!segments.length) return;
 
     if (prefersReduced) {
-      setDisplayedGraphemes(segments);
-      setDone(true);
-      onComplete?.();
+      onCompleteRef.current?.();
       return;
     }
 
-    let index = 0;
-    setDisplayedGraphemes([]);
-    setDone(false);
-
-    intervalRef.current = setInterval(() => {
-      index++;
-      setDisplayedGraphemes(segments.slice(0, index));
-      if (index >= segments.length) {
-        if (intervalRef.current) clearInterval(intervalRef.current);
-        setDone(true);
-        onComplete?.();
-      }
+    const interval = setInterval(() => {
+      setCount((prev) => {
+        const next = prev + 1;
+        if (next >= segments.length) {
+          clearInterval(interval);
+          onCompleteRef.current?.();
+        }
+        return next;
+      });
     }, speed);
 
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, lang, speed]);
+    return () => clearInterval(interval);
+  }, [segments.length, speed, prefersReduced]);
 
-  const displayedText = displayedGraphemes.join("");
+  const displayedText = done ? text : segments.slice(0, count).join("");
 
   // Line-height increases slightly for Devanagari
   const isDevanagari = lang === "hi" || lang === "mr" || lang === "ne";

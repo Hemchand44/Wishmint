@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import en from "@/lib/messages/en.json";
 
 /**
- * LandingNav — minimal sticky nav for the landing page only.
+ * LandingNav — minimal fixed nav for the landing page only.
  * No theme switcher (spec: landing uses base brand look, no switcher).
- * Scrolls: transparent on top, adds a subtle backdrop-blur on scroll.
+ * Transparent at the top. After a small scroll it gets a blurred,
+ * darkened background and a hairline border.
  */
 
 /**
@@ -57,7 +58,129 @@ function scrollToId(id: string) {
   }
 }
 
+/* ── Scroll state (no setState-in-effect, no hydration mismatch) ── */
+const SCROLL_THRESHOLD = 12; // px
+
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
+function getScrolled() {
+  return window.scrollY > SCROLL_THRESHOLD;
+}
+function getScrolledOnServer() {
+  return false;
+}
+
+const CSS = `
+.lnav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  box-sizing: border-box;
+  height: calc(64px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) max(24px, env(safe-area-inset-right, 0px)) 0 max(24px, env(safe-area-inset-left, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition-property: background-color, border-color, backdrop-filter;
+  transition-duration: 300ms;
+  transition-timing-function: var(--ease-default);
+}
+.lnav[data-scrolled="true"] {
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .lnav[data-scrolled="true"] {
+    background: color-mix(in srgb, var(--color-bg) 68%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+  }
+}
+
+.lnav-brand {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-family: var(--font-display), serif;
+  font-size: var(--type-ui-md);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--color-text-dark);
+  text-decoration: none;
+  opacity: 0.9;
+}
+.lnav-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+}
+.lnav-link {
+  white-space: nowrap;
+  font-family: var(--font-ui);
+  font-size: var(--type-ui-sm);
+  letter-spacing: 0.04em;
+  color: var(--color-text-dark);
+  text-decoration: none;
+  opacity: 0.55;
+  transition: opacity 200ms var(--ease-default);
+}
+.lnav-link:hover { opacity: 0.9; }
+.lnav-cta {
+  flex-shrink: 0;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: var(--type-ui-sm);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--color-bg);
+  background: var(--color-accent);
+  text-decoration: none;
+  transition-property: background-color, transform;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-default);
+}
+.lnav-cta:hover {
+  background: var(--color-accent-hover);
+  transform: translateY(-1px);
+}
+.lnav-brand:focus-visible,
+.lnav-link:focus-visible,
+.lnav-cta:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Small screens: brand + button only, so nothing wraps or crowds */
+@media (max-width: 639px) {
+  .lnav { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+  .lnav-link { display: none; }
+  .lnav-cta { padding: 10px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lnav, .lnav-link, .lnav-cta { transition: none; }
+  .lnav-cta:hover { transform: none; }
+}
+`;
+
 export function LandingNav() {
+  const scrolled = useSyncExternalStore(subscribeToScroll, getScrolled, getScrolledOnServer);
+
   // On first load: if there is a hash in the URL, re-scroll to that
   // element after the demo section has mounted (and established its
   // real height) so the target is not obscured by layout shift.
@@ -79,115 +202,39 @@ export function LandingNav() {
   }, []);
 
   return (
-    <nav
-      aria-label="Main navigation"
-      className="fixed top-0 inset-x-0 z-50 flex items-center justify-between pt-safe"
-      style={{
-        padding:
-          "env(safe-area-inset-top, 0px) var(--space-6) 0 var(--space-6)",
-        height: "64px",
-        background: "transparent",
-      }}
-    >
-      {/* Brand */}
-      <Link
-        href="/"
-        aria-label="Birthday Film — home"
-        style={{
-          fontFamily: "var(--font-display), serif",
-          fontSize: "var(--type-ui-md)",
-          fontWeight: 500,
-          color: "var(--color-text-dark)",
-          letterSpacing: "0.04em",
-          textDecoration: "none",
-          opacity: 0.9,
-        }}
-      >
-        Birthday Film
-      </Link>
-
-      {/* Links */}
-      <div className="flex items-center gap-6">
-        <a
-          href="#how-it-works"
-          onClick={(e) => {
-            e.preventDefault();
-            scrollToId("how-it-works");
-          }}
-          style={{
-            fontFamily: "var(--font-ui)",
-            fontSize: "var(--type-ui-sm)",
-            color: "var(--color-text-dark)",
-            opacity: 0.5,
-            textDecoration: "none",
-            letterSpacing: "0.04em",
-            transition: "opacity 200ms var(--ease-default)",
-          }}
-          onMouseEnter={(e) =>
-            ((e.currentTarget as HTMLElement).style.opacity = "0.85")
-          }
-          onMouseLeave={(e) =>
-            ((e.currentTarget as HTMLElement).style.opacity = "0.5")
-          }
-        >
-          {en.nav.howItWorks}
-        </a>
-        <a
-          href="#pricing"
-          onClick={(e) => {
-            e.preventDefault();
-            scrollToId("pricing");
-          }}
-          style={{
-            fontFamily: "var(--font-ui)",
-            fontSize: "var(--type-ui-sm)",
-            color: "var(--color-text-dark)",
-            opacity: 0.5,
-            textDecoration: "none",
-            letterSpacing: "0.04em",
-            transition: "opacity 200ms var(--ease-default)",
-          }}
-          onMouseEnter={(e) =>
-            ((e.currentTarget as HTMLElement).style.opacity = "0.85")
-          }
-          onMouseLeave={(e) =>
-            ((e.currentTarget as HTMLElement).style.opacity = "0.5")
-          }
-        >
-          {en.nav.pricing}
-        </a>
-        <Link
-          href="/studio"
-          className="inline-flex items-center justify-center rounded-full"
-          style={{
-            fontFamily: "var(--font-ui)",
-            fontSize: "var(--type-ui-sm)",
-            fontWeight: 500,
-            padding: "10px 20px",
-            minHeight: "44px",
-            background: "var(--color-accent)",
-            color: "var(--color-bg)",
-            textDecoration: "none",
-            letterSpacing: "0.02em",
-            transition:
-              "background 200ms var(--ease-default), transform 200ms var(--ease-default)",
-          }}
-          onMouseEnter={(e) => {
-            (e.currentTarget as HTMLElement).style.background =
-              "var(--color-accent-hover)";
-            (e.currentTarget as HTMLElement).style.transform =
-              "translateY(-1px)";
-          }}
-          onMouseLeave={(e) => {
-            (e.currentTarget as HTMLElement).style.background =
-              "var(--color-accent)";
-            (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
-          }}
-        >
-          {en.nav.createGift}
+    <>
+      <style>{CSS}</style>
+      <nav aria-label="Main navigation" className="lnav" data-scrolled={scrolled}>
+        <Link href="/" aria-label="Birthday Film — home" className="lnav-brand">
+          Birthday Film
         </Link>
-      </div>
-    </nav>
+
+        <div className="lnav-right">
+          <a
+            href="#how-it-works"
+            className="lnav-link"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToId("how-it-works");
+            }}
+          >
+            {en.nav.howItWorks}
+          </a>
+          <a
+            href="#pricing"
+            className="lnav-link"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToId("pricing");
+            }}
+          >
+            {en.nav.pricing}
+          </a>
+          <Link href="/studio" className="lnav-cta">
+            {en.nav.createGift}
+          </Link>
+        </div>
+      </nav>
+    </>
   );
 }
-

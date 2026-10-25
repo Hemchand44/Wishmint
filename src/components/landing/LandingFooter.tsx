@@ -1,20 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import en from "@/lib/messages/en.json";
+
+const emptySubscribe = () => () => {};
 
 /**
  * LandingFooter — minimal. Brand name, privacy note, contact, copyright.
  * Warm, quiet, no decoration.
- * Year is read client-side to avoid prerender blocking.
+ * Year is read client-side via useSyncExternalStore to avoid prerender blocking and hydration mismatch.
  */
 export function LandingFooter() {
-  const [year, setYear] = useState<number | null>(null);
-
-  useEffect(() => {
-    setYear(new Date().getFullYear());
-  }, []);
+  const year = useSyncExternalStore(
+    emptySubscribe,
+    () => new Date().getFullYear(),
+    () => null
+  );
 
   return (
     <footer

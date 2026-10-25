@@ -82,7 +82,6 @@ export function MusicToggle({ src, defaultMuted = true }: MusicToggleProps) {
 
       {/* Audio element */}
       {src && (
-        // eslint-disable-next-line jsx-a11y/media-has-caption
         <audio ref={audioRef} src={src} preload="none" loop />
       )}
 
