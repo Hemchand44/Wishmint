@@ -1,17 +1,42 @@
 import type { MetadataRoute } from "next";
 
 const BASE_URL =
-  process.env.NEXT_PUBLIC_BASE_URL ?? "https://birthdayfilm.in";
+  process.env.NEXT_PUBLIC_BASE_URL ?? "https://wishmint.in";
+
+// Stable last-modified date reflecting actual content deployment date
+const LAST_MODIFIED = new Date("2026-10-25T00:00:00.000Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: BASE_URL,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
+      url: `${BASE_URL}`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "weekly",
+      priority: 1.0,
     },
-    // /studio is disallowed in robots.txt; omit from sitemap
-    // /p/[slug] pages are private; omit from sitemap
+    {
+      url: `${BASE_URL}/privacy`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.3,
+    },
+    {
+      url: `${BASE_URL}/terms`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.3,
+    },
+    {
+      url: `${BASE_URL}/refund`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.3,
+    },
+    {
+      url: `${BASE_URL}/contact`,
+      lastModified: LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
   ];
 }

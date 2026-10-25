@@ -33,6 +33,14 @@ function photoSrc(p: { externalUrl: string | null; publicId: string | null }): s
     return "";
 }
 
+
+/** Voice notes are delivered as mp3 so every browser can play them. */
+function voiceUrl(publicId: string | null): string | undefined {
+    const cloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+    if (!publicId || publicId.startsWith("demo-") || !cloud) return undefined;
+    return `https://res.cloudinary.com/${cloud}/video/upload/${publicId}.mp3`;
+}
+
 function isLive(row: { status: string; expiresAt: Date | null }): boolean {
     if (row.status !== "sealed") return false;
     return !row.expiresAt || row.expiresAt.getTime() > Date.now();
@@ -61,10 +69,11 @@ export async function getGiftBySlug(slug: string): Promise<FilmGift | null> {
                 src: photoSrc(p),
                 caption: p.caption,
                 tiltSeed: seededTilt(p.id, tiltMax),
+                aspectRatio: p.width > 0 && p.height > 0 ? p.width / p.height : undefined,
             }))
             .filter((p) => p.src !== ""),
         hasVoiceNote: row.voicePublicId !== null,
-        voiceSrc: undefined, // real audio URL arrives with the Cloudinary step
+        voiceSrc: voiceUrl(row.voicePublicId), // real audio URL arrives with the Cloudinary step
         letter: row.letter,
         lang: row.lang === "hi" ? "hi" : "en",
         finaleMessage: `Happy Birthday, ${row.recipientName}`,

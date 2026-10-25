@@ -71,9 +71,9 @@
       ]
     },
     "footer": {
-      "brandName": "Birthday Film",
+      "brandName": "WishMint",
       "privacyNote": "Every film lives on a private link.",
-      "contact": "hello@birthdayfilm.in"
+      "contact": "hello@wishmint.in"
     }
   },
   "tiers": {
@@ -163,7 +163,18 @@
       "sealedBody": "Your gift is ready to be sealed. Payment and the final private link come next.",
       "sealedLinkLabel": "Your private link (placeholder)",
       "sealedLinkNote": "This link goes live once payment is set up.",
-      "editGift": "Edit my gift"
+      "editGift": "Edit my gift",
+      "sealedLiveTitle": "Your gift is sealed",
+      "sealing": "Sealing your gift...",
+      "sealError": "We could not seal your gift just now. Please try again.",
+      "linkLabel": "Your private link",
+      "openFilm": "Open the film",
+      "copyLink": "Copy link",
+      "copied": "Copied",
+      "pendingNote": "Your link will open once payment is complete.",
+      "liveNote": "Anyone with this link can open the film. Share it only with the person it is for.",
+      "uploadingMedia": "Adding your moments ({current} of {total})",
+      "mediaWarning": "Your gift is sealed, but some photos or the voice note could not be added. Seal the gift again to try once more."
     },
     "steps": {
       "1": {

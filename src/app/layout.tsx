@@ -37,27 +37,33 @@ const notoSansDevanagari = Noto_Sans_Devanagari({
 
 export const metadata: Metadata = {
   title: {
-    default: "WishMint — Create a private birthday gift they'll remember",
+    default: "WishMint — Personalized Digital Surprises & Birthday Gifts",
     template: "%s | WishMint",
   },
   description:
-    "Create a private birthday film for someone special. Photos, a handwritten letter, and a voice note — sealed in a cinematic experience just for them.",
+    "Create a cinematic digital surprise for birthdays, anniversaries, and special moments. Photos, a handwritten letter, and a voice note — sealed in an unforgettable private experience.",
 
   applicationName: "WishMint",
 
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000"
+    process.env.NEXT_PUBLIC_BASE_URL ?? "https://wishmint.in"
   ),
   openGraph: {
     type: "website",
-    url: "https://wishmint.in/",
+    url: "https://wishmint.in",
     siteName: "WishMint",
     title: "WishMint | Personalized Digital Surprises",
     description:
       "Your feelings, beautifully expressed. Create a digital surprise for someone special.",
-    images: ["/og-image.png"],
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "WishMint — Personalized Digital Surprises",
+      },
+    ],
   },
-
 
   robots: {
     index: true,
@@ -70,6 +76,10 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
+    title: "WishMint | Personalized Digital Surprises",
+    description:
+      "Your feelings, beautifully expressed. Create a digital surprise for someone special.",
+    images: ["/og-image.png"],
   },
 };
 

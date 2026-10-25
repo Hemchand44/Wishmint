@@ -11,6 +11,8 @@ export interface MockPhoto {
   caption: string;
   /** Seeded tilt in degrees, computed from id, range: -tiltMax to +tiltMax */
   tiltSeed: number;
+  /** width / height of the photo (e.g. 4/5 = 0.8) */
+  aspectRatio?: number;
 }
 
 export interface MockGift {

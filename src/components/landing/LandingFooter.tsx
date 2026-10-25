@@ -50,7 +50,7 @@ export function LandingFooter() {
           {/* Brand */}
           <Link
             href="/"
-            aria-label="Birthday Film — home"
+            aria-label="WishMint — home"
             style={{
               fontFamily: "var(--font-display), serif",
               fontSize: "var(--type-ui-md)",
@@ -88,6 +88,97 @@ export function LandingFooter() {
           >
             {en.landing.footer.contact}
           </a>
+        </div>
+
+        {/* Legal & Trust navigation links */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "var(--space-6)",
+          }}
+        >
+          <Link
+            href="/privacy"
+            style={{
+              fontFamily: "var(--font-ui)",
+              fontSize: "var(--type-ui-sm)",
+              color: "var(--color-text-dark)",
+              opacity: 0.45,
+              textDecoration: "none",
+              letterSpacing: "0.02em",
+              transition: "opacity 200ms var(--ease-default)",
+            }}
+            onMouseEnter={(e) =>
+              ((e.currentTarget as HTMLElement).style.opacity = "0.8")
+            }
+            onMouseLeave={(e) =>
+              ((e.currentTarget as HTMLElement).style.opacity = "0.45")
+            }
+          >
+            Privacy Policy
+          </Link>
+          <Link
+            href="/terms"
+            style={{
+              fontFamily: "var(--font-ui)",
+              fontSize: "var(--type-ui-sm)",
+              color: "var(--color-text-dark)",
+              opacity: 0.45,
+              textDecoration: "none",
+              letterSpacing: "0.02em",
+              transition: "opacity 200ms var(--ease-default)",
+            }}
+            onMouseEnter={(e) =>
+              ((e.currentTarget as HTMLElement).style.opacity = "0.8")
+            }
+            onMouseLeave={(e) =>
+              ((e.currentTarget as HTMLElement).style.opacity = "0.45")
+            }
+          >
+            Terms of Service
+          </Link>
+          <Link
+            href="/refund"
+            style={{
+              fontFamily: "var(--font-ui)",
+              fontSize: "var(--type-ui-sm)",
+              color: "var(--color-text-dark)",
+              opacity: 0.45,
+              textDecoration: "none",
+              letterSpacing: "0.02em",
+              transition: "opacity 200ms var(--ease-default)",
+            }}
+            onMouseEnter={(e) =>
+              ((e.currentTarget as HTMLElement).style.opacity = "0.8")
+            }
+            onMouseLeave={(e) =>
+              ((e.currentTarget as HTMLElement).style.opacity = "0.45")
+            }
+          >
+            Refund Policy
+          </Link>
+          <Link
+            href="/contact"
+            style={{
+              fontFamily: "var(--font-ui)",
+              fontSize: "var(--type-ui-sm)",
+              color: "var(--color-text-dark)",
+              opacity: 0.45,
+              textDecoration: "none",
+              letterSpacing: "0.02em",
+              transition: "opacity 200ms var(--ease-default)",
+            }}
+            onMouseEnter={(e) =>
+              ((e.currentTarget as HTMLElement).style.opacity = "0.8")
+            }
+            onMouseLeave={(e) =>
+              ((e.currentTarget as HTMLElement).style.opacity = "0.45")
+            }
+          >
+            Contact
+          </Link>
         </div>
 
         {/* Privacy note */}

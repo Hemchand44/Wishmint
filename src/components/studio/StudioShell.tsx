@@ -92,8 +92,8 @@ export function StudioShell() {
         {/* ── Header ─────────────────────────────────────── */}
         <header className="studio-header">
           <div className="studio-header-inner">
-            <Link href="/" aria-label="Birthday Film — home" className="studio-brand">
-              Birthday Film
+            <Link href="/" aria-label="WishMint — home" className="studio-brand">
+              WishMint
             </Link>
 
             <div className="studio-reel">

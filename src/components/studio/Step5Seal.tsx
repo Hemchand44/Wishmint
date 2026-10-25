@@ -5,6 +5,7 @@
 import { useState } from "react";
 import en from "@/lib/messages/en.json";
 import { useDraft } from "@/lib/studio/DraftContext";
+import { uploadGiftMedia } from "@/lib/studio/uploadMedia";
 import { TIERS, AI_MAX_REGENERATIONS, LETTER_MAX_CHARS } from "@/lib/config/pricing";
 import { THEMES } from "@/lib/config/themes";
 
@@ -77,7 +78,11 @@ export function Step5Seal({ onBack }: Step5Props) {
   const tier = TIERS[draft.tierId];
   const theme = THEMES[draft.themeId];
 
-  const [sealedSlug, setSealedSlug] = useState<string | null>(null);
+  const [sealing, setSealing] = useState(false);
+  const [progress, setProgress] = useState<string | null>(null);
+  const [sealError, setSealError] = useState(false);
+  const [sealed, setSealed] = useState<{ url: string; live: boolean; warn: boolean } | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const draftsLeft = AI_MAX_REGENERATIONS - draft.aiRegenerationsUsed;
   const hasName = draft.recipientName.trim().length > 0;
@@ -107,29 +112,117 @@ export function Step5Seal({ onBack }: Step5Props) {
     }
   }
 
-  function seal() {
-    if (!hasName) return;
-    setSealedSlug(Math.random().toString(36).slice(2, 10));
+  async function seal() {
+    if (!hasName || sealing) return;
+    setSealing(true);
+    setSealError(false);
+    setProgress(null);
+
+    // If the plan was switched after choosing, never send what the plan does not include
+    const themeId =
+      tier.themes === 1 && theme.minTier === "premium" ? "warm-letters" : draft.themeId;
+
+    try {
+      const res = await fetch("/api/gifts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tier: draft.tierId,
+          recipientName: draft.recipientName,
+          relationship: draft.relationship,
+          birthdayDate: draft.birthdayDate || null,
+          tone: draft.tone,
+          memory1: draft.memory1,
+          memory2: draft.memory2,
+          memory3: draft.memory3,
+          theme: themeId,
+          letter: draft.letter,
+          aiRegenerationsUsed: draft.aiRegenerationsUsed,
+          scheduledDate: tier.scheduled ? draft.scheduledDate : null,
+          showNameInPreview: draft.showNameInPreview,
+        }),
+      });
+      if (!res.ok) throw new Error("seal failed");
+      const data = (await res.json()) as { slug: string; live: boolean; editToken: string };
+
+      // The gift exists now. Add its photos and voice note.
+      let warn = false;
+      try {
+        const result = await uploadGiftMedia({
+          slug: data.slug,
+          editToken: data.editToken,
+          photos: draft.photos.slice(0, tier.photos),
+          voice: tier.voice ? draft.voiceNote : null,
+          onProgress: (done, total) =>
+            setProgress(
+              t.uploadingMedia
+                .replace("{current}", String(Math.min(done + 1, total)))
+                .replace("{total}", String(total))
+            ),
+        });
+        warn = result.failedPhotos > 0 || result.voiceFailed;
+      } catch {
+        warn = true;
+      }
+
+      setSealed({ url: `${window.location.origin}/p/${data.slug}`, live: data.live, warn });
+    } catch {
+      setSealError(true);
+    } finally {
+      setSealing(false);
+      setProgress(null);
+    }
+  }
+
+  async function copyLink() {
+    if (!sealed) return;
+    try {
+      await navigator.clipboard.writeText(sealed.url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard can be blocked; the link is visible to copy by hand */
+    }
   }
 
   // ── Confirmation screen ───────────────────────────────────
-  if (sealedSlug) {
+  if (sealed) {
     return (
       <section aria-labelledby="step5-sealed" className="step-section">
         <style>{CSS}</style>
         <h2 id="step5-sealed" className="step-heading">
-          {t.sealedTitle}
+          {sealed.live ? t.sealedLiveTitle : t.sealedTitle}
         </h2>
         <p className="s5-note" style={{ marginTop: 0, opacity: 0.75 }}>
-          {t.sealedBody}
+          {sealed.live ? t.liveNote : t.pendingNote}
         </p>
+        {sealed.warn && (
+          <p role="alert" className="s5-note" style={{ opacity: 0.9 }}>
+            {t.mediaWarning}
+          </p>
+        )}
         <div className="s5-block">
-          <p className="s5-label">{t.sealedLinkLabel}</p>
-          <div className="s5-link">{`https://birthday-film.example/p/${sealedSlug}`}</div>
-          <p className="s5-note">{t.sealedLinkNote}</p>
+          <p className="s5-label">{t.linkLabel}</p>
+          <div className="s5-link">{sealed.url}</div>
+          <div className="s5-row" style={{ marginTop: "var(--space-3)" }}>
+            <button type="button" className="studio-ghost-btn" onClick={copyLink}>
+              {copied ? t.copied : t.copyLink}
+            </button>
+            {sealed.live && (
+              <a
+                className="studio-primary-btn"
+                href={sealed.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ textDecoration: "none" }}
+              >
+                {t.openFilm}
+              </a>
+            )}
+          </div>
         </div>
         <div className="s5-block">
-          <button type="button" className="studio-ghost-btn" onClick={() => setSealedSlug(null)}>
+          <button type="button" className="studio-ghost-btn" onClick={() => setSealed(null)}>
             {t.editGift}
           </button>
         </div>
@@ -296,6 +389,11 @@ export function Step5Seal({ onBack }: Step5Props) {
           {t.needName}
         </p>
       )}
+      {sealError && (
+        <p role="alert" className="s5-note" style={{ marginTop: "var(--space-6)", opacity: 0.9 }}>
+          {t.sealError}
+        </p>
+      )}
 
       <div className="s5-block s5-row" style={{ alignItems: "center" }}>
         <button id="step5-back" onClick={onBack} className="studio-ghost-btn" aria-label="Back to step 4">
@@ -304,11 +402,11 @@ export function Step5Seal({ onBack }: Step5Props) {
         <button
           id="step5-seal"
           onClick={seal}
-          disabled={!hasName}
+          disabled={!hasName || sealing}
           className="studio-primary-btn"
           style={{ flex: 1 }}
         >
-          {t.sealButton}
+          {sealing ? progress ?? t.sealing : t.sealButton}
         </button>
       </div>
     </section>

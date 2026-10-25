@@ -110,7 +110,7 @@ export function HeroSection() {
             opacity: 0.7,
           }}
         >
-          Birthday Film
+          WishMint
         </p>
 
         {/* H1 — headline from en.json */}

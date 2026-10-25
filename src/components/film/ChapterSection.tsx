@@ -72,7 +72,7 @@ export function ChapterSection({
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
-      if (e.key === "ArrowLeft")  { e.preventDefault(); go(-1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
@@ -98,6 +98,16 @@ export function ChapterSection({
   const onTapZone = (side: "left" | "right") => {
     go(side === "right" ? 1 : -1);
   };
+
+  const navButtonStyle = {
+    minHeight: "44px",
+    borderColor: "var(--theme-accent, var(--color-accent))",
+    color: "var(--theme-accent, var(--color-accent))",
+    fontFamily: "var(--font-ui)",
+    fontSize: "var(--type-ui-sm)",
+    background: "transparent",
+    transitionTimingFunction: "var(--ease-default)",
+  } as const;
 
   return (
     <div
@@ -148,26 +158,11 @@ export function ChapterSection({
             developed={seenIndices.has(currentIndex)}
             isLast={currentIndex === photos.length - 1}
             hasTapeStrips={hasTapeStrips}
+            aspectRatio={photos[currentIndex].aspectRatio}
             alt={photos[currentIndex].caption || `Photo ${currentIndex + 1}`}
           />
         </div>
       </div>
-
-      {/* Chapter counter */}
-      <p
-        className="mt-4 tracking-widest uppercase"
-        style={{
-          fontFamily: "var(--font-ui)",
-          fontSize: "var(--type-ui-xs)",
-          color: "var(--color-text-dark)",
-          opacity: 0.45,
-          letterSpacing: "0.16em",
-        }}
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        {currentIndex + 1} / {photos.length}
-      </p>
 
       {/* Paused indicator */}
       {paused && (
@@ -199,37 +194,50 @@ export function ChapterSection({
         tabIndex={-1}
       />
 
-      {/* Visible nav buttons (desktop + a11y) */}
-      <div className="absolute bottom-8 flex items-center gap-4" aria-label="Memory navigation">
+      {/* Navigation row: Back, counter, Next. One row, so nothing overlaps. */}
+      <div
+        className="absolute left-1/2 flex items-center justify-center gap-4"
+        style={{
+          bottom: "calc(40px + env(safe-area-inset-bottom, 0px))",
+          transform: "translateX(-50%)",
+          width: "max-content",
+          maxWidth: "calc(100% - 32px)",
+        }}
+        aria-label="Memory navigation"
+      >
         <button
           onClick={() => go(-1)}
           disabled={currentIndex === 0}
           className="px-4 py-2 rounded-full border transition-all duration-200 disabled:opacity-25"
-          style={{
-            borderColor: "var(--theme-accent, var(--color-accent))",
-            color: "var(--theme-accent, var(--color-accent))",
-            fontFamily: "var(--font-ui)",
-            fontSize: "var(--type-ui-sm)",
-            background: "transparent",
-            transitionTimingFunction: "var(--ease-default)",
-          }}
+          style={navButtonStyle}
           aria-label="Previous memory"
         >
           ← Back
         </button>
 
+        <p
+          className="text-center tracking-widest uppercase m-0"
+          style={{
+            minWidth: "56px",
+            fontFamily: "var(--font-ui)",
+            fontSize: "var(--type-ui-xs)",
+            color: "var(--color-text-dark)",
+            opacity: 0.55,
+            letterSpacing: "0.16em",
+            fontVariantNumeric: "tabular-nums",
+            whiteSpace: "nowrap",
+          }}
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {currentIndex + 1} / {photos.length}
+        </p>
+
         <button
           onClick={() => go(1)}
           disabled={currentIndex === photos.length - 1}
           className="px-4 py-2 rounded-full border transition-all duration-200 disabled:opacity-25"
-          style={{
-            borderColor: "var(--theme-accent, var(--color-accent))",
-            color: "var(--theme-accent, var(--color-accent))",
-            fontFamily: "var(--font-ui)",
-            fontSize: "var(--type-ui-sm)",
-            background: "transparent",
-            transitionTimingFunction: "var(--ease-default)",
-          }}
+          style={navButtonStyle}
           aria-label="Next memory"
         >
           Next →
@@ -238,12 +246,14 @@ export function ChapterSection({
 
       {/* Swipe hint */}
       <p
-        className="absolute bottom-4 left-1/2 -translate-x-1/2 text-center"
+        className="absolute left-1/2 -translate-x-1/2 text-center m-0"
         style={{
+          bottom: "calc(14px + env(safe-area-inset-bottom, 0px))",
           fontFamily: "var(--font-ui)",
           fontSize: "var(--type-ui-xs)",
           color: "var(--color-text-dark)",
           opacity: 0.3,
+          whiteSpace: "nowrap",
         }}
         aria-hidden="true"
       >

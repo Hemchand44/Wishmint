@@ -205,8 +205,8 @@ export function LandingNav() {
     <>
       <style>{CSS}</style>
       <nav aria-label="Main navigation" className="lnav" data-scrolled={scrolled}>
-        <Link href="/" aria-label="Birthday Film — home" className="lnav-brand">
-          Birthday Film
+        <Link href="/" aria-label="WishMint — home" className="lnav-brand">
+          WishMint
         </Link>
 
         <div className="lnav-right">
