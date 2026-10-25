@@ -55,7 +55,8 @@ model Photo {
   id        String   @id @default(cuid())
   giftId    String
   gift      Gift     @relation(fields: [giftId], references: [id], onDelete: Cascade)
-  publicId  String                                   // Cloudinary public_id
+  publicId    String?                                // Cloudinary public_id (empty for demo photos)
+  externalUrl String?                                // full URL, used only for demo/seed photos
   width     Int
   height    Int
   bytes     Int

@@ -1,0 +1,97 @@
+import { prisma } from "@/lib/prisma";
+import type { MockGift } from "@/lib/mock/gift-aarav";
+import { THEMES, type ThemeId } from "@/lib/config/themes";
+
+export type FilmGift = MockGift;
+
+const THEME_IDS = Object.keys(THEMES) as string[];
+const TONES = ["romantic", "best-friend", "family", "funny"] as const;
+
+function asTheme(v: string): ThemeId {
+    return THEME_IDS.includes(v) ? (v as ThemeId) : "warm-letters";
+}
+
+function asTone(v: string | null): MockGift["tone"] {
+    return (TONES as readonly string[]).includes(v ?? "") ? (v as MockGift["tone"]) : "family";
+}
+
+/** Same id always gives the same tilt, within the theme's max angle. */
+function seededTilt(id: string, max: number): number {
+    let h = 0;
+    for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
+    const n = (Math.abs(h) % 1000) / 1000;
+    return Math.round((n * 2 - 1) * max * 10) / 10;
+}
+
+/** Demo photos use a full URL. Real photos are built from the Cloudinary public_id. */
+function photoSrc(p: { externalUrl: string | null; publicId: string | null }): string {
+    if (p.externalUrl) return p.externalUrl;
+    const cloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+    if (p.publicId && cloud) {
+        return `https://res.cloudinary.com/${cloud}/image/upload/f_auto,q_auto,w_1200/${p.publicId}`;
+    }
+    return "";
+}
+
+function isLive(row: { status: string; expiresAt: Date | null }): boolean {
+    if (row.status !== "sealed") return false;
+    return !row.expiresAt || row.expiresAt.getTime() > Date.now();
+}
+
+/** Full gift for the recipient page. Returns null if missing, unsealed or expired. */
+export async function getGiftBySlug(slug: string): Promise<FilmGift | null> {
+    const row = await prisma.gift.findUnique({
+        where: { slug },
+        include: { photos: { orderBy: { position: "asc" } } },
+    });
+    if (!row || !isLive(row)) return null;
+
+    const theme = asTheme(row.theme);
+    const tiltMax = THEMES[theme].tiltMax;
+
+    return {
+        id: row.id,
+        recipientName: row.recipientName,
+        relationship: row.relationship,
+        tone: asTone(row.tone),
+        theme,
+        photos: row.photos
+            .map((p) => ({
+                id: p.id,
+                src: photoSrc(p),
+                caption: p.caption,
+                tiltSeed: seededTilt(p.id, tiltMax),
+            }))
+            .filter((p) => p.src !== ""),
+        hasVoiceNote: row.voicePublicId !== null,
+        voiceSrc: undefined, // real audio URL arrives with the Cloudinary step
+        letter: row.letter,
+        lang: row.lang === "hi" ? "hi" : "en",
+        finaleMessage: `Happy Birthday, ${row.recipientName}`,
+    };
+}
+
+/**
+ * Spoiler-free info for link previews: first name (only if the sender allows it
+ * and it is Latin script, because the preview image has no Devanagari font yet)
+ * and the theme. No photos, letter or memories.
+ */
+export async function getGiftPreview(
+    slug: string
+): Promise<{ name: string | null; themeId: ThemeId } | null> {
+    const row = await prisma.gift.findUnique({
+        where: { slug },
+        select: {
+            recipientName: true,
+            theme: true,
+            showNameInPreview: true,
+            status: true,
+            expiresAt: true,
+        },
+    });
+    if (!row || !isLive(row)) return null;
+
+    const first = row.recipientName.trim().split(/\s+/)[0] ?? "";
+    const safe = row.showNameInPreview && /^[\p{Script=Latin}'’.-]+$/u.test(first);
+    return { name: safe ? first : null, themeId: asTheme(row.theme) };
+}

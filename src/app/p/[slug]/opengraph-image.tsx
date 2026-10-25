@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { getGiftBySlug, getPublicPreviewName } from "@/lib/mock";
+import { getGiftPreview } from "@/lib/gifts";
 import { THEMES } from "@/lib/config/themes";
 
 export const alt = "A birthday film is waiting";
@@ -9,9 +9,9 @@ export const contentType = "image/png";
 // Social crawlers cannot read CSS variables, so this file uses literal colours.
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
-    const gift = getGiftBySlug(slug);
-    const name = gift ? getPublicPreviewName(gift) : null;
-    const theme = THEMES[gift ? gift.theme : "warm-letters"];
+    const preview = await getGiftPreview(slug);
+    const name = preview?.name ?? null;
+    const theme = THEMES[preview ? preview.themeId : "warm-letters"];
 
     return new ImageResponse(
         (
@@ -32,15 +32,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
                     <path d="M4 4 L160 105 L316 4" fill={theme.surface} stroke={theme.accent} strokeWidth="2" strokeLinejoin="round" />
                     <circle cx="160" cy="110" r="22" fill={theme.accent} />
                 </svg>
-                <div
-                    style={{
-                        display: "flex",
-                        marginTop: 36,
-                        fontSize: 60,
-                        color: theme.accent,
-                        letterSpacing: 2,
-                    }}
-                >
+                <div style={{ display: "flex", marginTop: 36, fontSize: 60, color: theme.accent, letterSpacing: 2 }}>
                     {name ? `For ${name}` : "A birthday film"}
                 </div>
             </div>
