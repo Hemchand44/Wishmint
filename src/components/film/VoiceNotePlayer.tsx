@@ -79,7 +79,7 @@ export function VoiceNotePlayer({ src, duration = 0, onSkip }: VoiceNotePlayerPr
       setBars(Array.from({ length: BAR_COUNT }, () => 0.15));
     } else {
       await audioCtxRef.current?.resume();
-      audioRef.current.play().catch(() => {});
+      audioRef.current.play().catch(() => { });
       setPlaying(true);
       animateBars();
     }
@@ -156,12 +156,12 @@ export function VoiceNotePlayer({ src, duration = 0, onSkip }: VoiceNotePlayerPr
         >
           {playing ? (
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <rect x="6" y="4" width="4" height="16" rx="1"/>
-              <rect x="14" y="4" width="4" height="16" rx="1"/>
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
             </svg>
           ) : (
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M8 5.14v14l11-7-11-7z"/>
+              <path d="M8 5.14v14l11-7-11-7z" />
             </svg>
           )}
         </button>
@@ -228,7 +228,7 @@ export function VoiceNotePlayer({ src, duration = 0, onSkip }: VoiceNotePlayerPr
 
       {/* Hidden audio element */}
       {src && (
-        <audio ref={audioRef} src={src} preload="none" />
+        <audio ref={audioRef} src={src} preload="none" crossOrigin="anonymous" />
       )}
     </div>
   );

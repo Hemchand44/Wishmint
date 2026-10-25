@@ -6,6 +6,7 @@ import { useState } from "react";
 import en from "@/lib/messages/en.json";
 import { useDraft } from "@/lib/studio/DraftContext";
 import { uploadGiftMedia } from "@/lib/studio/uploadMedia";
+import { payForGift } from "@/lib/studio/payment";
 import { TIERS, AI_MAX_REGENERATIONS, LETTER_MAX_CHARS } from "@/lib/config/pricing";
 import { THEMES } from "@/lib/config/themes";
 
@@ -71,6 +72,14 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){.s5-track,.s5-knob{transition:none}}
 `;
 
+interface SealedState {
+  url: string;
+  live: boolean;
+  warn: boolean;
+  slug: string;
+  editToken: string;
+}
+
 export function Step5Seal({ onBack }: Step5Props) {
   const s = (en.studio.steps as Record<string, Record<string, string>>)["5"];
   const t = en.studio.seal;
@@ -81,7 +90,9 @@ export function Step5Seal({ onBack }: Step5Props) {
   const [sealing, setSealing] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [sealError, setSealError] = useState(false);
-  const [sealed, setSealed] = useState<{ url: string; live: boolean; warn: boolean } | null>(null);
+  const [sealed, setSealed] = useState<SealedState | null>(null);
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const draftsLeft = AI_MAX_REGENERATIONS - draft.aiRegenerationsUsed;
@@ -116,6 +127,7 @@ export function Step5Seal({ onBack }: Step5Props) {
     if (!hasName || sealing) return;
     setSealing(true);
     setSealError(false);
+    setPayError(false);
     setProgress(null);
 
     // If the plan was switched after choosing, never send what the plan does not include
@@ -165,13 +177,38 @@ export function Step5Seal({ onBack }: Step5Props) {
         warn = true;
       }
 
-      setSealed({ url: `${window.location.origin}/p/${data.slug}`, live: data.live, warn });
+      // Not live yet means payment is still due (the dev flag skips this step)
+      let live = data.live;
+      if (!live) {
+        setProgress(t.openingPayment);
+        const outcome = await payForGift(data.slug, data.editToken);
+        live = outcome === "paid";
+        setPayError(outcome === "error");
+      }
+
+      setSealed({
+        url: `${window.location.origin}/p/${data.slug}`,
+        live,
+        warn,
+        slug: data.slug,
+        editToken: data.editToken,
+      });
     } catch {
       setSealError(true);
     } finally {
       setSealing(false);
       setProgress(null);
     }
+  }
+
+  async function payNow() {
+    if (!sealed || paying) return;
+    setPaying(true);
+    setPayError(false);
+    const outcome = await payForGift(sealed.slug, sealed.editToken);
+    if (outcome === "paid") setSealed({ ...sealed, live: true });
+    setPayError(outcome === "error");
+    setPaying(false);
   }
 
   async function copyLink() {
@@ -201,6 +238,26 @@ export function Step5Seal({ onBack }: Step5Props) {
             {t.mediaWarning}
           </p>
         )}
+        {payError && (
+          <p role="alert" className="s5-note" style={{ opacity: 0.9 }}>
+            {t.payError}
+          </p>
+        )}
+
+        {!sealed.live && (
+          <div className="s5-block">
+            <button
+              type="button"
+              className="studio-primary-btn"
+              onClick={payNow}
+              disabled={paying}
+              style={{ width: "100%" }}
+            >
+              {paying ? t.payConfirming : t.payNow.replace("{amount}", String(tier.price))}
+            </button>
+          </div>
+        )}
+
         <div className="s5-block">
           <p className="s5-label">{t.linkLabel}</p>
           <div className="s5-link">{sealed.url}</div>
@@ -221,11 +278,13 @@ export function Step5Seal({ onBack }: Step5Props) {
             )}
           </div>
         </div>
-        <div className="s5-block">
-          <button type="button" className="studio-ghost-btn" onClick={() => setSealed(null)}>
-            {t.editGift}
-          </button>
-        </div>
+        {sealed.live && (
+          <div className="s5-block">
+            <button type="button" className="studio-ghost-btn" onClick={() => setSealed(null)}>
+              {t.editGift}
+            </button>
+          </div>
+        )}
       </section>
     );
   }

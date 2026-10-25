@@ -174,7 +174,11 @@
       "pendingNote": "Your link will open once payment is complete.",
       "liveNote": "Anyone with this link can open the film. Share it only with the person it is for.",
       "uploadingMedia": "Adding your moments ({current} of {total})",
-      "mediaWarning": "Your gift is sealed, but some photos or the voice note could not be added. Seal the gift again to try once more."
+      "mediaWarning": "Your gift is sealed, but some photos or the voice note could not be added. Seal the gift again to try once more.",
+      "openingPayment": "Opening payment...",
+      "payNow": "Pay ₹{amount} to open the link",
+      "payConfirming": "Confirming your payment...",
+      "payError": "We could not confirm your payment just now. Please try again."
     },
     "steps": {
       "1": {
