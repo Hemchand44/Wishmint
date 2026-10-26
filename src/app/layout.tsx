@@ -25,6 +25,7 @@ const notoSerifDevanagari = Noto_Serif_Devanagari({
   weight: ["300", "400", "500"],
   variable: "--font-display-deva",
   display: "swap",
+  preload: false,
 });
 
 /* ── Devanagari UI fallback ── */
@@ -33,6 +34,7 @@ const notoSansDevanagari = Noto_Sans_Devanagari({
   weight: ["400", "500"],
   variable: "--font-ui-deva",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
