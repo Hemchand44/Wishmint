@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Sans, Noto_Serif_Devanagari, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
+import { GoogleAnalytics } from "@next/third-parties/google";
 
 /* ── Display font: Cormorant Garamond ── */
 const cormorant = Cormorant_Garamond({
@@ -98,6 +99,7 @@ export default function RootLayout({
     >
       <body className="font-[family-name:var(--font-ui)] antialiased">
         {children}
+        <GoogleAnalytics gaId="G-CVN6XLCCD0" />
       </body>
     </html>
   );
