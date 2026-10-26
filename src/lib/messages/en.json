@@ -70,6 +70,36 @@
         "Link lives forever"
       ]
     },
+    "faq": {
+      "overline": "Common Questions",
+      "title": "Everything you need to know",
+      "items": [
+        {
+          "q": "How does a Wishmint birthday film work?",
+          "a": "You choose a cinematic theme, upload your favorite photos, record an optional voice note, and share your memories. Our AI helps write a heartfelt, personal letter in your own voice (or you can write your own). Once sealed, you receive a private, interactive web link to share on WhatsApp or anywhere."
+        },
+        {
+          "q": "Does the recipient need to download an app or create an account?",
+          "a": "No, never. The birthday surprise opens instantly in any mobile or desktop browser with a single tap. They do not need to download any app, sign up, or enter a password."
+        },
+        {
+          "q": "Can I preview the film before paying?",
+          "a": "Yes, absolutely. In the studio, you get a full interactive live preview. You can play through the film, check your photos, and edit the letter until it feels perfect before you proceed to payment."
+        },
+        {
+          "q": "Are our personal photos and memories private and secure?",
+          "a": "100% private. Every surprise film is generated with a unique, unguessable private link. It is never shared publicly, and it is blocked from Google search indexing. Only the person you send the link to can see it."
+        },
+        {
+          "q": "Can the letter be written in Hindi or Hinglish?",
+          "a": "Yes! Wishmint supports English, Hindi (Devanagari script), and Hinglish (Hindi written in English letters). Our AI will write in the exact language, tone, and script you prefer."
+        },
+        {
+          "q": "How long does the birthday film link stay active?",
+          "a": "It depends on your plan: Basic links stay active for 30 days, Premium for 1 year, and Deluxe offers permanent preservation so they can revisit the memory anytime in the future."
+        }
+      ]
+    },
     "footer": {
       "brandName": "WishMint",
       "privacyNote": "Every film lives on a private link.",

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import en from "@/lib/messages/en.json";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
 import { DemoSection } from "@/components/landing/DemoSection";
 import { PricingSection } from "@/components/landing/PricingSection";
+import { FaqSection } from "@/components/landing/FaqSection";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
@@ -70,6 +72,18 @@ const jsonLd = {
         "@id": "https://wishmint.in/#organization",
       },
     },
+    {
+      "@type": "FAQPage",
+      "@id": "https://wishmint.in/#faq",
+      mainEntity: en.landing.faq.items.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
+    },
   ],
 };
 
@@ -99,7 +113,10 @@ export default function LandingPage() {
           <PricingSection />
         </div>
 
-        {/* 5. Final CTA */}
+        {/* 5. Frequently Asked Questions */}
+        <FaqSection />
+
+        {/* 6. Final CTA */}
         <FinalCta />
       </main>
 
