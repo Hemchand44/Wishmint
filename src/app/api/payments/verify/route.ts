@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { TIERS, type TierId } from "@/lib/config/pricing";
 import { getRazorpayConfig, verifyPaymentSignature } from "@/lib/razorpay";
+import { markOrderPaid } from "@/lib/payments";
 
 function bad(error: string, status = 400) {
     return NextResponse.json({ error }, { status });
 }
 
-/** The gift goes live only here, after the payment signature checks out. */
+/** The browser calls this right after Checkout succeeds. The webhook is the safety net behind it. */
 export async function POST(request: Request) {
     try {
         const cfg = getRazorpayConfig();
@@ -26,36 +25,13 @@ export async function POST(request: Request) {
         const signature = str(body.razorpay_signature);
         if (!slug || !orderId || !paymentId || !signature) return bad("Invalid request");
 
-        const payment = await prisma.payment.findUnique({
-            where: { razorpayOrderId: orderId },
-            include: { gift: { select: { id: true, slug: true, tier: true } } },
-        });
-        if (!payment || payment.gift.slug !== slug) return bad("Unknown payment", 404);
-
-        // Already confirmed (for example the browser retried): nothing more to do
-        if (payment.status === "paid") return NextResponse.json({ live: true });
-
         if (!verifyPaymentSignature(orderId, paymentId, signature, cfg.keySecret)) {
             return bad("Payment could not be verified", 400);
         }
 
-        if (!Object.prototype.hasOwnProperty.call(TIERS, payment.gift.tier)) {
-            return bad("Unknown plan", 500);
-        }
-        const tier = TIERS[payment.gift.tier as TierId];
-        const now = new Date();
-        const expiresAt = tier.linkDays ? new Date(now.getTime() + tier.linkDays * 86_400_000) : null;
-
-        await prisma.$transaction([
-            prisma.payment.update({
-                where: { id: payment.id },
-                data: { razorpayPaymentId: paymentId, status: "paid", paidAt: now },
-            }),
-            prisma.gift.update({
-                where: { id: payment.gift.id },
-                data: { status: "sealed", sealedAt: now, expiresAt },
-            }),
-        ]);
+        const result = await markOrderPaid(orderId, paymentId, slug);
+        if (result === "unknown_order") return bad("Unknown payment", 404);
+        if (result === "bad_plan") return bad("Unknown plan", 500);
 
         return NextResponse.json({ live: true });
     } catch (e) {

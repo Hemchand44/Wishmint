@@ -136,7 +136,7 @@
       "helpButton": "Help me find the words",
       "helpAgain": "Try another draft",
       "helpLeft": "{count} drafts left",
-      "helpNote": "This is a sample draft built from your memories. Edit it freely.",
+      "helpNote": "This is a first draft written from your memories. Edit it freely.",
       "helpLocked": "Help finding the words is part of Premium",
       "helpLockedHint": "We turn your memories into a first draft you can make your own.",
       "helpUsedUp": "You have used all your drafts. Make the letter yours in your own words.",
@@ -178,7 +178,10 @@
       "openingPayment": "Opening payment...",
       "payNow": "Pay ₹{amount} to open the link",
       "payConfirming": "Confirming your payment...",
-      "payError": "We could not confirm your payment just now. Please try again."
+      "payError": "We could not confirm your payment just now. Please try again.",
+      "helpWriting": "Writing a first draft...",
+      "helpError": "We could not write a draft just now. Please try again in a moment.",
+      "helpNeedMemory": "Add at least one memory in step 2, and we will write from it."
     },
     "steps": {
       "1": {

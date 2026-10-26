@@ -47,3 +47,12 @@ export function verifyPaymentSignature(
     const b = Buffer.from(signature);
     return a.length === b.length && timingSafeEqual(a, b);
 }
+
+
+/** Webhook signature: HMAC-SHA256 of the RAW request body, keyed with the webhook secret (not the API key secret). */
+export function verifyWebhookSignature(rawBody: string, signature: string, webhookSecret: string): boolean {
+    const expected = createHmac("sha256", webhookSecret).update(rawBody).digest("hex");
+    const a = Buffer.from(expected);
+    const b = Buffer.from(signature);
+    return a.length === b.length && timingSafeEqual(a, b);
+}

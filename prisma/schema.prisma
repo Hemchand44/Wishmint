@@ -81,3 +81,12 @@ model Payment {
 
   @@index([giftId])
 }
+
+model LetterRequest {
+  id        String   @id @default(cuid())
+  visitor   String                      // sha256 of the IP address, never the raw IP
+  createdAt DateTime @default(now())
+
+  @@index([visitor, createdAt])
+  @@index([createdAt])
+}

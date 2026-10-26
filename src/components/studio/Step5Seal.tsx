@@ -14,32 +14,6 @@ interface Step5Props {
   onBack: () => void;
 }
 
-/** Strip trailing punctuation so memories read naturally inside a sentence. */
-function tidy(text: string): string {
-  return text.trim().replace(/[.!?\s]+$/, "");
-}
-
-/** Sample draft built locally from the sender's answers. No network call. */
-function buildSampleLetter(
-  name: string,
-  m1: string,
-  m2: string,
-  m3: string,
-  variant: number
-): string {
-  const who = name.trim() || "one";
-  const a = tidy(m1);
-  const b = tidy(m2);
-  const c = tidy(m3);
-
-  const drafts = [
-    `Dear ${who},\n\n${a ? `I still smile when I think of this: ${a}.` : "I smile every time I think of you."}${b ? ` What I love most about you: ${b}.` : ""}\n\n${c ? `Please never forget: ${c}.` : "Please never forget how loved you are."}\n\nHappy birthday.\nWith all my love`,
-    `${who},\n\n${b ? `${b[0].toUpperCase()}${b.slice(1)}. That is what I love most about you.` : "There is so much I love about you."}${a ? ` And I will always remember: ${a}.` : ""}\n\n${c ? `${c[0].toUpperCase()}${c.slice(1)}. Hold on to that.` : "Hold on to every good thing."}\n\nHappy birthday.\nYours, always`,
-    `Happy birthday, ${who}.\n\n${a ? `Some days come back to me whenever I need a smile. ${a[0].toUpperCase()}${a.slice(1)}.` : "Some days come back to me whenever I need a smile."}${b ? ` You are the one who ${b}.` : ""}\n\n${c ? `One more thing, and I mean it: ${c}.` : "One more thing: you matter to me, more than I say."}\n\nWith love`,
-  ];
-  return drafts[variant % drafts.length].slice(0, LETTER_MAX_CHARS);
-}
-
 const CSS = `
 .s5-label{font-family:var(--font-ui);font-size:var(--type-ui-xs);letter-spacing:.1em;text-transform:uppercase;
   color:var(--color-text-dark);opacity:.5;margin:0 0 var(--space-2)}
@@ -94,23 +68,47 @@ export function Step5Seal({ onBack }: Step5Props) {
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [helpError, setHelpError] = useState<"memory" | "failed" | null>(null);
 
   const draftsLeft = AI_MAX_REGENERATIONS - draft.aiRegenerationsUsed;
   const hasName = draft.recipientName.trim().length > 0;
+  const hasMemory = [draft.memory1, draft.memory2, draft.memory3].some((m) => m.trim().length > 0);
   const scheduleOn = draft.scheduledDate !== null;
   const charsLeft = LETTER_MAX_CHARS - draft.letter.length;
 
-  function generate() {
-    if (!tier.ai || draftsLeft <= 0) return;
-    const text = buildSampleLetter(
-      draft.recipientName,
-      draft.memory1,
-      draft.memory2,
-      draft.memory3,
-      draft.aiRegenerationsUsed
-    );
-    dispatch({ type: "SET_LETTER", text });
-    dispatch({ type: "INCREMENT_AI_REGEN" });
+  async function generate() {
+    if (!tier.ai || draftsLeft <= 0 || generating) return;
+    if (!hasMemory) {
+      setHelpError("memory");
+      return;
+    }
+    setGenerating(true);
+    setHelpError(null);
+    try {
+      const res = await fetch("/api/letter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          recipientName: draft.recipientName,
+          relationship: draft.relationship,
+          tone: draft.tone,
+          memory1: draft.memory1,
+          memory2: draft.memory2,
+          memory3: draft.memory3,
+          variant: draft.aiRegenerationsUsed,
+        }),
+      });
+      if (!res.ok) throw new Error("letter failed");
+      const data = (await res.json()) as { letter?: string };
+      if (!data.letter) throw new Error("empty letter");
+      dispatch({ type: "SET_LETTER", text: data.letter.slice(0, LETTER_MAX_CHARS) });
+      dispatch({ type: "INCREMENT_AI_REGEN" }); // only a real draft uses up one of the three
+    } catch {
+      setHelpError("failed");
+    } finally {
+      setGenerating(false);
+    }
   }
 
   function toggleSchedule() {
@@ -323,16 +321,32 @@ export function Step5Seal({ onBack }: Step5Props) {
                 type="button"
                 className="studio-ghost-btn"
                 onClick={generate}
-                disabled={draftsLeft <= 0}
-                style={draftsLeft <= 0 ? { opacity: 0.35, cursor: "not-allowed" } : undefined}
+                disabled={draftsLeft <= 0 || generating}
+                style={
+                  draftsLeft <= 0 || generating ? { opacity: 0.45, cursor: "not-allowed" } : undefined
+                }
               >
-                {draft.aiRegenerationsUsed === 0 ? t.helpButton : t.helpAgain}
+                {generating
+                  ? t.helpWriting
+                  : draft.aiRegenerationsUsed === 0
+                    ? t.helpButton
+                    : t.helpAgain}
               </button>
               <span className="s5-note" style={{ margin: 0 }}>
                 {t.helpLeft.replace("{count}", String(Math.max(0, draftsLeft)))}
               </span>
             </div>
             <p className="s5-note">{draftsLeft <= 0 ? t.helpUsedUp : t.helpNote}</p>
+            {helpError === "memory" && (
+              <p role="alert" className="s5-note" style={{ opacity: 0.9 }}>
+                {t.helpNeedMemory}
+              </p>
+            )}
+            {helpError === "failed" && (
+              <p role="alert" className="s5-note" style={{ opacity: 0.9 }}>
+                {t.helpError}
+              </p>
+            )}
           </>
         ) : (
           <>
