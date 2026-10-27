@@ -12,13 +12,15 @@ import type { MockGift } from "@/lib/mock/gift-aarav";
 import { THEMES } from "@/lib/config/themes";
 import { ReelProgress } from "@/components/ui/ReelProgress";
 import { EnvelopeReveal } from "./EnvelopeReveal";
+import { ScrapbookBoard } from "./ScrapbookBoard";
 import { ChapterSection } from "./ChapterSection";
 import { VoiceNotePlayer } from "./VoiceNotePlayer";
 import { TypewriterLetter } from "./TypewriterLetter";
 import { ConfettiFinale } from "./ConfettiFinale";
 import { MusicToggle } from "./MusicToggle";
+import { usePreloadPhotos } from "@/lib/film/usePreloadPhotos";
 
-type Scene = "envelope" | "chapters" | "voice" | "letter" | "finale";
+type Scene = "envelope" | "burst-board" | "chapters" | "voice" | "letter" | "finale";
 
 /** Draws the finale as a 1080x1920 image and downloads it. Never shares the private link. */
 async function saveKeepsake(root: HTMLElement, name: string, line: string) {
@@ -117,8 +119,31 @@ export function PublicFilm({ gift }: { gift: MockGift }) {
     const hasVoice = gift.hasVoiceNote;
 
     const [scene, setScene] = useState<Scene>("envelope");
+    const [hasSeenBoard, setHasSeenBoard] = useState(false);
     const [chapter, setChapter] = useState(0);
     const [seen, setSeen] = useState<Set<number>>(() => new Set());
+
+    const photoUrls = useMemo(() => gift.photos.map((p) => p.src), [gift.photos]);
+    const { isWaiting, waitForReady } = usePreloadPhotos(photoUrls);
+
+    const handleEnvelopeOpen = async () => {
+        if (hasChapters) {
+            if (!hasSeenBoard) {
+                await waitForReady();
+                setScene("burst-board");
+                setHasSeenBoard(true);
+            } else {
+                setScene("chapters");
+            }
+        } else {
+            // 0 photos: skip board and chapters completely
+            if (hasVoice) {
+                setScene("voice");
+            } else {
+                setScene("letter");
+            }
+        }
+    };
 
     const order = useMemo(() => {
         const list: Scene[] = ["envelope"];
@@ -207,7 +232,7 @@ export function PublicFilm({ gift }: { gift: MockGift }) {
         >
             <style>{CSS}</style>
 
-            {scene !== "envelope" && (
+            {scene !== "envelope" && scene !== "burst-board" && (
                 <div className="film-reel">
                     <ReelProgress
                         variant="film"
@@ -221,7 +246,41 @@ export function PublicFilm({ gift }: { gift: MockGift }) {
 
             <div key={scene} className="film-scene">
                 {scene === "envelope" && (
-                    <EnvelopeReveal recipientName={gift.recipientName} onOpen={goNext} />
+                    <div className="relative">
+                        <EnvelopeReveal recipientName={gift.recipientName} onOpen={handleEnvelopeOpen} />
+                        {isWaiting && (
+                            <div
+                                className="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full pointer-events-none"
+                                style={{
+                                    background: "rgba(14, 14, 16, 0.85)",
+                                    border: "1px solid var(--color-border)",
+                                    backdropFilter: "blur(12px)",
+                                }}
+                            >
+                                <p
+                                    className="m-0 text-center animate-pulse"
+                                    style={{
+                                        fontFamily: "var(--font-ui)",
+                                        fontSize: "var(--type-ui-sm)",
+                                        color: "var(--color-text-dark)",
+                                        opacity: 0.85,
+                                        whiteSpace: "nowrap",
+                                    }}
+                                >
+                                    {t.gatheringMemories}
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {scene === "burst-board" && (
+                    <ScrapbookBoard
+                        photos={gift.photos}
+                        recipientName={gift.recipientName}
+                        hasTapeStrips={theme.hasTapeStrips}
+                        onContinue={() => setScene("chapters")}
+                    />
                 )}
 
                 {scene === "chapters" && (
