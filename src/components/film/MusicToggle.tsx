@@ -6,6 +6,7 @@ interface MusicToggleProps {
   /** Audio src URL. Can be undefined / placeholder in Phase 1. */
   src?: string;
   defaultMuted?: boolean;
+  paused?: boolean;
 }
 
 const SESSION_KEY = "music-enabled";
@@ -19,7 +20,7 @@ const SESSION_KEY = "music-enabled";
  * Remembers user choice for the visit via sessionStorage.
  * prefers-reduced-motion: pulse disabled; icon is static.
  */
-export function MusicToggle({ src, defaultMuted = true }: MusicToggleProps) {
+export function MusicToggle({ src, defaultMuted = true, paused = false }: MusicToggleProps) {
   const [enabled, setEnabled] = useState(() => {
     if (typeof window === "undefined") return false;
     const saved = sessionStorage.getItem(SESSION_KEY);
@@ -32,18 +33,18 @@ export function MusicToggle({ src, defaultMuted = true }: MusicToggleProps) {
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Sync audio with enabled state
+  // Sync audio with enabled and paused state
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || !src) return;
-    if (enabled) {
+    if (enabled && !paused) {
       audio.volume = 0.35;
       audio.loop = true;
       audio.play().catch(() => {});
     } else {
       audio.pause();
     }
-  }, [enabled, src]);
+  }, [enabled, paused, src]);
 
   const toggle = () => {
     setEnabled((prev) => {

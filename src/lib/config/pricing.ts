@@ -11,6 +11,7 @@ export const TIERS = {
     photos: 5,
     linkDays: 30,
     voice: false,
+    song: true,
     ai: false,
     themes: 1, // only Warm Letters
     scheduled: false,
@@ -25,6 +26,7 @@ export const TIERS = {
     photos: 12,
     linkDays: 365,
     voice: true,
+    song: true,
     ai: true,
     themes: 4, // all themes
     scheduled: false,
@@ -39,6 +41,7 @@ export const TIERS = {
     photos: 25,
     linkDays: null, // forever
     voice: true,
+    song: true,
     ai: true,
     themes: 4,
     scheduled: true,

@@ -1,8 +1,25 @@
 import { prisma } from "@/lib/prisma";
 import type { MockGift } from "@/lib/mock/gift-aarav";
+import type { DraftSong } from "@/lib/studio/draftTypes";
 import { THEMES, type ThemeId } from "@/lib/config/themes";
 
-export type FilmGift = MockGift;
+export interface FilmSong {
+    url: string;
+    provider: "youtube" | "spotify";
+    kind?: "track" | "album" | "playlist" | "episode" | "video";
+    id?: string;
+    title: string;
+    artist: string;
+    thumbUrl?: string | null;
+    thumbnailUrl?: string;
+    videoId?: string;
+    spotifyId?: string;
+    canonicalUrl?: string;
+}
+
+export type FilmGift = Omit<MockGift, "song"> & {
+    song?: FilmSong | DraftSong | null;
+};
 
 const THEME_IDS = Object.keys(THEMES) as string[];
 const TONES = ["romantic", "best-friend", "family", "funny"] as const;
@@ -72,6 +89,18 @@ export async function getGiftBySlug(slug: string): Promise<FilmGift | null> {
                 aspectRatio: p.width > 0 && p.height > 0 ? p.width / p.height : undefined,
             }))
             .filter((p) => p.src !== ""),
+        song: row.songUrl && row.songProvider && row.songId ? {
+            url: row.songUrl,
+            provider: row.songProvider as "youtube" | "spotify",
+            kind: (row.songKind as "track" | "album" | "playlist" | "episode" | "video") || (row.songProvider === "youtube" ? "video" : "track"),
+            id: row.songId,
+            title: row.songTitle || "A song for you",
+            artist: row.songArtist || "",
+            thumbUrl: row.songThumbUrl || null,
+            thumbnailUrl: row.songThumbUrl || undefined,
+            videoId: row.songProvider === "youtube" ? row.songId : undefined,
+            spotifyId: row.songProvider === "spotify" ? row.songId : undefined,
+        } : null,
         hasVoiceNote: row.voicePublicId !== null,
         voiceSrc: voiceUrl(row.voicePublicId), // real audio URL arrives with the Cloudinary step
         letter: row.letter,

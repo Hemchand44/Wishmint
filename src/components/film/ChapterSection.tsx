@@ -8,6 +8,7 @@ import {
 } from "react";
 import { PolaroidPhoto } from "./PolaroidPhoto";
 import { MockPhoto } from "@/lib/mock/gift-aarav";
+import { triggerSideSparkles } from "@/lib/film/sideSparkles";
 
 interface ChapterSectionProps {
   photos: MockPhoto[];
@@ -49,6 +50,9 @@ export function ChapterSection({
     (delta: number) => {
       const next = currentIndex + delta;
       if (next < 0 || next >= photos.length) return;
+      if (delta > 0) {
+        triggerSideSparkles();
+      }
       setManuallyNavigated(true);
       onNavigate(next);
     },

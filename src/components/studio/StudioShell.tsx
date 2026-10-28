@@ -20,6 +20,7 @@ import { Step3Moments } from "@/components/studio/Step3Moments";
 import { Step4Mood } from "@/components/studio/Step4Mood";
 import { Step5Seal } from "@/components/studio/Step5Seal";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
+import { triggerSideSparkles } from "@/lib/film/sideSparkles";
 
 const TOTAL_STEPS = 5;
 
@@ -41,13 +42,19 @@ export function StudioShell() {
 
   const goToStep = useCallback(
     (nextStep: number) => {
+      if (nextStep > step) {
+        triggerSideSparkles();
+      }
       setStep(Math.max(0, Math.min(TOTAL_STEPS - 1, nextStep)));
       window.scrollTo({ top: 0, behavior: prefersReduced ? "instant" : "smooth" });
     },
-    [prefersReduced]
+    [step, prefersReduced]
   );
 
-  const next = useCallback(() => goToStep(step + 1), [step, goToStep]);
+  const next = useCallback(() => {
+    triggerSideSparkles();
+    goToStep(step + 1);
+  }, [step, goToStep]);
   const back = useCallback(() => goToStep(step - 1), [step, goToStep]);
 
   const closeSheet = useCallback(() => {

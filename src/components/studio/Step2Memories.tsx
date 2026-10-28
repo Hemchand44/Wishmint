@@ -3,10 +3,14 @@
 // ============================================================
 // Birthday Film — Gift Studio Step 2: A few memories
 // Styled like writing a letter on paper — conversational prompts.
+// Optional — needed if the user wants AI help to write the letter.
 // ============================================================
 
+import { useRef, useState } from "react";
 import { useDraft } from "@/lib/studio/DraftContext";
 import { MEMORY_MAX_CHARS } from "@/lib/config/pricing";
+import { FieldLabel, FormRequiredNotice } from "./FieldLabel";
+import { validateStep2 } from "@/lib/studio/giftValidation";
 import en from "@/lib/messages/en.json";
 
 interface Step2Props {
@@ -20,9 +24,25 @@ interface LetterPromptProps {
   value: string;
   onChange: (v: string) => void;
   index: number;
+  required?: boolean;
+  error?: string;
+  touched?: boolean;
+  isFirstError?: boolean;
+  inputRef?: React.Ref<HTMLTextAreaElement>;
 }
 
-function LetterPrompt({ id, prompt, value, onChange, index }: LetterPromptProps) {
+function LetterPrompt({
+  id,
+  prompt,
+  value,
+  onChange,
+  index,
+  required = false,
+  error,
+  touched,
+  isFirstError,
+  inputRef,
+}: LetterPromptProps) {
   const remaining = MEMORY_MAX_CHARS - value.length;
   const isNearLimit = remaining <= 20;
 
@@ -35,9 +55,11 @@ function LetterPrompt({ id, prompt, value, onChange, index }: LetterPromptProps)
         position: "relative",
       }}
     >
-      {/* Prompt as a letter question */}
-      <label
+      {/* Prompt using FieldLabel with red asterisk for required or (optional) */}
+      <FieldLabel
         htmlFor={id}
+        label={`${index + 1}. ${prompt}`}
+        required={required}
         style={{
           fontFamily: "var(--font-display), var(--font-display-deva), serif",
           fontSize: "var(--type-body-lg)",
@@ -45,12 +67,10 @@ function LetterPrompt({ id, prompt, value, onChange, index }: LetterPromptProps)
           fontWeight: 300,
           color: "var(--color-text-dark)",
           lineHeight: 1.4,
-          display: "block",
-          opacity: 0.85,
+          opacity: 0.9,
+          marginBottom: 0,
         }}
-      >
-        {index + 1}. {prompt}
-      </label>
+      />
 
       {/* Paper-like textarea */}
       <div
@@ -81,13 +101,18 @@ function LetterPrompt({ id, prompt, value, onChange, index }: LetterPromptProps)
           }}
         />
         <textarea
+          ref={inputRef}
           id={id}
           value={value}
           onChange={(e) => onChange(e.target.value.slice(0, MEMORY_MAX_CHARS))}
           rows={4}
           placeholder="Write freely…"
           aria-label={prompt}
-          aria-describedby={`${id}-counter`}
+          aria-required={required ? "true" : undefined}
+          aria-invalid={touched && !!error ? "true" : undefined}
+          aria-describedby={
+            touched && error ? `${id}-error ${id}-counter` : `${id}-counter`
+          }
           style={{
             display: "block",
             width: "100%",
@@ -107,6 +132,21 @@ function LetterPrompt({ id, prompt, value, onChange, index }: LetterPromptProps)
           }}
         />
       </div>
+
+      {touched && error && (
+        <p
+          id={`${id}-error`}
+          role={isFirstError ? "alert" : undefined}
+          style={{
+            color: "var(--color-error, #E55353)",
+            fontSize: "var(--type-ui-xs)",
+            marginTop: "var(--space-1)",
+            marginBottom: 0,
+          }}
+        >
+          {error}
+        </p>
+      )}
 
       {/* Character counter */}
       <p
@@ -135,23 +175,45 @@ function LetterPrompt({ id, prompt, value, onChange, index }: LetterPromptProps)
 export function Step2Memories({ onNext, onBack }: Step2Props) {
   const { draft, dispatch } = useDraft();
   const s = (en.studio.steps as Record<string, Record<string, string>>)["2"];
+  const noticeText =
+    ((en.studio as Record<string, unknown>).requiredNotice as string) || "Fields marked * are required.";
 
-  const atLeastOne =
-    draft.memory1.trim().length > 0 ||
-    draft.memory2.trim().length > 0 ||
-    draft.memory3.trim().length > 0;
+  const mem1Ref = useRef<HTMLTextAreaElement>(null);
+  const mem2Ref = useRef<HTMLTextAreaElement>(null);
+  const [touched, setTouched] = useState(false);
+
+  const errors = validateStep2({
+    memory1: draft.memory1,
+    memory2: draft.memory2,
+  });
+
+  const handleContinue = () => {
+    setTouched(true);
+    if (errors.memory1) {
+      mem1Ref.current?.focus();
+      return;
+    }
+    if (errors.memory2) {
+      mem2Ref.current?.focus();
+      return;
+    }
+    onNext();
+  };
 
   return (
     <section aria-labelledby="step2-heading" className="step-section">
       <h2 id="step2-heading" className="step-heading">
         {s.title}
       </h2>
+
+      <FormRequiredNotice text={noticeText} />
+
       <p
         style={{
           fontFamily: "var(--font-ui)",
           fontSize: "var(--type-ui-sm)",
           color: "var(--color-text-dark)",
-          opacity: 0.5,
+          opacity: 0.6,
           lineHeight: 1.5,
           marginBottom: "var(--space-8)",
         }}
@@ -168,6 +230,11 @@ export function Step2Memories({ onNext, onBack }: Step2Props) {
           value={draft.memory1}
           onChange={(v) => dispatch({ type: "SET_MEMORY_1", text: v })}
           index={0}
+          required={true}
+          error={errors.memory1}
+          touched={touched}
+          isFirstError={true}
+          inputRef={mem1Ref}
         />
         <LetterPrompt
           id="memory-2"
@@ -175,6 +242,11 @@ export function Step2Memories({ onNext, onBack }: Step2Props) {
           value={draft.memory2}
           onChange={(v) => dispatch({ type: "SET_MEMORY_2", text: v })}
           index={1}
+          required={true}
+          error={errors.memory2}
+          touched={touched}
+          isFirstError={!errors.memory1}
+          inputRef={mem2Ref}
         />
         <LetterPrompt
           id="memory-3"
@@ -182,10 +254,11 @@ export function Step2Memories({ onNext, onBack }: Step2Props) {
           value={draft.memory3}
           onChange={(v) => dispatch({ type: "SET_MEMORY_3", text: v })}
           index={2}
+          required={false}
         />
       </div>
 
-      {/* Navigation */}
+      {/* Navigation — stays clickable, never disabled silently */}
       <div
         style={{
           marginTop: "var(--space-8)",
@@ -196,19 +269,20 @@ export function Step2Memories({ onNext, onBack }: Step2Props) {
       >
         <button
           id="step2-back"
+          type="button"
           onClick={onBack}
           className="studio-ghost-btn"
           aria-label="Back to step 1"
+          style={{ minHeight: "44px" }}
         >
           Back
         </button>
         <button
           id="step2-next"
-          onClick={onNext}
-          disabled={!atLeastOne}
+          type="button"
+          onClick={handleContinue}
           className="studio-primary-btn"
-          style={{ flex: 1 }}
-          aria-disabled={!atLeastOne}
+          style={{ flex: 1, minHeight: "44px" }}
         >
           Continue
           <svg

@@ -10,11 +10,24 @@ import {
     AI_MAX_REGENERATIONS,
 } from "@/lib/config/pricing";
 import { THEMES, type ThemeId } from "@/lib/config/themes";
+import {
+    validateRecipientName,
+    validateRelationship,
+    validateBirthdayDate,
+    validateTone,
+    validateMemory1,
+    validateMemory2,
+    validateMemory3,
+    validateTheme,
+    validateLetter,
+    validateScheduledDate,
+} from "@/lib/studio/giftValidation";
+import { parseSongUrl } from "@/lib/song/parseSongUrl";
+import { fetchSongMetadata } from "@/lib/song/fetchSongMetadata";
 
 // export const runtime = "nodejs"; // Prisma needs the Node runtime
 
 const makeSlug = customAlphabet("abcdefghjkmnpqrstuvwxyz23456789", 10);
-const TONES = ["romantic", "best-friend", "family", "funny"];
 const MAX_BODY_CHARS = 20_000;
 
 type Body = Record<string, unknown>;
@@ -62,36 +75,67 @@ export async function POST(request: Request) {
         const tierId = body.tier as TierId;
         const tier = TIERS[tierId];
 
-        // Text fields (limits come from the pricing config)
+        // Validate required text fields
+        const nameError = validateRecipientName(body.recipientName);
+        if (nameError) return bad(nameError);
         const recipientName = text(body.recipientName, 60);
-        const relationship = text(body.relationship, 40);
-        const memory1 = text(body.memory1, MEMORY_MAX_CHARS);
-        const memory2 = text(body.memory2, MEMORY_MAX_CHARS);
-        const memory3 = text(body.memory3, MEMORY_MAX_CHARS);
-        const letter = text(body.letter, LETTER_MAX_CHARS);
-        if (
-            recipientName === null || relationship === null || memory1 === null ||
-            memory2 === null || memory3 === null || letter === null
-        ) {
-            return bad("A field is too long or invalid");
-        }
         if (!recipientName) return bad("Recipient name is required");
 
-        // Tone, theme
-        const tone = typeof body.tone === "string" && TONES.includes(body.tone) ? body.tone : null;
-        const theme = typeof body.theme === "string" ? body.theme : "warm-letters";
-        if (!Object.prototype.hasOwnProperty.call(THEMES, theme)) return bad("Unknown theme");
+        const relError = validateRelationship(body.relationship);
+        if (relError) return bad(relError);
+        const relationship = text(body.relationship, 40);
+        if (!relationship) return bad("Relationship is required");
+
+        // Birthday date (required)
+        const birthdayError = validateBirthdayDate(body.birthdayDate);
+        if (birthdayError) return bad(birthdayError);
+        const birthdayDate = isoDate(body.birthdayDate);
+        if (!birthdayDate) return bad("Birthday date is required");
+
+        const letterError = validateLetter(body.letter);
+        if (letterError) return bad(letterError);
+        const letter = text(body.letter, LETTER_MAX_CHARS);
+        if (!letter) return bad("Letter text is required");
+
+        // Memories (memory1 and memory2 are required, memory3 is optional)
+        const mem1Error = validateMemory1(body.memory1);
+        if (mem1Error) return bad(mem1Error);
+        const memory1 = text(body.memory1, MEMORY_MAX_CHARS);
+        if (!memory1) return bad("First memory is required");
+
+        const mem2Error = validateMemory2(body.memory2);
+        if (mem2Error) return bad(mem2Error);
+        const memory2 = text(body.memory2, MEMORY_MAX_CHARS);
+        if (!memory2) return bad("Second memory is required");
+
+        const mem3Error = validateMemory3(body.memory3);
+        if (mem3Error) return bad(mem3Error);
+        const memory3 = text(body.memory3, MEMORY_MAX_CHARS);
+        if (memory3 === null) {
+            return bad("A memory field is too long or invalid");
+        }
+
+        // Tone & theme (both required)
+        const toneError = validateTone(body.tone);
+        if (toneError) return bad(toneError);
+        const tone = body.tone as string;
+
+        const themeError = validateTheme(body.theme);
+        if (themeError) return bad(themeError);
+        const theme = body.theme as string;
         if (tier.themes === 1 && THEMES[theme as ThemeId].minTier === "premium") {
             return bad("This theme is not part of your plan", 403);
         }
 
-        // Dates
-        const birthdayDate = isoDate(body.birthdayDate);
-        const scheduledFor = isoDate(body.scheduledDate);
-        if (birthdayDate === undefined || scheduledFor === undefined) return bad("Invalid date");
-        if (scheduledFor && !tier.scheduled) {
+        // Scheduled delivery date is required only when scheduled delivery is switched on
+        const isScheduled = body.scheduledDate !== undefined && body.scheduledDate !== null && body.scheduledDate !== "";
+        if (isScheduled && !tier.scheduled) {
             return bad("Scheduled delivery is not part of your plan", 403);
         }
+        const scheduleError = validateScheduledDate(body.scheduledDate, isScheduled);
+        if (scheduleError) return bad(scheduleError);
+        const scheduledFor = isScheduled ? isoDate(body.scheduledDate) : null;
+        if (isScheduled && !scheduledFor) return bad("Invalid scheduled date");
 
         const aiUsed = Math.min(
             AI_MAX_REGENERATIONS,
@@ -99,6 +143,30 @@ export async function POST(request: Request) {
         );
         const showNameInPreview = body.showNameInPreview !== false;
         const lang = /[\u0900-\u097F]/.test(`${recipientName}${letter}`) ? "hi" : "en";
+
+        // Song snapshot validation & storage
+        let songProvider: string | null = null;
+        let songKind: string | null = null;
+        let songId: string | null = null;
+        let songUrl: string | null = null;
+        let songTitle: string | null = null;
+        let songArtist: string | null = null;
+        let songThumbUrl: string | null = null;
+
+        if (body.songUrl && typeof body.songUrl === "string" && body.songUrl.trim()) {
+            const parsedSong = parseSongUrl(body.songUrl);
+            if (!parsedSong) {
+                return bad("That doesn't look like a YouTube or Spotify link.");
+            }
+            const snapshot = await fetchSongMetadata(parsedSong);
+            songProvider = snapshot.provider;
+            songKind = snapshot.kind;
+            songId = snapshot.id;
+            songUrl = snapshot.canonicalUrl;
+            songTitle = snapshot.title;
+            songArtist = snapshot.artist;
+            songThumbUrl = snapshot.thumbUrl;
+        }
 
         // Until payment exists, a gift only goes live when this dev flag is on.
         const goLive = process.env.ALLOW_UNPAID_SEAL === "true";
@@ -131,6 +199,13 @@ export async function POST(request: Request) {
                         aiRegenerationsUsed: aiUsed,
                         scheduledFor,
                         showNameInPreview,
+                        songProvider,
+                        songKind,
+                        songId,
+                        songUrl,
+                        songTitle,
+                        songArtist,
+                        songThumbUrl,
                         sealedAt: goLive ? now : null,
                         expiresAt,
                     },

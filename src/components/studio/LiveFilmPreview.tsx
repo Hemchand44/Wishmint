@@ -9,6 +9,7 @@
 import { useDraft } from "@/lib/studio/DraftContext";
 import { THEMES, applyTheme } from "@/lib/config/themes";
 import { useEffect, useRef } from "react";
+import { SongSleeve } from "@/components/film/SongSleeve";
 
 const PLACEHOLDER_NAME = "Someone special";
 const PLACEHOLDER_LETTER = "Start writing your letter in Step 5 and it will appear here…";
@@ -28,6 +29,11 @@ export function LiveFilmPreview() {
   const theme = THEMES[draft.themeId];
   const recipientName = draft.recipientName.trim() || PLACEHOLDER_NAME;
   const letter = draft.letter.trim() || PLACEHOLDER_LETTER;
+  const coverPhotoSrc =
+    draft.coverPhotoMobile ||
+    draft.coverPhoto ||
+    draft.coverPhotoDesktop ||
+    draft.photos[0]?.objectUrl;
 
   // Apply theme to wrapper element
   useEffect(() => {
@@ -47,7 +53,9 @@ export function LiveFilmPreview() {
       <section
         aria-label="Envelope preview"
         style={{
-          minHeight: "340px",
+          minHeight: "360px",
+          position: "relative",
+          overflow: "hidden",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -57,9 +65,65 @@ export function LiveFilmPreview() {
           background: "var(--color-bg)",
         }}
       >
+        {/* Full-bleed background cover photo behind envelope */}
+        {coverPhotoSrc && (
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              overflow: "hidden",
+              zIndex: 0,
+              pointerEvents: "none",
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={coverPhotoSrc}
+              alt=""
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                filter: "brightness(0.62) saturate(1.15)",
+              }}
+            />
+            {/* Dark vignette overlay */}
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                background:
+                  "radial-gradient(circle at center, rgba(14,14,14,0.35) 0%, rgba(10,10,10,0.8) 100%)",
+              }}
+            />
+          </div>
+        )}
+
+        {/* For [Name] label */}
+        <p
+          style={{
+            position: "relative",
+            zIndex: 1,
+            fontFamily: "var(--font-display), var(--font-display-deva), serif",
+            fontSize: "1.2rem",
+            fontWeight: 300,
+            color: "var(--theme-accent, var(--color-accent))",
+            letterSpacing: "0.04em",
+            opacity: 0.95,
+            margin: "0 0 var(--space-1) 0",
+            textShadow: "0 2px 12px rgba(0,0,0,0.7)",
+          }}
+        >
+          For {recipientName}
+        </p>
+
         {/* Mini envelope */}
         <div
           style={{
+            position: "relative",
+            zIndex: 1,
             width: "min(88%, 240px)",
             transition: "width 300ms var(--ease-default)",
           }}
@@ -119,20 +183,6 @@ export function LiveFilmPreview() {
             <line x1="110" y1="87" x2="130" y2="77" stroke="var(--color-bg)" strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />
           </svg>
         </div>
-
-        {/* For [Name] label */}
-        <p
-          style={{
-            fontFamily: "var(--font-display), var(--font-display-deva), serif",
-            fontSize: "1.1rem",
-            fontWeight: 300,
-            color: "var(--theme-accent, var(--color-accent))",
-            letterSpacing: "0.04em",
-            opacity: 0.9,
-          }}
-        >
-          For {recipientName}
-        </p>
 
         {/* Tap hint */}
         <p
@@ -256,6 +306,95 @@ export function LiveFilmPreview() {
           </div>
         </section>
       )}
+
+      {/* Song scene preview */}
+      <section
+        aria-label="Song preview"
+        style={{
+          background: "var(--color-bg)",
+          padding: "var(--space-6) var(--space-4)",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: "var(--space-3)",
+        }}
+      >
+        <p
+          style={{
+            fontFamily: "var(--font-ui)",
+            fontSize: "var(--type-ui-xs)",
+            color: "var(--color-text-dark)",
+            opacity: 0.45,
+            letterSpacing: "0.14em",
+            textTransform: "uppercase",
+            margin: 0,
+          }}
+        >
+          A song for you
+        </p>
+
+        {draft.songPreview ? (
+          <div style={{ width: "min(100%, 280px)" }}>
+            <SongSleeve
+              song={draft.songPreview}
+              compact={true}
+              accessibleName={`Song preview: ${draft.songPreview.title}`}
+            />
+          </div>
+        ) : draft.songUrl ? (
+          /* Skeleton while url exists but preview is loading */
+          <div
+            style={{
+              width: "min(100%, 260px)",
+              height: "100px",
+              borderRadius: "var(--radius-md)",
+              background: "rgba(255, 255, 255, 0.04)",
+              border: "1px solid rgba(255, 255, 255, 0.08)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "var(--space-3)",
+              padding: "var(--space-3)",
+            }}
+          >
+            <div
+              style={{
+                width: "60px",
+                height: "60px",
+                borderRadius: "6px",
+                background: "rgba(255,255,255,0.08)",
+              }}
+            />
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "6px" }}>
+              <div style={{ width: "80%", height: "12px", background: "rgba(255,255,255,0.08)", borderRadius: "4px" }} />
+              <div style={{ width: "50%", height: "10px", background: "rgba(255,255,255,0.05)", borderRadius: "4px" }} />
+            </div>
+          </div>
+        ) : (
+          /* Placeholder when no song is added */
+          <div
+            style={{
+              width: "min(100%, 260px)",
+              padding: "var(--space-4)",
+              borderRadius: "var(--radius-md)",
+              border: "1px dashed rgba(255, 255, 255, 0.14)",
+              textAlign: "center",
+            }}
+          >
+            <p
+              style={{
+                fontFamily: "var(--font-ui)",
+                fontSize: "var(--type-ui-xs)",
+                color: "var(--color-text-dark)",
+                opacity: 0.45,
+                margin: 0,
+              }}
+            >
+              Add a YouTube or Spotify song in Step 3
+            </p>
+          </div>
+        )}
+      </section>
 
       {/* Voice note placeholder */}
       {draft.voiceNote && (

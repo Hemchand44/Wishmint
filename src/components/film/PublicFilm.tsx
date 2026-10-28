@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import en from "@/lib/messages/en.json";
 import type { MockGift } from "@/lib/mock/gift-aarav";
+import type { FilmGift } from "@/lib/gifts";
 import { THEMES } from "@/lib/config/themes";
 import { ReelProgress } from "@/components/ui/ReelProgress";
 import { EnvelopeReveal } from "./EnvelopeReveal";
@@ -18,9 +19,12 @@ import { VoiceNotePlayer } from "./VoiceNotePlayer";
 import { TypewriterLetter } from "./TypewriterLetter";
 import { ConfettiFinale } from "./ConfettiFinale";
 import { MusicToggle } from "./MusicToggle";
+import { SongScene } from "./SongScene";
 import { usePreloadPhotos } from "@/lib/film/usePreloadPhotos";
+import { playBurstSound } from "@/lib/film/burstSound";
+import { triggerSideSparkles } from "@/lib/film/sideSparkles";
 
-type Scene = "envelope" | "burst-board" | "chapters" | "voice" | "letter" | "finale";
+type Scene = "envelope" | "burst-board" | "chapters" | "song" | "voice" | "letter" | "finale";
 
 /** Draws the finale as a 1080x1920 image and downloads it. Never shares the private link. */
 async function saveKeepsake(root: HTMLElement, name: string, line: string) {
@@ -108,7 +112,7 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){.film-scene,.film-continue{animation:none}}
 `;
 
-export function PublicFilm({ gift }: { gift: MockGift }) {
+export function PublicFilm({ gift }: { gift: FilmGift | MockGift }) {
     const t = en.publicFilm;
     const router = useRouter();
     const rootRef = useRef<HTMLElement>(null);
@@ -116,17 +120,34 @@ export function PublicFilm({ gift }: { gift: MockGift }) {
     const theme = THEMES[gift.theme];
     const n = gift.photos.length;
     const hasChapters = n > 0;
+    const hasSong = Boolean(gift.song && (gift.song.url || ("canonicalUrl" in gift.song && gift.song.canonicalUrl)));
     const hasVoice = gift.hasVoiceNote;
 
     const [scene, setScene] = useState<Scene>("envelope");
     const [hasSeenBoard, setHasSeenBoard] = useState(false);
+    const [mouthPos, setMouthPos] = useState<{ x: number; y: number } | null>(null);
     const [chapter, setChapter] = useState(0);
     const [seen, setSeen] = useState<Set<number>>(() => new Set());
+    const [songPlaying, setSongPlaying] = useState(false);
 
     const photoUrls = useMemo(() => gift.photos.map((p) => p.src), [gift.photos]);
     const { isWaiting, waitForReady } = usePreloadPhotos(photoUrls);
 
+    const handleEnvelopeTap = useCallback(() => {
+        const isMusic =
+            typeof window !== "undefined" &&
+            sessionStorage.getItem("music-enabled") === "true";
+        playBurstSound({ tone: gift.tone, isMusicPlaying: isMusic });
+    }, [gift.tone]);
+
     const handleEnvelopeOpen = async () => {
+        // Start background music on user gesture if available
+        try {
+            sessionStorage.setItem("music-enabled", "true");
+        } catch {
+            /* ignore storage issues */
+        }
+
         if (hasChapters) {
             if (!hasSeenBoard) {
                 await waitForReady();
@@ -137,7 +158,9 @@ export function PublicFilm({ gift }: { gift: MockGift }) {
             }
         } else {
             // 0 photos: skip board and chapters completely
-            if (hasVoice) {
+            if (hasSong) {
+                setScene("song");
+            } else if (hasVoice) {
                 setScene("voice");
             } else {
                 setScene("letter");
@@ -148,10 +171,11 @@ export function PublicFilm({ gift }: { gift: MockGift }) {
     const order = useMemo(() => {
         const list: Scene[] = ["envelope"];
         if (hasChapters) list.push("chapters");
+        if (hasSong) list.push("song");
         if (hasVoice) list.push("voice");
         list.push("letter", "finale");
         return list;
-    }, [hasChapters, hasVoice]);
+    }, [hasChapters, hasSong, hasVoice]);
 
     const markSeen = useCallback((i: number) => {
         setSeen((prev) => (prev.has(i) ? prev : new Set(prev).add(i)));
@@ -171,27 +195,31 @@ export function PublicFilm({ gift }: { gift: MockGift }) {
         goNext();
     };
 
-    // Film strip: one frame per chapter, then voice (if any), letter, finale
+    // Film strip: one frame per chapter, then song (if any), voice (if any), letter, finale
     const frames = useMemo(() => {
         const list = gift.photos.map((_, i) => ({
             label: `Memory ${i + 1}`,
             ariaLabel: `Memory ${i + 1} of ${n}`,
         }));
+        if (hasSong) list.push({ label: t.songFrameLabel || "Song", ariaLabel: "Song for you" });
         if (hasVoice) list.push({ label: "Voice note", ariaLabel: "Voice note" });
         list.push({ label: "Letter", ariaLabel: "Letter" });
         list.push({ label: "Finale", ariaLabel: "Finale" });
         return list;
-    }, [gift.photos, n, hasVoice]);
+    }, [gift.photos, n, hasSong, hasVoice, t.songFrameLabel]);
 
+    const songOffset = hasSong ? 1 : 0;
     const voiceOffset = hasVoice ? 1 : 0;
     const frameIndex =
         scene === "chapters"
             ? chapter
-            : scene === "voice"
+            : scene === "song"
                 ? n
-                : scene === "letter"
-                    ? n + voiceOffset
-                    : n + voiceOffset + 1;
+                : scene === "voice"
+                    ? n + songOffset
+                    : scene === "letter"
+                        ? n + songOffset + voiceOffset
+                        : n + songOffset + voiceOffset + 1;
 
     const jump = (i: number) => {
         markSeen(chapter);
@@ -201,11 +229,21 @@ export function PublicFilm({ gift }: { gift: MockGift }) {
             return;
         }
         const rest: Scene[] = [];
+        if (hasSong) rest.push("song");
         if (hasVoice) rest.push("voice");
         rest.push("letter", "finale");
         const target = rest[i - n];
         if (target) setScene(target);
     };
+
+    // Reset songPlaying state when leaving the song scene
+    const [prevScene, setPrevScene] = useState(scene);
+    if (prevScene !== scene) {
+        setPrevScene(scene);
+        if (songPlaying) {
+            setSongPlaying(false);
+        }
+    }
 
     // Every new scene starts at the top
     useEffect(() => {
@@ -247,7 +285,23 @@ export function PublicFilm({ gift }: { gift: MockGift }) {
             <div key={scene} className="film-scene">
                 {scene === "envelope" && (
                     <div className="relative">
-                        <EnvelopeReveal recipientName={gift.recipientName} onOpen={handleEnvelopeOpen} />
+                        <EnvelopeReveal
+                            recipientName={gift.recipientName}
+                            coverPhoto={gift.coverPhoto || gift.photos[0]?.src}
+                            coverPhotoDesktop={
+                                gift.coverPhotoDesktop ||
+                                gift.coverPhoto ||
+                                gift.photos[0]?.src
+                            }
+                            coverPhotoMobile={
+                                gift.coverPhotoMobile ||
+                                gift.coverPhoto ||
+                                gift.photos[0]?.src
+                            }
+                            onTap={handleEnvelopeTap}
+                            onOpen={handleEnvelopeOpen}
+                            onFlapOpened={setMouthPos}
+                        />
                         {isWaiting && (
                             <div
                                 className="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full pointer-events-none"
@@ -279,7 +333,14 @@ export function PublicFilm({ gift }: { gift: MockGift }) {
                         photos={gift.photos}
                         recipientName={gift.recipientName}
                         hasTapeStrips={theme.hasTapeStrips}
-                        onContinue={() => setScene("chapters")}
+                        tone={gift.tone}
+                        themeAccent={theme.accent}
+                        themeSurface={theme.surface}
+                        mouthPos={mouthPos}
+                        onContinue={() => {
+                            triggerSideSparkles();
+                            setScene("chapters");
+                        }}
                     />
                 )}
 
@@ -290,6 +351,14 @@ export function PublicFilm({ gift }: { gift: MockGift }) {
                         onNavigate={handleNavigate}
                         seenIndices={seen}
                         hasTapeStrips={theme.hasTapeStrips}
+                    />
+                )}
+
+                {scene === "song" && gift.song && (
+                    <SongScene
+                        song={gift.song}
+                        onPlayStart={() => setSongPlaying(true)}
+                        onContinue={goNext}
                     />
                 )}
 
@@ -326,14 +395,20 @@ export function PublicFilm({ gift }: { gift: MockGift }) {
                     type="button"
                     className="film-continue"
                     style={{ bottom: continueBottom }}
-                    onClick={scene === "chapters" ? leaveChapters : goNext}
+                    onClick={() => {
+                        triggerSideSparkles();
+                        if (scene === "chapters") leaveChapters();
+                        else goNext();
+                    }}
                 >
                     {t.continue}
                 </button>
             )}
 
             {/* Mounted only after the envelope opens, so no server/client mismatch */}
-            {scene !== "envelope" && <MusicToggle />}
+            {scene !== "envelope" && (
+                <MusicToggle paused={scene === "song" && songPlaying} />
+            )}
         </main>
     );
 }

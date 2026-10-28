@@ -40,6 +40,14 @@ model Gift {
   voicePublicId        String?
   voiceDurationSeconds Int?
 
+  songProvider         String?
+  songKind             String?
+  songId               String?
+  songUrl              String?
+  songTitle            String?
+  songArtist           String?
+  songThumbUrl         String?
+
   sealedAt             DateTime?
   expiresAt            DateTime?
   createdAt            DateTime  @default(now())

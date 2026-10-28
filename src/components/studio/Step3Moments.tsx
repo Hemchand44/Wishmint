@@ -13,6 +13,10 @@ import {
   VOICE_MAX_DURATION_SECONDS,
 } from "@/lib/config/pricing";
 import { THEMES } from "@/lib/config/themes";
+import { CoverPhotoSection } from "./CoverPhotoSection";
+import { SongSection } from "./SongSection";
+import { FieldLabel, FormRequiredNotice } from "./FieldLabel";
+import { validateStep3 } from "@/lib/studio/giftValidation";
 
 interface Step3Props {
   onNext: () => void;
@@ -88,8 +92,30 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
 
   const fileRef = useRef<HTMLInputElement>(null);
   const dragFrom = useRef<number | null>(null);
+  const coverPhotoRef = useRef<HTMLDivElement>(null);
+  const photoDropRef = useRef<HTMLButtonElement>(null);
+
   const [notice, setNotice] = useState<"limit" | "skipped" | null>(null);
   const [dropActive, setDropActive] = useState(false);
+  const [touched, setTouched] = useState(false);
+
+  const errors = validateStep3({
+    coverPhoto: draft.coverPhoto,
+    photos: draft.photos,
+  });
+
+  const handleContinue = () => {
+    setTouched(true);
+    if (errors.coverPhoto) {
+      coverPhotoRef.current?.focus();
+      return;
+    }
+    if (errors.photos) {
+      photoDropRef.current?.focus();
+      return;
+    }
+    onNext();
+  };
 
   // voice recorder
   const [recording, setRecording] = useState(false);
@@ -227,7 +253,15 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
       <h2 id="step3-heading" className="step-heading">
         {s.title}
       </h2>
+      <FormRequiredNotice text={(en.studio as Record<string, unknown>).requiredNotice as string || "Fields marked * are required."} />
       <p style={introStyle}>{m.intro}</p>
+
+      {/* Dedicated Cover Photo / Letter Box Background column */}
+      <CoverPhotoSection
+        error={touched ? errors.coverPhoto : undefined}
+        isFirstError={true}
+        dropRef={coverPhotoRef}
+      />
 
       {/* Photos */}
       <input
@@ -236,12 +270,16 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
         accept="image/*"
         multiple
         hidden
+        aria-required="true"
+        aria-invalid={touched && !!errors.photos ? "true" : undefined}
+        aria-describedby={touched && errors.photos ? "photos-error" : undefined}
         onChange={(e) => {
           if (e.target.files) addFiles(e.target.files);
           e.target.value = "";
         }}
       />
       <button
+        ref={photoDropRef}
         type="button"
         className={`s3-drop${dropActive ? " s3-drop-on" : ""}`}
         onClick={() => fileRef.current?.click()}
@@ -255,6 +293,12 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
           setDropActive(false);
           if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
         }}
+        aria-describedby={touched && errors.photos ? "photos-error" : undefined}
+        style={
+          touched && errors.photos
+            ? { borderColor: "var(--color-error, #E55353)" }
+            : undefined
+        }
       >
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -262,9 +306,36 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
           <circle cx="8.5" cy="8.5" r="1.5" />
           <path d="M21 15l-5-5L5 21" />
         </svg>
-        <span>{m.dropLabel}</span>
+        <FieldLabel
+          as="span"
+          label={m.dropLabel}
+          required={true}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            marginBottom: 0,
+            fontSize: "inherit",
+            color: "inherit",
+          }}
+        />
         <small>{m.dropHint.replace("{count}", String(tier.photos))}</small>
       </button>
+
+      {touched && errors.photos && (
+        <p
+          id="photos-error"
+          role={!errors.coverPhoto ? "alert" : undefined}
+          style={{
+            color: "var(--color-error, #E55353)",
+            fontFamily: "var(--font-ui)",
+            fontSize: "var(--type-ui-xs)",
+            marginTop: "var(--space-2)",
+            marginBottom: 0,
+          }}
+        >
+          {errors.photos}
+        </p>
+      )}
 
       {notice && (
         <p className="s3-note" role="status">
@@ -355,14 +426,23 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
         </ul>
       )}
 
+      {/* Song Link (YouTube & Spotify) */}
+      <SongSection />
+
       {/* Voice note */}
       <div className="s3-voice">
-        <h3 style={{
-          fontFamily: "var(--font-display), var(--font-display-deva), serif",
-          fontSize: "var(--type-display-md)", fontWeight: 400, color: "var(--color-text-dark)", margin: 0
-        }}>
-          {m.voiceTitle}
-        </h3>
+        <FieldLabel
+          label={m.voiceTitle}
+          required={false}
+          as="h3"
+          style={{
+            fontFamily: "var(--font-display), var(--font-display-deva), serif",
+            fontSize: "var(--type-display-md)",
+            fontWeight: 400,
+            color: "var(--color-text-dark)",
+            margin: 0,
+          }}
+        />
 
         {!tier.voice ? (
           <div style={{ marginTop: "var(--space-4)" }}>
@@ -426,7 +506,7 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
         <button id="step3-back" onClick={onBack} className="studio-ghost-btn" aria-label="Back to step 2">
           Back
         </button>
-        <button id="step3-next" onClick={onNext} className="studio-primary-btn" style={{ flex: 1 }}>
+        <button id="step3-next" onClick={handleContinue} className="studio-primary-btn" style={{ flex: 1, minHeight: "44px" }}>
           Continue
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"
             style={{ marginLeft: "var(--space-2)" }}>

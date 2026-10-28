@@ -2,13 +2,15 @@
 
 // Birthday Film — Gift Studio Step 5: Seal your gift
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import en from "@/lib/messages/en.json";
 import { useDraft } from "@/lib/studio/DraftContext";
 import { uploadGiftMedia } from "@/lib/studio/uploadMedia";
 import { payForGift } from "@/lib/studio/payment";
 import { TIERS, AI_MAX_REGENERATIONS, LETTER_MAX_CHARS } from "@/lib/config/pricing";
 import { THEMES } from "@/lib/config/themes";
+import { FieldLabel, FormRequiredNotice } from "./FieldLabel";
+import { validateStep5 } from "@/lib/studio/giftValidation";
 
 interface Step5Props {
   onBack: () => void;
@@ -64,6 +66,7 @@ export function Step5Seal({ onBack }: Step5Props) {
   const [sealing, setSealing] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [sealError, setSealError] = useState(false);
+  const [sealErrorMessage, setSealErrorMessage] = useState<string | null>(null);
   const [sealed, setSealed] = useState<SealedState | null>(null);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState(false);
@@ -71,11 +74,21 @@ export function Step5Seal({ onBack }: Step5Props) {
   const [generating, setGenerating] = useState(false);
   const [helpError, setHelpError] = useState<"memory" | "failed" | null>(null);
 
+  const letterRef = useRef<HTMLTextAreaElement>(null);
+  const dateRef = useRef<HTMLInputElement>(null);
+  const [touched, setTouched] = useState(false);
+
   const draftsLeft = AI_MAX_REGENERATIONS - draft.aiRegenerationsUsed;
   const hasName = draft.recipientName.trim().length > 0;
   const hasMemory = [draft.memory1, draft.memory2, draft.memory3].some((m) => m.trim().length > 0);
   const scheduleOn = draft.scheduledDate !== null;
   const charsLeft = LETTER_MAX_CHARS - draft.letter.length;
+
+  const errors = validateStep5({
+    letter: draft.letter,
+    scheduledDate: draft.scheduledDate,
+    isScheduled: tier.scheduled && scheduleOn,
+  });
 
   async function generate() {
     if (!tier.ai || draftsLeft <= 0 || generating) return;
@@ -122,9 +135,23 @@ export function Step5Seal({ onBack }: Step5Props) {
   }
 
   async function seal() {
-    if (!hasName || sealing) return;
+    setTouched(true);
+    if (!hasName) {
+      setSealError(true);
+      return;
+    }
+    if (errors.letter) {
+      letterRef.current?.focus();
+      return;
+    }
+    if (errors.scheduledDate) {
+      dateRef.current?.focus();
+      return;
+    }
+    if (sealing) return;
     setSealing(true);
     setSealError(false);
+    setSealErrorMessage(null);
     setPayError(false);
     setProgress(null);
 
@@ -150,9 +177,15 @@ export function Step5Seal({ onBack }: Step5Props) {
           aiRegenerationsUsed: draft.aiRegenerationsUsed,
           scheduledDate: tier.scheduled ? draft.scheduledDate : null,
           showNameInPreview: draft.showNameInPreview,
+          songUrl: draft.songUrl ? draft.songUrl : null,
         }),
       });
-      if (!res.ok) throw new Error("seal failed");
+      if (!res.ok) {
+        const errData = (await res.json().catch(() => null)) as { error?: string } | null;
+        setSealErrorMessage(errData?.error || t.sealError);
+        setSealError(true);
+        return;
+      }
       const data = (await res.json()) as { slug: string; live: boolean; editToken: string };
 
       // The gift exists now. Add its photos and voice note.
@@ -295,22 +328,39 @@ export function Step5Seal({ onBack }: Step5Props) {
       <h2 id="step5-heading" className="step-heading">
         {s.title}
       </h2>
+      <FormRequiredNotice text={(en.studio as Record<string, unknown>).requiredNotice as string || "Fields marked * are required."} />
 
       {/* Letter */}
-      <label htmlFor="s5-letter" className="s5-label">
-        {t.letterLabel}
-      </label>
+      <FieldLabel htmlFor="s5-letter" label={t.letterLabel} required={true} className="s5-label" />
       <div className="s5-paper" style={{ background: theme.surface, boxShadow: theme.shadow }}>
         <textarea
+          ref={letterRef}
           id="s5-letter"
           className="s5-text"
           value={draft.letter}
           maxLength={LETTER_MAX_CHARS}
           placeholder={t.letterPlaceholder}
           onChange={(e) => dispatch({ type: "SET_LETTER", text: e.target.value })}
+          aria-required="true"
+          aria-invalid={touched && !!errors.letter ? "true" : undefined}
+          aria-describedby={touched && errors.letter ? "s5-letter-error" : undefined}
         />
         <p className="s5-count">{t.charsLeft.replace("{count}", String(charsLeft))}</p>
       </div>
+      {touched && errors.letter && (
+        <p
+          id="s5-letter-error"
+          role="alert"
+          style={{
+            color: "var(--color-error, #E55353)",
+            fontSize: "var(--type-ui-xs)",
+            marginTop: "var(--space-2)",
+            marginBottom: 0,
+          }}
+        >
+          {errors.letter}
+        </p>
+      )}
 
       {/* Help me find the words */}
       <div className="s5-block">
@@ -389,10 +439,9 @@ export function Step5Seal({ onBack }: Step5Props) {
 
         {tier.scheduled && scheduleOn && (
           <div style={{ marginTop: "var(--space-3)" }}>
-            <label htmlFor="s5-date" className="s5-label">
-              {t.scheduleDate}
-            </label>
+            <FieldLabel htmlFor="s5-date" label={t.scheduleDate} required={true} className="s5-label" />
             <input
+              ref={dateRef}
               id="s5-date"
               type="date"
               className="studio-input"
@@ -400,7 +449,24 @@ export function Step5Seal({ onBack }: Step5Props) {
               onChange={(e) =>
                 dispatch({ type: "SET_SCHEDULED_DATE", date: e.target.value || null })
               }
+              aria-required="true"
+              aria-invalid={touched && !!errors.scheduledDate ? "true" : undefined}
+              aria-describedby={touched && errors.scheduledDate ? "s5-date-error" : undefined}
             />
+            {touched && errors.scheduledDate && (
+              <p
+                id="s5-date-error"
+                role={!errors.letter ? "alert" : undefined}
+                style={{
+                  color: "var(--color-error, #E55353)",
+                  fontSize: "var(--type-ui-xs)",
+                  marginTop: "var(--space-2)",
+                  marginBottom: 0,
+                }}
+              >
+                {errors.scheduledDate}
+              </p>
+            )}
           </div>
         )}
 
@@ -464,7 +530,7 @@ export function Step5Seal({ onBack }: Step5Props) {
       )}
       {sealError && (
         <p role="alert" className="s5-note" style={{ marginTop: "var(--space-6)", opacity: 0.9 }}>
-          {t.sealError}
+          {sealErrorMessage || t.sealError}
         </p>
       )}
 
@@ -475,9 +541,9 @@ export function Step5Seal({ onBack }: Step5Props) {
         <button
           id="step5-seal"
           onClick={seal}
-          disabled={!hasName || sealing}
+          disabled={sealing}
           className="studio-primary-btn"
-          style={{ flex: 1 }}
+          style={{ flex: 1, minHeight: "44px" }}
         >
           {sealing ? progress ?? t.sealing : t.sealButton}
         </button>

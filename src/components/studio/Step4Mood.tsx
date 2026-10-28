@@ -6,6 +6,7 @@ import en from "@/lib/messages/en.json";
 import { useDraft } from "@/lib/studio/DraftContext";
 import { TIERS } from "@/lib/config/pricing";
 import { THEMES, THEME_ORDER, TONES, ThemeId, getSuggestedTheme } from "@/lib/config/themes";
+import { FieldLabel, FormRequiredNotice } from "./FieldLabel";
 
 interface Step4Props {
   onNext: () => void;
@@ -41,9 +42,15 @@ export function Step4Mood({ onNext, onBack }: Step4Props) {
   return (
     <section aria-labelledby="step4-heading" className="step-section">
       <style>{CSS}</style>
-      <h2 id="step4-heading" className="step-heading">
-        {s.title}
-      </h2>
+      <FieldLabel
+        id="step4-heading"
+        label={s.title}
+        required={true}
+        as="h2"
+        className="step-heading"
+        style={{ marginBottom: 0 }}
+      />
+      <FormRequiredNotice text={(en.studio as Record<string, unknown>).requiredNotice as string || "Fields marked * are required."} />
       <p style={{
         fontFamily: "var(--font-ui)", fontSize: "var(--type-ui-sm)",
         color: "var(--color-text-dark)", opacity: 0.55, marginBottom: "var(--space-8)"
@@ -51,7 +58,7 @@ export function Step4Mood({ onNext, onBack }: Step4Props) {
         {s.subtitle}
       </p>
 
-      <div className="s4-grid" role="radiogroup" aria-labelledby="step4-heading">
+      <div className="s4-grid" role="radiogroup" aria-labelledby="step4-heading" aria-required="true">
         {THEME_ORDER.map((id) => {
           const t = THEMES[id];
           const locked = isLocked(id);
@@ -131,7 +138,7 @@ export function Step4Mood({ onNext, onBack }: Step4Props) {
         <button id="step4-back" onClick={onBack} className="studio-ghost-btn" aria-label="Back to step 3">
           Back
         </button>
-        <button id="step4-next" onClick={onNext} className="studio-primary-btn" style={{ flex: 1 }}>
+        <button id="step4-next" onClick={onNext} className="studio-primary-btn" style={{ flex: 1, minHeight: "44px" }}>
           Continue
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"
             style={{ marginLeft: "var(--space-2)" }}>

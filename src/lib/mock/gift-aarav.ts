@@ -4,6 +4,7 @@
 // ============================================================
 
 import { ThemeId } from "@/lib/config/themes";
+import type { DraftSong } from "@/lib/studio/draftTypes";
 
 export interface MockPhoto {
   id: string;
@@ -21,6 +22,10 @@ export interface MockGift {
   relationship: string;
   tone: "romantic" | "best-friend" | "family" | "funny";
   theme: ThemeId;
+  coverPhoto?: string;
+  coverPhotoDesktop?: string;
+  coverPhotoMobile?: string;
+  song?: DraftSong | null;
   photos: MockPhoto[];
   hasVoiceNote: boolean;
   voiceSrc?: string;
@@ -35,6 +40,17 @@ export const giftAarav: MockGift = {
   relationship: "Best friend",
   tone: "best-friend",
   theme: "playful-polaroid",
+  coverPhoto: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1200&q=80",
+  coverPhotoDesktop: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1600&q=85",
+  coverPhotoMobile: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900&q=85",
+  song: {
+    url: "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
+    provider: "spotify",
+    title: "Yellow - Acoustic Soundtrack",
+    artist: "Spotify Edition",
+    thumbnailUrl: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&q=80",
+    spotifyId: "4cOdK2wGLETKBW3PvgPWqT",
+  },
   photos: [
     {
       id: "aarav-p1",
