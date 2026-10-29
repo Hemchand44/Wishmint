@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import type { MockGift } from "@/lib/mock/gift-aarav";
 import type { DraftSong } from "@/lib/studio/draftTypes";
@@ -20,6 +21,10 @@ export interface FilmSong {
 export type FilmGift = Omit<MockGift, "song"> & {
     song?: FilmSong | DraftSong | null;
 };
+
+export type GiftStatusResult =
+    | { status: "ready"; gift: FilmGift }
+    | { status: "locked"; firstName: string; opensOn: string };
 
 const THEME_IDS = Object.keys(THEMES) as string[];
 const TONES = ["romantic", "best-friend", "family", "funny"] as const;
@@ -64,48 +69,83 @@ function isLive(row: { status: string; expiresAt: Date | null }): boolean {
 }
 
 /** Full gift for the recipient page. Returns null if missing, unsealed or expired. */
-export async function getGiftBySlug(slug: string): Promise<FilmGift | null> {
+export async function getGiftBySlug(slug: string): Promise<GiftStatusResult | null> {
     const row = await prisma.gift.findUnique({
         where: { slug },
         include: { photos: { orderBy: { position: "asc" } } },
     });
     if (!row || !isLive(row)) return null;
 
+    // A gift is locked while today's date in India (Asia/Kolkata) is before scheduledFor
+    if (row.scheduledFor) {
+        await connection();
+        const todayStr = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Kolkata",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+        }).format(new Date());
+
+        const scheduledStr = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "UTC",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+        }).format(row.scheduledFor);
+
+        if (todayStr < scheduledStr) {
+            const firstName = row.recipientName.trim().split(/\s+/)[0] || "you";
+            const opensOn = new Intl.DateTimeFormat("en-US", {
+                dateStyle: "long",
+                timeZone: "UTC",
+            }).format(row.scheduledFor);
+
+            return {
+                status: "locked",
+                firstName,
+                opensOn,
+            };
+        }
+    }
+
     const theme = asTheme(row.theme);
     const tiltMax = THEMES[theme].tiltMax;
 
     return {
-        id: row.id,
-        recipientName: row.recipientName,
-        relationship: row.relationship,
-        tone: asTone(row.tone),
-        theme,
-        photos: row.photos
-            .map((p) => ({
-                id: p.id,
-                src: photoSrc(p),
-                caption: p.caption,
-                tiltSeed: seededTilt(p.id, tiltMax),
-                aspectRatio: p.width > 0 && p.height > 0 ? p.width / p.height : undefined,
-            }))
-            .filter((p) => p.src !== ""),
-        song: row.songUrl && row.songProvider && row.songId ? {
-            url: row.songUrl,
-            provider: row.songProvider as "youtube" | "spotify",
-            kind: (row.songKind as "track" | "album" | "playlist" | "episode" | "video") || (row.songProvider === "youtube" ? "video" : "track"),
-            id: row.songId,
-            title: row.songTitle || "A song for you",
-            artist: row.songArtist || "",
-            thumbUrl: row.songThumbUrl || null,
-            thumbnailUrl: row.songThumbUrl || undefined,
-            videoId: row.songProvider === "youtube" ? row.songId : undefined,
-            spotifyId: row.songProvider === "spotify" ? row.songId : undefined,
-        } : null,
-        hasVoiceNote: row.voicePublicId !== null,
-        voiceSrc: voiceUrl(row.voicePublicId), // real audio URL arrives with the Cloudinary step
-        letter: row.letter,
-        lang: row.lang === "hi" ? "hi" : "en",
-        finaleMessage: `Happy Birthday, ${row.recipientName}`,
+        status: "ready",
+        gift: {
+            id: row.id,
+            recipientName: row.recipientName,
+            relationship: row.relationship,
+            tone: asTone(row.tone),
+            theme,
+            photos: row.photos
+                .map((p) => ({
+                    id: p.id,
+                    src: photoSrc(p),
+                    caption: p.caption,
+                    tiltSeed: seededTilt(p.id, tiltMax),
+                    aspectRatio: p.width > 0 && p.height > 0 ? p.width / p.height : undefined,
+                }))
+                .filter((p) => p.src !== ""),
+            song: row.songUrl && row.songProvider && row.songId ? {
+                url: row.songUrl,
+                provider: row.songProvider as "youtube" | "spotify",
+                kind: (row.songKind as "track" | "album" | "playlist" | "episode" | "video") || (row.songProvider === "youtube" ? "video" : "track"),
+                id: row.songId,
+                title: row.songTitle || "A song for you",
+                artist: row.songArtist || "",
+                thumbUrl: row.songThumbUrl || null,
+                thumbnailUrl: row.songThumbUrl || undefined,
+                videoId: row.songProvider === "youtube" ? row.songId : undefined,
+                spotifyId: row.songProvider === "spotify" ? row.songId : undefined,
+            } : null,
+            hasVoiceNote: row.voicePublicId !== null,
+            voiceSrc: voiceUrl(row.voicePublicId), // real audio URL arrives with the Cloudinary step
+            letter: row.letter,
+            lang: row.lang === "hi" ? "hi" : "en",
+            finaleMessage: `Happy Birthday, ${row.recipientName}`,
+        },
     };
 }
 

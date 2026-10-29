@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OFFER_PRICE } from "@/lib/config/offer";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <>
+    <div data-surface="blush">
       <LandingNav />
       <main
         id="main-content"
@@ -164,7 +165,7 @@ export default function TermsPage() {
                 4. Payments and Pricing
               </h2>
               <p>
-                WishMint operates on a one-time payment model for each digital surprise. There are no recurring subscriptions or hidden recurring charges. All fees are clearly displayed before you complete your payment.
+                WishMint operates on a one-time payment of ₹{OFFER_PRICE} for each digital surprise. There are no recurring subscriptions or hidden recurring charges. All fees are clearly displayed before you complete your payment.
               </p>
             </section>
 
@@ -181,7 +182,7 @@ export default function TermsPage() {
                 5. Service Availability and Expiry
               </h2>
               <p>
-                We strive for continuous, reliable availability. However, service depends on server availability, third-party hosting partners, and network conditions. Gift access duration corresponds to the chosen plan: Basic (30 days), Premium (365 days), or Deluxe (permanent).
+                We strive for continuous, reliable availability. However, service depends on server availability, third-party hosting partners, and network conditions. Each gift link stays live for 365 days from the date it is sealed.
               </p>
             </section>
 
@@ -205,6 +206,6 @@ export default function TermsPage() {
         </div>
       </main>
       <LandingFooter />
-    </>
+    </div>
   );
 }

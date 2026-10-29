@@ -20,11 +20,13 @@
     "songFrameLabel": "Song",
     "envelopeEyebrow": "A birthday film",
     "envelopeCtaClick": "Click to open",
-    "envelopeCtaTap": "Tap to open"
+    "envelopeCtaTap": "Tap to open",
+    "lockedTitle": "This gift opens on {date}",
+    "lockedSubtitle": "Come back then."
   },
   "landing": {
     "headline": "Some birthdays deserve more than a WhatsApp message.",
-    "subtext": "Create a private birthday film they'll remember.",
+    "subtext": "Create a private, personalised birthday film they'll remember.",
     "cta": "Create their surprise",
     "finalCta": "Make someone feel truly special.",
     "finalCtaSubtext": "Someone is waiting for this.",
@@ -80,35 +82,71 @@
         "Scheduled delivery",
         "A keepsake to keep",
         "Link lives forever"
-      ]
+      ],
+      "planName": "WishMint",
+      "normalPrice": "Normal price Rs {price}",
+      "savePercent": "Save {percent}%",
+      "endsOn": "Ends {date}",
+      "oneTimePayment": "One-time payment. No subscription.",
+      "photosFeature": "Up to {count} photos",
+      "allThemesFeature": "All {count} themes",
+      "oneThemeFeature": "One theme",
+      "voiceFeature": "A voice note from you",
+      "songFeature": "A song for them",
+      "aiFeature": "Help finding the words",
+      "scheduledFeature": "Scheduled delivery",
+      "keepsakeFeature": "A keepsake to keep",
+      "linkYearFeature": "Link active for a year",
+      "linkDaysFeature": "Link active for {days} days",
+      "linkForeverFeature": "Link lives forever"
     },
     "faq": {
       "overline": "Common Questions",
       "title": "Everything you need to know",
       "items": [
         {
-          "q": "How does a Wishmint birthday film work?",
-          "a": "You choose a cinematic theme, upload your favorite photos, record an optional voice note, and share your memories. Our AI helps write a heartfelt, personal letter in your own voice (or you can write your own). Once sealed, you receive a private, interactive web link to share on WhatsApp or anywhere."
+          "q": "What is a WishMint birthday film?",
+          "a": "A WishMint birthday film is an interactive, cinematic surprise made for someone you love. It begins with a sealed envelope addressed to them, reveals your photos one by one like developing Polaroids, plays an optional voice note and favorite song, and slowly types out a heartfelt personal letter written from your memories."
         },
         {
-          "q": "Does the recipient need to download an app or create an account?",
-          "a": "No, never. The birthday surprise opens instantly in any mobile or desktop browser with a single tap. They do not need to download any app, sign up, or enter a password."
+          "q": "How do I send it?",
+          "a": "Once your gift is sealed, you receive a single private link. You can send it directly on WhatsApp, email, or anywhere you chat. The recipient opens it in any browser with one tap—no app download or sign-up needed."
         },
         {
-          "q": "Can I preview the film before paying?",
-          "a": "Yes, absolutely. In the studio, you get a full interactive live preview. You can play through the film, check your photos, and edit the letter until it feels perfect before you proceed to payment."
+          "q": "Can others see our photos?",
+          "a": "Every film lives on a private, hard-to-guess link, and it is not listed on search engines. Anyone who has the link can open it, so share it only with the person it is for."
         },
         {
-          "q": "Are our personal photos and memories private and secure?",
-          "a": "100% private. Every surprise film is generated with a unique, unguessable private link. It is never shared publicly, and it is blocked from Google search indexing. Only the person you send the link to can see it."
+          "q": "How much does it cost?",
+          "a": "WishMint is currently available at a launch price of ₹{price} (normally ₹{listPrice}). You pay once, with no subscription or recurring charges."
         },
         {
-          "q": "Can the letter be written in Hindi or Hinglish?",
-          "a": "Yes! Wishmint supports English, Hindi (Devanagari script), and Hinglish (Hindi written in English letters). Our AI will write in the exact language, tone, and script you prefer."
+          "q": "What is included?",
+          "a": "Everything is included in one plan: up to {photos} photos, all themes, an optional voice note, a background song, AI letter help, scheduled delivery, a keepsake download, and {days} days of link access."
         },
         {
-          "q": "How long does the birthday film link stay active?",
-          "a": "It depends on your plan: Basic links stay active for 30 days, Premium for 1 year, and Deluxe offers permanent preservation so they can revisit the memory anytime in the future."
+          "q": "Can I add my voice?",
+          "a": "Yes. You can record a voice note of up to 2 minutes directly in your browser. They will hear your voice speaking to them before reading your letter."
+        },
+        {
+          "q": "Can I add a song?",
+          "a": "Yes. You can paste a YouTube or Spotify link to a song they love. It appears on a little record sleeve inside the film and plays directly from their own site—we do not store the music."
+        },
+        {
+          "q": "Does AI write the letter?",
+          "a": "Our AI prepares a first draft from the memories and details you share in the studio. You can generate up to {aiDrafts} drafts and edit the words freely until the letter feels entirely yours."
+        },
+        {
+          "q": "Can it arrive on their birthday?",
+          "a": "Yes. You can pick their birthday or any date you choose, and the film stays sealed until then. If anyone opens the link before that day, they see a quiet sealed envelope letting them know when it opens."
+        },
+        {
+          "q": "How long does the link stay live?",
+          "a": "Your private link stays active for {days} days from the day you seal it, giving them plenty of time to revisit the surprise and download their keepsake."
+        },
+        {
+          "q": "Which payment methods can I use?",
+          "a": "Payments are processed through Razorpay. You can pay using UPI (Google Pay, PhonePe, Paytm, etc.), credit and debit cards, and netbanking across Indian banks."
         }
       ]
     },
@@ -134,6 +172,8 @@
     }
   },
   "studio": {
+    "planChipAria": "{offerLabel} price Rs {offerPrice}, normally Rs {listPrice}",
+    "planChipNormally": "normally Rs {listPrice}",
     "moments": {
       "intro": "Add photos of your time together. They appear as Polaroids inside the film.",
       "dropLabel": "Drop your favourite photos here, or tap to choose",
@@ -193,6 +233,8 @@
       "summaryTitle": "Your gift",
       "summaryFor": "For",
       "summaryPlan": "Plan",
+      "summaryPlanOffer": "Launch offer",
+      "summaryPlanAria": "{offerLabel} price Rs {offerPrice}, normally Rs {listPrice}",
       "summaryPhotos": "Photos",
       "summaryVoice": "Voice note",
       "summaryMood": "Mood",

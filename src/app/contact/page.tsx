@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <>
+    <div data-surface="blush">
       <LandingNav />
       <main
         id="main-content"
@@ -172,6 +172,6 @@ export default function ContactPage() {
         </div>
       </main>
       <LandingFooter />
-    </>
+    </div>
   );
 }

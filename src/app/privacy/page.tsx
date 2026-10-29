@@ -5,21 +5,21 @@ import { LandingFooter } from "@/components/landing/LandingFooter";
 export const metadata: Metadata = {
   title: "Privacy Policy | WishMint",
   description:
-    "Learn how WishMint protects your privacy, manages uploaded photos and voice notes, and secures private surprise gift links.",
+    "Learn how WishMint protects your privacy, manages uploaded photos and voice notes, and handles private surprise gift links.",
   alternates: {
     canonical: "/privacy",
   },
   openGraph: {
     title: "Privacy Policy | WishMint",
     description:
-      "Learn how WishMint protects your privacy, manages uploaded photos and voice notes, and secures private surprise gift links.",
+      "Learn how WishMint protects your privacy, manages uploaded photos and voice notes, and handles private surprise gift links.",
     url: "/privacy",
   },
 };
 
 export default function PrivacyPage() {
   return (
-    <>
+    <div data-surface="blush">
       <LandingNav />
       <main
         id="main-content"
@@ -125,10 +125,11 @@ export default function PrivacyPage() {
                 When you create a digital surprise on WishMint, you voluntarily provide:
               </p>
               <ul style={{ paddingLeft: "var(--space-6)", listStyleType: "disc", display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-                <li><strong>Gift Details:</strong> Recipient name, relationship, birthday/occasion date, and tone preferences.</li>
-                <li><strong>Memory Prompts & Letter:</strong> Stories, memories, and personal letter text you write or customize.</li>
-                <li><strong>User-Uploaded Media:</strong> Photographs and voice recordings you upload to include in the experience.</li>
-                <li><strong>Transactional Metadata:</strong> Payment status and transaction reference identifiers (payment card details are processed directly by our secure payment gateway and are never stored on our servers).</li>
+                <li><strong>Gift Details:</strong> Recipient name, relationship, birthday date, and tone preferences.</li>
+                <li><strong>Memory Prompts & Letter:</strong> Stories and memories you share. Letter help sends the sender&apos;s memories to an AI provider to write a draft.</li>
+                <li><strong>Photos and Voice Notes:</strong> Photos and voice notes are stored with Cloudinary.</li>
+                <li><strong>Songs:</strong> If a song is added, YouTube or Spotify content loads when the viewer taps play.</li>
+                <li><strong>Payments:</strong> Payments are handled by Razorpay. We never store payment card details on our servers.</li>
               </ul>
             </section>
 
@@ -150,7 +151,8 @@ export default function PrivacyPage() {
               <ul style={{ paddingLeft: "var(--space-6)", listStyleType: "disc", display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
                 <li>Surprise pages are configured with strict <code>noindex, nofollow</code> robot instructions and <code>X-Robots-Tag: noindex, nofollow</code> response headers so search engines do not index them.</li>
                 <li>Social media preview links show only a spoiler-free envelope to protect the recipient&apos;s surprise until they choose to open it.</li>
-                <li>Media files are hosted securely with cryptographic public IDs and are never shared with third-party advertisers.</li>
+                <li>Media files are never shared with third-party advertisers.</li>
+                <li>Google Analytics is used only on marketing pages and not on gift pages.</li>
               </ul>
             </section>
 
@@ -167,15 +169,10 @@ export default function PrivacyPage() {
                 4. Data Retention and Expiration
               </h2>
               <p>
-                Gifts are retained based on the tier chosen at creation:
+                Each gift link stays live for 365 days from the date of creation.
               </p>
-              <ul style={{ paddingLeft: "var(--space-6)", listStyleType: "disc", display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-                <li><strong>Basic:</strong> Active for 30 days from creation.</li>
-                <li><strong>Premium:</strong> Active for 365 days from creation.</li>
-                <li><strong>Deluxe:</strong> Kept active indefinitely unless deletion is requested.</li>
-              </ul>
               <p style={{ marginTop: "var(--space-3)" }}>
-                Once a gift expires, the link ceases to open and its associated media is scheduled for permanent deletion from our storage.
+                Once a gift expires, the link ceases to open and its associated media is removed from storage.
               </p>
             </section>
 
@@ -192,7 +189,7 @@ export default function PrivacyPage() {
                 5. Your Rights and Deletion Requests
               </h2>
               <p>
-                Whether you are the sender who created a gift or the recipient who received one, you have the right to request immediate deletion of the gift and all associated media. Send an email with the gift URL to <a href="mailto:hello@wishmint.in" style={{ color: "var(--color-accent)", textDecoration: "underline" }}>hello@wishmint.in</a> and our team will permanently remove it within 48 hours.
+                Whether you are the sender who created a gift or the recipient who received one, you have the right to request deletion of the gift and all associated media. Send an email with the gift URL to <a href="mailto:hello@wishmint.in" style={{ color: "var(--color-accent)", textDecoration: "underline" }}>hello@wishmint.in</a> and our team will remove it.
               </p>
             </section>
 
@@ -216,6 +213,6 @@ export default function PrivacyPage() {
         </div>
       </main>
       <LandingFooter />
-    </>
+    </div>
   );
 }

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import {
     TIERS,
     type TierId,
+    DEFAULT_TIER_ID,
     MEMORY_MAX_CHARS,
     LETTER_MAX_CHARS,
     AI_MAX_REGENERATIONS,
@@ -68,11 +69,8 @@ export async function POST(request: Request) {
             return bad("Invalid JSON");
         }
 
-        // Plan
-        if (typeof body.tier !== "string" || !Object.prototype.hasOwnProperty.call(TIERS, body.tier)) {
-            return bad("Unknown plan");
-        }
-        const tierId = body.tier as TierId;
+        // Plan: ignore tier sent by the browser and always store DEFAULT_TIER_ID for new gifts
+        const tierId: TierId = DEFAULT_TIER_ID;
         const tier = TIERS[tierId];
 
         // Validate required text fields

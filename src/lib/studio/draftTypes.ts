@@ -3,7 +3,7 @@
 // ============================================================
 
 import { ThemeId, ToneId } from "@/lib/config/themes";
-import { TierId } from "@/lib/config/pricing";
+import { TierId, DEFAULT_TIER_ID } from "@/lib/config/pricing";
 
 export interface DraftPhoto {
   id: string;
@@ -72,7 +72,7 @@ export interface DraftState {
 }
 
 export const EMPTY_DRAFT: DraftState = {
-  tierId: "premium",
+  tierId: DEFAULT_TIER_ID,
   recipientName: "",
   relationship: "",
   birthdayDate: "",

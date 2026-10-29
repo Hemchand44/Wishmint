@@ -3,8 +3,10 @@ import { StudioShell } from "@/components/studio/StudioShell";
 
 export default function StudioPage() {
   return (
-    <Suspense>
-      <StudioShell />
-    </Suspense>
+    <div data-surface="blush">
+      <Suspense>
+        <StudioShell />
+      </Suspense>
+    </div>
   );
 }

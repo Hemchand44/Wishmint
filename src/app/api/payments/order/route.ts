@@ -56,7 +56,7 @@ export async function POST(request: Request) {
             orderId: order.id,
             amount: order.amount,
             currency: order.currency,
-            description: `${tier.label} birthday film`,
+            description: "WishMint birthday film (launch offer)",
         });
     } catch (e) {
         console.error("POST /api/payments/order failed", e);

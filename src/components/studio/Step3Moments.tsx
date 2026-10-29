@@ -24,6 +24,7 @@ interface Step3Props {
 }
 
 const NEXT_TIER: Record<TierId, TierId | null> = {
+  standard: null,
   basic: "premium",
   premium: "deluxe",
   deluxe: null,

@@ -70,7 +70,7 @@ export async function payForGift(slug: string, editToken: string): Promise<PayOu
                 amount: order.amount,
                 currency: order.currency,
                 order_id: order.orderId,
-                name: "Birthday Film",
+                name: "WishMint",
                 description: order.description,
                 // Razorpay cannot read CSS variables, so this is the Rose Gold accent as a literal colour
                 theme: { color: "#B76E79" },

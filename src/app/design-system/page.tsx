@@ -69,7 +69,7 @@ export default function DesignSystemIndex() {
             maxWidth: "520px",
           }}
         >
-          Birthday Film — 11 components, 4 themes, 2 mock gifts (English + Hindi).
+          WishMint — 11 components, 4 themes, 2 mock gifts (English + Hindi).
           All animations respect <code className="text-[var(--theme-accent)]">prefers-reduced-motion</code>.
         </p>
 

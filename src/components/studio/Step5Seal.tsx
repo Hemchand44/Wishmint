@@ -8,6 +8,7 @@ import { useDraft } from "@/lib/studio/DraftContext";
 import { uploadGiftMedia } from "@/lib/studio/uploadMedia";
 import { payForGift } from "@/lib/studio/payment";
 import { TIERS, AI_MAX_REGENERATIONS, LETTER_MAX_CHARS } from "@/lib/config/pricing";
+import { OFFER_LABEL, OFFER_PRICE, LIST_PRICE } from "@/lib/config/offer";
 import { THEMES } from "@/lib/config/themes";
 import { FieldLabel, FormRequiredNotice } from "./FieldLabel";
 import { validateStep5 } from "@/lib/studio/giftValidation";
@@ -513,7 +514,26 @@ export function Step5Seal({ onBack }: Step5Props) {
           <dt>{t.summaryFor}</dt>
           <dd>{draft.recipientName.trim() || "—"}</dd>
           <dt>{t.summaryPlan}</dt>
-          <dd>{`${tier.label} · ₹${tier.price}`}</dd>
+          <dd>
+            <span>{t.summaryPlanOffer || OFFER_LABEL} · ₹{OFFER_PRICE}</span>{" "}
+            <span
+              style={{
+                textDecoration: "line-through",
+                opacity: 0.45,
+                fontSize: "11px",
+                marginLeft: "var(--space-1, 4px)",
+              }}
+              aria-hidden="true"
+            >
+              ₹{LIST_PRICE}
+            </span>
+            <span className="sr-only">
+              {t.summaryPlanAria
+                .replace("{offerLabel}", t.summaryPlanOffer || OFFER_LABEL)
+                .replace("{offerPrice}", String(OFFER_PRICE))
+                .replace("{listPrice}", String(LIST_PRICE))}
+            </span>
+          </dd>
           <dt>{t.summaryPhotos}</dt>
           <dd>{`${draft.photos.length} / ${tier.photos}`}</dd>
           <dt>{t.summaryVoice}</dt>

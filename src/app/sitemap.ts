@@ -4,7 +4,7 @@ const BASE_URL =
   process.env.NEXT_PUBLIC_BASE_URL ?? "https://wishmint.in";
 
 // Stable last-modified date reflecting actual content deployment date
-const LAST_MODIFIED = new Date("2026-10-25T00:00:00.000Z");
+const LAST_MODIFIED = new Date("2026-10-29T00:00:00.000Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

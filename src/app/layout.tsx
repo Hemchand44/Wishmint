@@ -1,7 +1,16 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, DM_Sans, Noto_Serif_Devanagari, Noto_Sans_Devanagari } from "next/font/google";
+import { Cormorant_Garamond, DM_Sans, Noto_Serif_Devanagari, Noto_Sans_Devanagari, Playfair_Display } from "next/font/google";
 import "./globals.css";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import { AnalyticsGate } from "@/components/seo/AnalyticsGate";
+
+/* ── Marketing heading font: Playfair Display ── */
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-marketing",
+  display: "swap",
+});
 
 /* ── Display font: Cormorant Garamond ── */
 const cormorant = Cormorant_Garamond({
@@ -95,11 +104,11 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${cormorant.variable} ${dmSans.variable} ${notoSerifDevanagari.variable} ${notoSansDevanagari.variable}`}
+      className={`${cormorant.variable} ${dmSans.variable} ${notoSerifDevanagari.variable} ${notoSansDevanagari.variable} ${playfair.variable}`}
     >
       <body className="font-[family-name:var(--font-ui)] antialiased">
         {children}
-        <GoogleAnalytics gaId="G-CVN6XLCCD0" />
+        <AnalyticsGate />
       </body>
     </html>
   );

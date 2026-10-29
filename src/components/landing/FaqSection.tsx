@@ -3,11 +3,13 @@
 import { useState } from "react";
 import en from "@/lib/messages/en.json";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
+import { getFaqItems } from "@/lib/faq";
 
 export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0); // first item open by default
   const prefersReduced = useReducedMotion();
   const faq = en.landing.faq;
+  const items = getFaqItems();
 
   const toggleItem = (idx: number) => {
     setOpenIndex(openIndex === idx ? null : idx);
@@ -75,7 +77,7 @@ export function FaqSection() {
             gap: "var(--space-3)",
           }}
         >
-          {faq.items.map((item, idx) => {
+          {items.map((item, idx) => {
             const isOpen = openIndex === idx;
             return (
               <div
@@ -102,6 +104,7 @@ export function FaqSection() {
                   onClick={() => toggleItem(idx)}
                   style={{
                     width: "100%",
+                    minHeight: "44px",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
@@ -168,22 +171,22 @@ export function FaqSection() {
                   </span>
                 </button>
 
-                {isOpen && (
-                  <div
-                    id={`faq-answer-${idx}`}
-                    role="region"
-                    aria-labelledby={`faq-btn-${idx}`}
-                    style={{
-                      padding: "0 24px 22px 24px",
-                      fontFamily: "var(--font-ui)",
-                      fontSize: "0.9375rem",
-                      lineHeight: 1.6,
-                      color: "rgba(245, 241, 232, 0.72)",
-                    }}
-                  >
-                    {item.a}
-                  </div>
-                )}
+                <div
+                  id={`faq-answer-${idx}`}
+                  role="region"
+                  aria-labelledby={`faq-btn-${idx}`}
+                  hidden={!isOpen}
+                  style={{
+                    display: isOpen ? "block" : "none",
+                    padding: "0 24px 22px 24px",
+                    fontFamily: "var(--font-ui)",
+                    fontSize: "0.9375rem",
+                    lineHeight: 1.6,
+                    color: "rgba(245, 241, 232, 0.72)",
+                  }}
+                >
+                  {item.a}
+                </div>
               </div>
             );
           })}
