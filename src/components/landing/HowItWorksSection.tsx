@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import en from "@/lib/messages/en.json";
+import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 
 interface HowItWorksStep {
   number: string;
@@ -15,101 +17,215 @@ const STEPS: HowItWorksStep[] = [
   en.landing.howItWorks.step4,
 ];
 
-/**
- * HowItWorksSection
- *
- * Single unified grid — 4 columns on desktop, 1 column on mobile.
- * Uses a <style> tag for responsive rules (same pattern as PricingSection)
- * to avoid relying on Tailwind md: classes which caused duplicate rendering.
- */
+const CSS = `
+.how-section {
+  position: relative;
+  background: var(--color-bg);
+  padding-top: var(--space-24);
+  padding-bottom: var(--space-24);
+  overflow: hidden;
+  scroll-margin-top: 72px;
+}
+
+.how-header-container {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.how-overline {
+  font-family: var(--font-ui);
+  font-size: var(--type-ui-xs);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-accent-strong);
+  margin: 0 0 var(--space-4) 0;
+}
+
+.how-heading {
+  font-family: var(--font-heading);
+  font-size: var(--type-display-lg);
+  font-weight: 500;
+  color: var(--color-ink-strong);
+  line-height: 1.15;
+  text-wrap: balance;
+  margin: 0 0 var(--space-16) 0;
+  max-width: 520px;
+}
+
+.how-grid {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.how-card {
+  box-sizing: border-box;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 24px;
+  padding: 32px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+.how-step-number {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 2.5rem;
+  font-weight: 400;
+  color: var(--color-accent);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  display: block;
+}
+
+.how-step-title {
+  font-family: var(--font-heading);
+  font-size: var(--type-display-md);
+  font-weight: 500;
+  color: var(--color-ink-strong);
+  line-height: 1.25;
+  margin: 0;
+}
+
+.how-step-divider {
+  width: 40px;
+  height: 1px;
+  background: var(--color-accent);
+  opacity: 0.4;
+}
+
+.how-step-body {
+  font-family: var(--font-ui);
+  font-size: var(--type-ui-md);
+  line-height: 1.6;
+  color: var(--color-text-dark);
+  opacity: 0.82;
+  margin: 0;
+}
+
+@media (hover: hover) {
+  .how-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-soft);
+  }
+}
+
+@media (min-width: 1024px) {
+  .how-header-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-left: max(32px, env(safe-area-inset-left, 0px));
+    padding-right: max(32px, env(safe-area-inset-right, 0px));
+  }
+  .how-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    align-items: start;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-left: max(32px, env(safe-area-inset-left, 0px));
+    padding-right: max(32px, env(safe-area-inset-right, 0px));
+  }
+  .how-card:nth-child(even) {
+    margin-top: 48px;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .how-header-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-left: max(24px, env(safe-area-inset-left, 0px));
+    padding-right: max(24px, env(safe-area-inset-right, 0px));
+  }
+  .how-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    align-items: start;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-left: max(24px, env(safe-area-inset-left, 0px));
+    padding-right: max(24px, env(safe-area-inset-right, 0px));
+  }
+  .how-card:nth-child(even) {
+    margin-top: 48px;
+  }
+}
+
+@media (max-width: 639px) {
+  .how-header-container {
+    padding-left: max(24px, env(safe-area-inset-left, 0px));
+    padding-right: max(24px, env(safe-area-inset-right, 0px));
+  }
+  .how-grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 16px;
+    padding-top: 8px;
+    padding-bottom: 24px;
+    padding-left: max(24px, env(safe-area-inset-left, 0px));
+    padding-right: max(24px, env(safe-area-inset-right, 0px));
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .how-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .how-card {
+    flex: 0 0 82vw;
+    width: 82vw;
+    max-width: 340px;
+    scroll-snap-align: start;
+    margin-top: 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .how-card {
+    transition: none !important;
+  }
+  .how-card:hover {
+    transform: none !important;
+  }
+}
+`;
+
 export function HowItWorksSection() {
   return (
-    <section
-      aria-labelledby="how-it-works-heading"
-      style={{
-        background: "var(--color-bg)",
-        paddingTop: "var(--space-24)",
-        paddingBottom: "var(--space-24)",
-        overflow: "hidden",
-        /* Clears the 64px fixed nav when anchor-linked via #how-it-works */
-        scrollMarginTop: "72px",
-      }}
-    >
-      {/* Section header */}
-      <div className="px-6 mx-auto" style={{ maxWidth: "1200px" }}>
-        <p
-          style={{
-            fontFamily: "var(--font-ui)",
-            fontSize: "var(--type-ui-xs)",
-            letterSpacing: "0.2em",
-            textTransform: "uppercase",
-            color: "var(--color-accent)",
-            opacity: 0.7,
-            marginBottom: "var(--space-4)",
-          }}
-        >
-          {en.landing.howItWorks.overline}
-        </p>
-        <h2
-          id="how-it-works-heading"
-          style={{
-            fontFamily: "var(--font-display), serif",
-            fontSize: "var(--type-display-lg)",
-            fontWeight: 300,
-            color: "var(--color-text-dark)",
-            lineHeight: 1.15,
-            margin: 0,
-            marginBottom: "var(--space-16)",
-            maxWidth: "520px",
-          }}
-        >
-          Four moments.<br />One feeling.
-        </h2>
-      </div>
-
-      {/* Unified step grid — desktop: 4 cols, mobile: 1 col */}
-      <div
-        id="how-it-works-grid"
-        className="px-6 mx-auto"
-        role="list"
-        aria-label="How it works steps"
-        style={{
-          maxWidth: "1200px",
-          display: "grid",
-          gridTemplateColumns: "repeat(4, 1fr)",
-          gap: "var(--space-6)",
-          alignItems: "start",
-        }}
+    <>
+      <style>{CSS}</style>
+      <section
+        aria-labelledby="how-it-works-heading"
+        className="how-section"
       >
-        {STEPS.map((step, i) => (
-          <StepCard key={step.number} step={step} index={i} />
-        ))}
-      </div>
+        <div className="how-header-container">
+          <p className="how-overline">
+            {en.landing.howItWorks.overline}
+          </p>
+          <h2 id="how-it-works-heading" className="how-heading">
+            Four moments.<br />One feeling.
+          </h2>
+        </div>
 
-      {/* Responsive overrides */}
-      <style>{`
-        /* Tablet: 2-column asymmetric grid */
-        @media (max-width: 1023px) and (min-width: 640px) {
-          #how-it-works-grid {
-            grid-template-columns: 1fr 1fr !important;
-            gap: var(--space-8) !important;
-          }
-          #how-it-works-grid > *:nth-child(even) {
-            margin-top: var(--space-16);
-          }
-        }
-        /* Mobile: single column stack */
-        @media (max-width: 639px) {
-          #how-it-works-grid {
-            grid-template-columns: 1fr !important;
-            gap: var(--space-6) !important;
-          }
-          #how-it-works-grid > * {
-            margin-top: 0 !important;
-          }
-        }
-      `}</style>
-    </section>
+        <div
+          id="how-it-works-grid"
+          className="how-grid"
+          role="list"
+          aria-label="How it works steps"
+        >
+          {STEPS.map((step, i) => (
+            <StepCard key={step.number} step={step} index={i} />
+          ))}
+        </div>
+      </section>
+    </>
   );
 }
 
@@ -120,81 +236,72 @@ function StepCard({
   step: HowItWorksStep;
   index: number;
 }) {
-  /* On desktop 4-col layout, alternate cards are offset downward for
-     an editorial staggered feel */
-  const isOffset = index % 2 !== 0;
+  const prefersReduced = useReducedMotion();
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [animState, setAnimState] = useState<"visible" | "hidden" | "idle">(
+    "idle"
+  );
+
+  useEffect(() => {
+    if (prefersReduced || typeof IntersectionObserver === "undefined") {
+      const t = setTimeout(() => setAnimState("visible"), 0);
+      return () => clearTimeout(t);
+    }
+
+    const el = cardRef.current;
+    if (!el) {
+      const t = setTimeout(() => setAnimState("visible"), 0);
+      return () => clearTimeout(t);
+    }
+
+    const rect = el.getBoundingClientRect();
+    const alreadyVisible = rect.top < window.innerHeight && rect.bottom > 0;
+    if (alreadyVisible) {
+      const t = setTimeout(() => setAnimState("visible"), 0);
+      return () => clearTimeout(t);
+    }
+
+    setAnimState("hidden");
+
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setAnimState("visible");
+          obs.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -40px 0px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [prefersReduced]);
+
+  const isHidden = animState === "hidden";
+  const delay = index * 100;
 
   return (
     <div
+      ref={cardRef}
       role="listitem"
+      className="how-card"
       style={{
-        marginTop: isOffset ? "var(--space-16)" : undefined,
-        padding: "var(--space-8)",
-        borderRadius: "var(--radius-lg)",
-        border: "1px solid var(--color-border)",
-        background: "rgba(255,255,255,0.025)",
-        display: "flex",
-        flexDirection: "column",
-        gap: "var(--space-4)",
-        backdropFilter: "blur(4px)",
-        transition: "border-color 300ms var(--ease-default)",
+        opacity: isHidden ? 0 : 1,
+        transform: isHidden ? "translateY(24px)" : undefined,
+        transition:
+          animState === "idle" || prefersReduced
+            ? undefined
+            : `opacity 600ms var(--ease-cinematic) ${delay}ms, transform 600ms var(--ease-cinematic) ${delay}ms, box-shadow 220ms ease`,
       }}
     >
-      {/* Step number — large, muted */}
-      <span
-        aria-hidden="true"
-        style={{
-          fontFamily: "var(--font-display), serif",
-          fontSize: "clamp(3rem, 8vw, 4rem)",
-          fontWeight: 300,
-          color: "var(--color-accent)",
-          opacity: 0.18,
-          lineHeight: 1,
-          letterSpacing: "-0.02em",
-          display: "block",
-        }}
-      >
+      <span aria-hidden="true" className="how-step-number">
         {step.number}
       </span>
 
-      {/* Step title */}
-      <h3
-        style={{
-          fontFamily: "var(--font-display), serif",
-          fontSize: "var(--type-display-md)",
-          fontWeight: 400,
-          color: "var(--color-text-dark)",
-          lineHeight: 1.2,
-          margin: 0,
-        }}
-      >
-        {step.title}
-      </h3>
+      <h3 className="how-step-title">{step.title}</h3>
 
-      {/* Divider */}
-      <div
-        aria-hidden="true"
-        style={{
-          width: "40px",
-          height: "1px",
-          background: "var(--color-accent)",
-          opacity: 0.35,
-        }}
-      />
+      <div aria-hidden="true" className="how-step-divider" />
 
-      {/* Body text */}
-      <p
-        style={{
-          fontFamily: "var(--font-ui)",
-          fontSize: "var(--type-ui-md)",
-          lineHeight: 1.65,
-          color: "var(--color-text-dark)",
-          opacity: 0.55,
-          margin: 0,
-        }}
-      >
-        {step.body}
-      </p>
+      <p className="how-step-body">{step.body}</p>
     </div>
   );
 }

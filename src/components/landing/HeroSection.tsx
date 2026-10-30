@@ -1,223 +1,243 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 import en from "@/lib/messages/en.json";
-import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 
-/**
- * HeroSection — Full-screen cinematic hero (100dvh).
- * One intentional animation: a single soft light orb that breathes.
- * Film grain via .grain-overlay utility from tokens.css.
- * prefers-reduced-motion: no orb animation, static layout.
- */
+const CSS = `
+.hero-section {
+  position: relative;
+  min-height: calc(100dvh - 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: calc(64px + 32px) max(24px, env(safe-area-inset-right, 0px)) 48px max(24px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-blush) 55%, var(--color-bg) 100%);
+  overflow: hidden;
+}
+
+.hero-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  gap: 40px;
+}
+
+@media (min-width: 1024px) {
+  .hero-section {
+    padding: calc(64px + 40px) max(32px, env(safe-area-inset-right, 0px)) 64px max(32px, env(safe-area-inset-left, 0px));
+  }
+  .hero-container {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 48px;
+  }
+}
+
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.hero-headline {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: clamp(2.25rem, 3.9vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.hero-headline-lead {
+  display: block;
+  font-weight: 500;
+  color: var(--color-ink-strong);
+  text-wrap: balance;
+}
+
+.hero-headline-emphasis {
+  display: block;
+  font-style: italic;
+  color: var(--color-accent);
+  text-wrap: balance;
+}
+
+.hero-subtext {
+  font-family: var(--font-ui);
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--color-text-dark);
+  max-width: 34ch;
+  text-wrap: balance;
+  margin: 0;
+}
+
+.hero-cta-group {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+
+.hero-primary-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: var(--color-cta-bg);
+  color: var(--color-cta-text);
+  font-family: var(--font-ui);
+  font-size: var(--type-ui-sm);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition-property: background-color, transform;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-default);
+}
+
+.hero-primary-cta:hover {
+  background: var(--color-cta-bg-hover);
+  transform: translateY(-1px);
+}
+
+.hero-primary-cta:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.hero-secondary-cta {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-ui);
+  font-size: var(--type-ui-sm);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--color-text-dark);
+  text-decoration: none;
+  opacity: 0.8;
+  transition: opacity 200ms var(--ease-default), color 200ms var(--ease-default);
+}
+
+.hero-secondary-cta:hover {
+  opacity: 1;
+  color: var(--color-ink-strong);
+}
+
+.hero-secondary-cta:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.hero-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.hero-gift-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 30px 50px rgba(168, 90, 100, 0.18));
+  animation: heroFloat 9s ease-in-out infinite;
+}
+
+@keyframes heroFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-gift-image {
+    animation: none;
+  }
+  .hero-primary-cta {
+    transition: none;
+  }
+  .hero-primary-cta:hover {
+    transform: none;
+  }
+  .hero-secondary-cta {
+    transition: none;
+  }
+}
+`;
+
 export function HeroSection() {
-  const prefersReduced = useReducedMotion();
-  const orbRef = useRef<HTMLDivElement>(null);
-
-  // Subtle parallax on mouse move — desktop only, not on reduced motion
-  useEffect(() => {
-    if (prefersReduced || typeof window === "undefined") return;
-    if (window.matchMedia("(pointer: coarse)").matches) return;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const orb = orbRef.current;
-      if (!orb) return;
-      const x = (e.clientX / window.innerWidth - 0.5) * 24;
-      const y = (e.clientY / window.innerHeight - 0.5) * 16;
-      orb.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
-    };
-
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, [prefersReduced]);
-
   return (
-    <section
-      aria-label="Hero"
-      className="grain-overlay relative flex flex-col items-center justify-center"
-      style={{
-        minHeight: "100dvh",
-        background: "var(--color-bg)",
-        overflow: "hidden",
-        paddingTop: "env(safe-area-inset-top, 0px)",
-        paddingBottom: "env(safe-area-inset-bottom, 0px)",
-      }}
-    >
-      {/* Soft light orb — the one intentional animation */}
-      {!prefersReduced && (
-        <div
-          ref={orbRef}
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            top: "42%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            width: "min(90vw, 640px)",
-            height: "min(90vw, 640px)",
-            borderRadius: "50%",
-            background:
-              "radial-gradient(circle, rgba(183,110,121,0.13) 0%, rgba(183,110,121,0.04) 45%, transparent 70%)",
-            filter: "blur(60px)",
-            animation: "orbBreathe 8s var(--ease-default) infinite",
-            pointerEvents: "none",
-            zIndex: 0,
-            transition: "transform 600ms var(--ease-cinematic)",
-          }}
-        />
-      )}
+    <>
+      <style>{CSS}</style>
+      <section aria-label="Hero" className="hero-section">
+        <div className="hero-container">
+          <div className="hero-text">
+            <h1 className="hero-headline">
+              <span className="hero-headline-lead">
+                {en.landing.hero.headlineLead}{" "}
+              </span>
+              <span className="hero-headline-emphasis">
+                {en.landing.hero.headlineEmphasis}
+              </span>
+            </h1>
 
-      {/* Reduced-motion: static glow instead */}
-      {prefersReduced && (
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            top: "42%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            width: "min(70vw, 500px)",
-            height: "min(70vw, 500px)",
-            borderRadius: "50%",
-            background:
-              "radial-gradient(circle, rgba(183,110,121,0.08) 0%, transparent 70%)",
-            filter: "blur(60px)",
-            pointerEvents: "none",
-            zIndex: 0,
-          }}
-        />
-      )}
+            <p className="hero-subtext">{en.landing.subtext}</p>
 
-      {/* Content */}
-      <div
-        className="relative flex flex-col items-center text-center px-6"
-        style={{
-          zIndex: 1,
-          maxWidth: "720px",
-          gap: "var(--space-8)",
-        }}
-      >
-        {/* Overline — brand mark */}
-        <p
-          aria-hidden="true"
-          style={{
-            fontFamily: "var(--font-ui)",
-            fontSize: "var(--type-ui-xs)",
-            letterSpacing: "0.22em",
-            textTransform: "uppercase",
-            color: "var(--color-accent)",
-            opacity: 0.7,
-          }}
-        >
-          WishMint
-        </p>
+            <div className="hero-cta-group">
+              <Link href="/studio" className="hero-primary-cta">
+                <span>{en.landing.cta}</span>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                  style={{ flexShrink: 0 }}
+                >
+                  <path
+                    d="M3.33334 8H12.6667M12.6667 8L8.00001 3.33333M12.6667 8L8.00001 12.6667"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </Link>
+              <a href="#how-it-works" className="hero-secondary-cta">
+                {en.landing.hero.secondaryCta}
+              </a>
+            </div>
+          </div>
 
-        {/* H1 — headline from en.json */}
-        <h1
-          style={{
-            fontFamily: "var(--font-display), var(--font-display-deva), serif",
-            fontSize: "var(--type-display-xl)",
-            fontWeight: 300,
-            lineHeight: 1.12,
-            color: "var(--color-text-dark)",
-            letterSpacing: "-0.01em",
-            margin: 0,
-          }}
-        >
-          {en.landing.headline}
-        </h1>
-
-        {/* Subtext */}
-        <p
-          style={{
-            fontFamily: "var(--font-ui)",
-            fontSize: "var(--type-body-lg)",
-            fontWeight: 400,
-            lineHeight: 1.55,
-            color: "var(--color-text-dark)",
-            opacity: 0.6,
-            maxWidth: "480px",
-            margin: 0,
-          }}
-        >
-          {en.landing.subtext}
-        </p>
-
-        {/* CTA */}
-        <Link
-          href="/studio"
-          className="inline-flex items-center justify-center rounded-full transition-all"
-          style={{
-            fontFamily: "var(--font-ui)",
-            fontSize: "var(--type-ui-md)",
-            fontWeight: 500,
-            padding: "14px 32px",
-            minHeight: "52px",
-            background: "var(--color-accent)",
-            color: "var(--color-bg)",
-            letterSpacing: "0.02em",
-            boxShadow: "0 4px 32px rgba(183, 110, 121, 0.35)",
-            transitionProperty: "background, box-shadow, transform",
-            transitionDuration: "250ms",
-            transitionTimingFunction: "var(--ease-default)",
-          }}
-          onMouseEnter={(e) => {
-            if (prefersReduced) return;
-            (e.currentTarget as HTMLElement).style.background =
-              "var(--color-accent-hover)";
-            (e.currentTarget as HTMLElement).style.transform =
-              "translateY(-2px)";
-            (e.currentTarget as HTMLElement).style.boxShadow =
-              "0 8px 40px rgba(183, 110, 121, 0.45)";
-          }}
-          onMouseLeave={(e) => {
-            (e.currentTarget as HTMLElement).style.background =
-              "var(--color-accent)";
-            (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
-            (e.currentTarget as HTMLElement).style.boxShadow =
-              "0 4px 32px rgba(183, 110, 121, 0.35)";
-          }}
-        >
-          {en.landing.cta}
-        </Link>
-      </div>
-
-      {/* Scroll indicator */}
-      {!prefersReduced && (
-        <div
-          aria-hidden="true"
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
-          style={{ zIndex: 1 }}
-        >
-          <div
-            style={{
-              width: "1px",
-              height: "48px",
-              background:
-                "linear-gradient(to bottom, var(--color-accent), transparent)",
-              opacity: 0.4,
-              animation: "scrollPulse 2.5s var(--ease-default) infinite",
-            }}
-          />
+          <div className="hero-visual">
+            <Image
+              src="/images/hero-gift.webp"
+              alt={en.landing.hero.heroImageAlt}
+              width={1536}
+              height={1024}
+              priority
+              sizes="(min-width: 1024px) 52vw, 100vw"
+              className="hero-gift-image"
+              style={{ width: "100%", height: "auto" }}
+            />
+          </div>
         </div>
-      )}
-
-      {/* Keyframes */}
-      <style>{`
-        @keyframes orbBreathe {
-          0%, 100% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); }
-          50%       { opacity: 1;   transform: translate(-50%, -50%) scale(1.06); }
-        }
-        @keyframes scrollPulse {
-          0%, 100% { opacity: 0.4; transform: translateX(-50%) scaleY(1); }
-          50%       { opacity: 0.7; transform: translateX(-50%) scaleY(1.15); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          @keyframes orbBreathe    { 0%, 100% { opacity: 0.8; } }
-          @keyframes scrollPulse  { 0%, 100% { opacity: 0.4; } }
-        }
-      `}</style>
-    </section>
+      </section>
+    </>
   );
 }

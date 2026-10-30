@@ -26,6 +26,12 @@
   },
   "landing": {
     "headline": "Some birthdays deserve more than a WhatsApp message.",
+    "hero": {
+      "headlineLead": "Some birthdays deserve",
+      "headlineEmphasis": "more than a WhatsApp message.",
+      "secondaryCta": "See how it works",
+      "heroImageAlt": "Friends smiling as they open a glowing birthday gift, surrounded by pink roses"
+    },
     "subtext": "Create a private, personalised birthday film they'll remember.",
     "cta": "Create their surprise",
     "finalCta": "Make someone feel truly special.",

@@ -82,38 +82,52 @@ const CSS = `
   box-sizing: border-box;
   height: calc(64px + env(safe-area-inset-top, 0px));
   padding: env(safe-area-inset-top, 0px) max(24px, env(safe-area-inset-right, 0px)) 0 max(24px, env(safe-area-inset-left, 0px));
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   background: transparent;
   border-bottom: 1px solid transparent;
   transition-property: background-color, border-color, backdrop-filter;
   transition-duration: 300ms;
   transition-timing-function: var(--ease-default);
 }
+.lnav-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+@media (min-width: 1024px) {
+  .lnav {
+    padding-left: max(32px, env(safe-area-inset-left, 0px));
+    padding-right: max(32px, env(safe-area-inset-right, 0px));
+  }
+  .lnav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+}
 .lnav[data-scrolled="true"] {
-  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
-  border-bottom-color: rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+  border-bottom-color: var(--color-line);
 }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .lnav[data-scrolled="true"] {
-    background: color-mix(in srgb, var(--color-bg) 68%, transparent);
+    background: color-mix(in srgb, var(--color-bg) 80%, transparent);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
     backdrop-filter: blur(16px) saturate(140%);
+    border-bottom-color: var(--color-line);
   }
 }
 
 .lnav-brand {
   flex-shrink: 0;
   white-space: nowrap;
-  font-family: var(--font-display), serif;
-  font-size: var(--type-ui-md);
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
   font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--color-text-dark);
+  letter-spacing: -0.02em;
+  color: var(--color-ink-strong);
   text-decoration: none;
-  opacity: 0.9;
 }
 .lnav-right {
   display: flex;
@@ -128,10 +142,10 @@ const CSS = `
   letter-spacing: 0.04em;
   color: var(--color-text-dark);
   text-decoration: none;
-  opacity: 0.55;
+  opacity: 0.85;
   transition: opacity 200ms var(--ease-default);
 }
-.lnav-link:hover { opacity: 0.9; }
+.lnav-link:hover { opacity: 1; }
 .lnav-cta {
   flex-shrink: 0;
   white-space: nowrap;
@@ -142,19 +156,21 @@ const CSS = `
   min-height: 44px;
   padding: 10px 20px;
   border-radius: 999px;
+  border: 1px solid var(--color-ink-strong);
+  background: transparent;
   font-family: var(--font-ui);
   font-size: var(--type-ui-sm);
   font-weight: 500;
   letter-spacing: 0.02em;
-  color: var(--color-bg);
-  background: var(--color-accent);
+  color: var(--color-ink-strong);
   text-decoration: none;
-  transition-property: background-color, transform;
+  transition-property: background-color, color, border-color, transform;
   transition-duration: 200ms;
   transition-timing-function: var(--ease-default);
 }
 .lnav-cta:hover {
-  background: var(--color-accent-hover);
+  background: var(--color-ink-strong);
+  color: var(--color-cta-text);
   transform: translateY(-1px);
 }
 .lnav-brand:focus-visible,
@@ -163,6 +179,9 @@ const CSS = `
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
   border-radius: 6px;
+}
+.lnav-cta:focus-visible {
+  border-radius: 999px;
 }
 
 /* Small screens: brand + button only, so nothing wraps or crowds */
@@ -205,34 +224,36 @@ export function LandingNav() {
     <>
       <style>{CSS}</style>
       <nav aria-label="Main navigation" className="lnav" data-scrolled={scrolled}>
-        <Link href="/" aria-label="WishMint — home" className="lnav-brand">
-          WishMint
-        </Link>
-
-        <div className="lnav-right">
-          <a
-            href="#how-it-works"
-            className="lnav-link"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollToId("how-it-works");
-            }}
-          >
-            {en.nav.howItWorks}
-          </a>
-          <a
-            href="#pricing"
-            className="lnav-link"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollToId("pricing");
-            }}
-          >
-            {en.nav.pricing}
-          </a>
-          <Link href="/studio" className="lnav-cta">
-            {en.nav.createGift}
+        <div className="lnav-inner">
+          <Link href="/" aria-label="WishMint — home" className="lnav-brand">
+            wishmint
           </Link>
+
+          <div className="lnav-right">
+            <a
+              href="#how-it-works"
+              className="lnav-link"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToId("how-it-works");
+              }}
+            >
+              {en.nav.howItWorks}
+            </a>
+            <a
+              href="#pricing"
+              className="lnav-link"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToId("pricing");
+              }}
+            >
+              {en.nav.pricing}
+            </a>
+            <Link href="/studio" className="lnav-cta">
+              {en.nav.createGift}
+            </Link>
+          </div>
         </div>
       </nav>
     </>
