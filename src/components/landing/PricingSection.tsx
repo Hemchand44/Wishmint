@@ -108,14 +108,34 @@ function FadeUp({
             : `opacity 600ms var(--ease-cinematic) ${delay}ms, transform 600ms var(--ease-cinematic) ${delay}ms`,
         display: "flex",
         flexDirection: "column",
-        alignItems: "center",
         width: "100%",
+        alignItems: "center",
       }}
     >
       {children}
     </div>
   );
 }
+
+const PRICING_CSS = `
+.pricing-cta {
+  transition: background-color 220ms var(--ease-default), transform 220ms var(--ease-default);
+}
+@media (hover: hover) {
+  .pricing-cta:hover {
+    background-color: var(--color-cta-bg-hover) !important;
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pricing-cta {
+    transition: none !important;
+  }
+  .pricing-cta:hover {
+    transform: none !important;
+  }
+}
+`;
 
 /* ── SinglePlanCard ── */
 function SinglePlanCard({
@@ -125,30 +145,18 @@ function SinglePlanCard({
   plan: (typeof TIERS)[keyof typeof TIERS];
   features: string[];
 }) {
-  const prefersReduced = useReducedMotion();
-
-  /*
-   * Contrast-safe colours on cream surface (#F7F2EA):
-   *   --color-accent-hover (#9C5A64) ≈ 5.1:1  ✓  (rose text)
-   *   --color-muted-dark   (#5C5652) ≈ 5.3:1  ✓  (grey text)
-   *   --color-text-light   (#1A1A1A) ≈ 14.5:1 ✓  (dark text)
-   */
-  const priceColor = "var(--color-text-light)";
-  const labelColor = "var(--color-muted-dark)";
-  const featureColor = "var(--color-muted-dark)";
-  const badgeColor = "var(--color-accent-hover)";
-
   return (
     <article
       aria-label={`${plan.label} plan`}
       style={{
         background: "var(--color-surface)",
-        borderRadius: "var(--radius-lg)",
+        border: "1px solid var(--color-line)",
+        borderRadius: "28px",
         padding: "clamp(32px, 6vw, 48px) clamp(20px, 5vw, 32px)",
         display: "flex",
         flexDirection: "column",
         gap: "var(--space-6)",
-        boxShadow: "0 24px 72px rgba(0,0,0,0.55)",
+        boxShadow: "var(--shadow-soft)",
         position: "relative",
         maxWidth: "520px",
         width: "100%",
@@ -172,7 +180,7 @@ function SinglePlanCard({
             fontSize: "var(--type-ui-xs)",
             letterSpacing: "0.18em",
             textTransform: "uppercase",
-            color: badgeColor,
+            color: "var(--color-accent-strong)",
             fontWeight: 600,
             margin: 0,
           }}
@@ -185,8 +193,8 @@ function SinglePlanCard({
               fontFamily: "var(--font-ui)",
               fontSize: "var(--type-ui-xs)",
               letterSpacing: "0.04em",
-              color: labelColor,
-              opacity: 0.8,
+              color: "var(--color-muted)",
+              opacity: 1,
             }}
           >
             {en.landing.pricing.endsOn.replace("{date}", OFFER_ENDS_AT)}
@@ -201,7 +209,8 @@ function SinglePlanCard({
           fontSize: "var(--type-ui-sm)",
           letterSpacing: "0.1em",
           textTransform: "uppercase",
-          color: labelColor,
+          color: "var(--color-text-dark)",
+          opacity: 0.7,
           fontWeight: 600,
           margin: 0,
         }}
@@ -221,11 +230,11 @@ function SinglePlanCard({
         >
           <p
             style={{
-              fontFamily: "var(--font-display), serif",
+              fontFamily: "var(--font-heading)",
               fontSize: "clamp(3.25rem, 8vw, 4.75rem)",
-              fontWeight: 300,
+              fontWeight: 500,
               lineHeight: 1,
-              color: priceColor,
+              color: "var(--color-ink-strong)",
               margin: 0,
               letterSpacing: "-0.02em",
               fontVariantNumeric: "lining-nums",
@@ -237,6 +246,7 @@ function SinglePlanCard({
                 fontSize: "var(--type-ui-md)",
                 fontWeight: 400,
                 verticalAlign: "0.65em",
+                color: "var(--color-ink-strong)",
                 opacity: 0.6,
                 marginRight: "2px",
               }}
@@ -255,12 +265,11 @@ function SinglePlanCard({
           >
             <span
               style={{
-                fontFamily: "var(--font-display), serif",
+                fontFamily: "var(--font-heading)",
                 fontSize: "clamp(1.5rem, 4vw, 2rem)",
-                fontWeight: 300,
-                color: labelColor,
+                fontWeight: 500,
+                color: "var(--color-muted)",
                 textDecoration: "line-through",
-                opacity: 0.55,
                 fontVariantNumeric: "lining-nums",
               }}
               aria-hidden="true"
@@ -280,8 +289,8 @@ function SinglePlanCard({
                 fontSize: "var(--type-ui-xs)",
                 fontWeight: 600,
                 letterSpacing: "0.04em",
-                color: badgeColor,
-                background: "rgba(183, 110, 121, 0.12)",
+                color: "var(--color-accent-strong)",
+                background: "var(--color-fill-strong)",
                 padding: "2px 8px",
                 borderRadius: "999px",
                 alignSelf: "center",
@@ -300,8 +309,8 @@ function SinglePlanCard({
           style={{
             fontFamily: "var(--font-ui)",
             fontSize: "var(--type-ui-xs)",
-            color: labelColor,
-            opacity: 0.75,
+            color: "var(--color-muted)",
+            opacity: 1,
             margin: "var(--space-2) 0 0",
             letterSpacing: "0.02em",
           }}
@@ -316,8 +325,8 @@ function SinglePlanCard({
         style={{
           width: "40px",
           height: "1px",
-          background: "var(--color-muted)",
-          opacity: 0.3,
+          background: "var(--color-accent)",
+          opacity: 0.4,
         }}
       />
 
@@ -339,7 +348,8 @@ function SinglePlanCard({
               fontFamily: "var(--font-ui)",
               fontSize: "var(--type-ui-md)",
               lineHeight: 1.5,
-              color: featureColor,
+              color: "var(--color-text-dark)",
+              opacity: 0.88,
             }}
           >
             {f}
@@ -350,6 +360,7 @@ function SinglePlanCard({
       {/* CTA */}
       <Link
         href="/studio"
+        className="pricing-cta"
         style={{
           display: "inline-flex",
           alignItems: "center",
@@ -362,25 +373,8 @@ function SinglePlanCard({
           minHeight: "52px",
           padding: "14px 28px",
           textDecoration: "none",
-          background: "var(--color-accent)",
-          color: "var(--color-bg)",
-          boxShadow: "0 4px 24px rgba(183,110,121,0.35)",
-          transition: prefersReduced
-            ? "none"
-            : "background 220ms var(--ease-default), transform 220ms var(--ease-default), box-shadow 220ms var(--ease-default)",
-        }}
-        onMouseEnter={(e) => {
-          if (prefersReduced) return;
-          const el = e.currentTarget as HTMLElement;
-          el.style.background = "var(--color-accent-hover)";
-          el.style.transform = "translateY(-2px)";
-          el.style.boxShadow = "0 8px 32px rgba(183,110,121,0.45)";
-        }}
-        onMouseLeave={(e) => {
-          const el = e.currentTarget as HTMLElement;
-          el.style.background = "var(--color-accent)";
-          el.style.transform = "translateY(0)";
-          el.style.boxShadow = "0 4px 24px rgba(183,110,121,0.35)";
+          background: "var(--color-cta-bg)",
+          color: "var(--color-cta-text)",
         }}
       >
         {plan.cta}
@@ -395,80 +389,84 @@ export function PricingSection() {
   const features = buildFeatures(plan);
 
   return (
-    <section
-      aria-labelledby="pricing-heading"
-      style={{
-        background: "var(--color-bg)",
-        paddingTop: "var(--space-24)",
-        paddingBottom: "var(--space-24)",
-        overflow: "hidden",
-        /* Ensure heading clears the 64px fixed nav on anchor navigation */
-        scrollMarginTop: "72px",
-      }}
-    >
-      {/* Header */}
-      <div
-        className="px-6 mx-auto"
-        style={{ maxWidth: "1200px", marginBottom: "var(--space-16)" }}
+    <>
+      <style>{PRICING_CSS}</style>
+      <section
+        aria-labelledby="pricing-heading"
+        style={{
+          background:
+            "linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-blush) 50%, var(--color-bg) 100%)",
+          paddingTop: "var(--space-24)",
+          paddingBottom: "var(--space-24)",
+          overflow: "hidden",
+          /* Ensure heading clears the 64px fixed nav on anchor navigation */
+          scrollMarginTop: "72px",
+        }}
       >
+        {/* Header */}
+        <div
+          className="px-6 mx-auto"
+          style={{ maxWidth: "1200px", marginBottom: "var(--space-16)" }}
+        >
+          <p
+            style={{
+              fontFamily: "var(--font-ui)",
+              fontSize: "var(--type-ui-xs)",
+              letterSpacing: "0.2em",
+              textTransform: "uppercase",
+              color: "var(--color-accent-strong)",
+              marginBottom: "var(--space-4)",
+              margin: 0,
+            }}
+          >
+            {en.landing.pricing.overline}
+          </p>
+          <h2
+            id="pricing-heading"
+            style={{
+              fontFamily: "var(--font-heading)",
+              fontSize: "var(--type-display-lg)",
+              fontWeight: 500,
+              color: "var(--color-ink-strong)",
+              lineHeight: 1.15,
+              textWrap: "balance",
+              margin: "var(--space-4) 0 0",
+            }}
+          >
+            {en.landing.pricing.title}
+          </h2>
+        </div>
+
+        {/* Single centered plan card */}
+        <div
+          className="px-6 mx-auto"
+          style={{
+            maxWidth: "1200px",
+            display: "flex",
+            justifyContent: "center",
+          }}
+        >
+          <FadeUp>
+            <SinglePlanCard plan={plan} features={features} />
+          </FadeUp>
+        </div>
+
+        {/* Pay once note */}
         <p
+          className="px-6 mx-auto text-center"
           style={{
+            maxWidth: "1200px",
             fontFamily: "var(--font-ui)",
-            fontSize: "var(--type-ui-xs)",
-            letterSpacing: "0.2em",
-            textTransform: "uppercase",
-            color: "var(--color-accent)",
-            opacity: 0.7,
-            marginBottom: "var(--space-4)",
-            margin: 0,
+            fontSize: "var(--type-ui-sm)",
+            color: "var(--color-muted)",
+            opacity: 1,
+            marginTop: "var(--space-12)",
+            letterSpacing: "0.04em",
           }}
         >
-          {en.landing.pricing.overline}
+          {en.landing.pricingNote}
         </p>
-        <h2
-          id="pricing-heading"
-          style={{
-            fontFamily: "var(--font-display), serif",
-            fontSize: "var(--type-display-lg)",
-            fontWeight: 300,
-            color: "var(--color-text-dark)",
-            lineHeight: 1.15,
-            margin: "var(--space-4) 0 0",
-          }}
-        >
-          {en.landing.pricing.title}
-        </h2>
-      </div>
-
-      {/* Single centered plan card */}
-      <div
-        className="px-6 mx-auto"
-        style={{
-          maxWidth: "1200px",
-          display: "flex",
-          justifyContent: "center",
-        }}
-      >
-        <FadeUp>
-          <SinglePlanCard plan={plan} features={features} />
-        </FadeUp>
-      </div>
-
-      {/* Pay once note */}
-      <p
-        className="px-6 mx-auto text-center"
-        style={{
-          maxWidth: "1200px",
-          fontFamily: "var(--font-ui)",
-          fontSize: "var(--type-ui-sm)",
-          color: "var(--color-text-dark)",
-          opacity: 0.35,
-          marginTop: "var(--space-12)",
-          letterSpacing: "0.04em",
-        }}
-      >
-        {en.landing.pricingNote}
-      </p>
-    </section>
+      </section>
+    </>
   );
 }
