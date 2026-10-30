@@ -114,11 +114,15 @@ const CSS = `
 }
 
 @media (min-width: 1024px) {
+  .how-section {
+    padding-left: max(32px, env(safe-area-inset-left, 0px));
+    padding-right: max(32px, env(safe-area-inset-right, 0px));
+  }
   .how-header-container {
     max-width: 1200px;
     margin: 0 auto;
-    padding-left: max(32px, env(safe-area-inset-left, 0px));
-    padding-right: max(32px, env(safe-area-inset-right, 0px));
+    padding-left: 0;
+    padding-right: 0;
   }
   .how-grid {
     display: grid;
@@ -127,20 +131,24 @@ const CSS = `
     align-items: start;
     max-width: 1200px;
     margin: 0 auto;
-    padding-left: max(32px, env(safe-area-inset-left, 0px));
-    padding-right: max(32px, env(safe-area-inset-right, 0px));
+    padding-left: 0;
+    padding-right: 0;
   }
   .how-card:nth-child(even) {
     margin-top: 48px;
   }
 }
 
-@media (min-width: 640px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1023px) {
+  .how-section {
+    padding-left: max(24px, env(safe-area-inset-left, 0px));
+    padding-right: max(24px, env(safe-area-inset-right, 0px));
+  }
   .how-header-container {
     max-width: 1200px;
     margin: 0 auto;
-    padding-left: max(24px, env(safe-area-inset-left, 0px));
-    padding-right: max(24px, env(safe-area-inset-right, 0px));
+    padding-left: 0;
+    padding-right: 0;
   }
   .how-grid {
     display: grid;
@@ -149,18 +157,17 @@ const CSS = `
     align-items: start;
     max-width: 1200px;
     margin: 0 auto;
-    padding-left: max(24px, env(safe-area-inset-left, 0px));
-    padding-right: max(24px, env(safe-area-inset-right, 0px));
+    padding-left: 0;
+    padding-right: 0;
   }
   .how-card:nth-child(even) {
     margin-top: 48px;
   }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .how-header-container {
-    padding-left: max(24px, env(safe-area-inset-left, 0px));
-    padding-right: max(24px, env(safe-area-inset-right, 0px));
+    padding-inline: max(24px, env(safe-area-inset-left, 0px));
   }
   .how-grid {
     display: flex;
@@ -170,8 +177,8 @@ const CSS = `
     gap: 16px;
     padding-top: 8px;
     padding-bottom: 24px;
-    padding-left: max(24px, env(safe-area-inset-left, 0px));
-    padding-right: max(24px, env(safe-area-inset-right, 0px));
+    padding-inline: max(24px, env(safe-area-inset-left, 0px));
+    scroll-padding-inline: max(24px, env(safe-area-inset-left, 0px));
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
