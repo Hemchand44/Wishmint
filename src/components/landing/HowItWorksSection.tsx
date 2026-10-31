@@ -35,7 +35,7 @@ const CSS = `
     #FDDCD0 90%,
     #FCCDBC 100%
   );
-  padding-top: calc(var(--space-24) + 24px);
+  padding-top: var(--space-24);
   padding-bottom: calc(var(--space-24) + 36px);
   overflow: hidden;
   scroll-margin-top: 72px;
