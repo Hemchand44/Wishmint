@@ -73,6 +73,9 @@ export const TRAIL_DEBUG = false;
 /** Animation direction exposed as a constant (matches TRAIL_TUNING.direction). */
 export const TRAIL_DIR = 1 as const;
 
+/** Public URL prefix for trail images (relative to /public). */
+export const TRAIL_IMAGE_DIR = "/images/trail" as const;
+
 /** Image extensions accepted for trail photos. */
 export const ACCEPTED_EXTENSIONS = [".jpg", ".jpeg", ".webp", ".png"] as const;
 

@@ -3,6 +3,7 @@ import { OFFER_PRICE, OFFER_ENDS_AT } from "@/lib/config/offer";
 import { getFaqItems } from "@/lib/faq";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { HeroSection } from "@/components/landing/HeroSection";
+import { PhotoTrail } from "@/components/landing/PhotoTrail";
 import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
 import { DemoSection } from "@/components/landing/DemoSection";
 import { PricingSection } from "@/components/landing/PricingSection";
@@ -117,7 +118,7 @@ export default function LandingPage() {
         <LandingNav />
         <main id="main-content" tabIndex={-1}>
           {/* 1. Cinematic hero */}
-          <HeroSection />
+          <HeroSection backdrop={<PhotoTrail />} />
 
           {/* 2. How it works */}
           <div id="how-it-works">

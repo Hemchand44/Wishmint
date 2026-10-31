@@ -1,20 +1,25 @@
 "use client";
 
+import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import en from "@/lib/messages/en.json";
+import { TRAIL_TUNING } from "@/lib/config/trail";
 
 const CSS = `
 .hero-section {
   position: relative;
-  min-height: calc(100dvh - 64px);
+  isolation: isolate;
+  min-height: calc(100dvh - 64px + var(--trail-room));
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   padding: calc(64px + 32px) max(24px, env(safe-area-inset-right, 0px)) 48px max(24px, env(safe-area-inset-left, 0px));
+  padding-bottom: calc(48px + var(--trail-room));
   background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-blush) 55%, var(--color-bg) 100%);
   overflow: hidden;
+  --trail-room: ${TRAIL_TUNING.bottomRoomMobile}px;
 }
 
 .hero-container {
@@ -29,7 +34,8 @@ const CSS = `
 
 @media (min-width: 1024px) {
   .hero-section {
-    padding: calc(64px + 40px) max(32px, env(safe-area-inset-right, 0px)) 64px max(32px, env(safe-area-inset-left, 0px));
+    padding: calc(64px + 40px) max(32px, env(safe-area-inset-right, 0px)) calc(64px + var(--trail-room)) max(32px, env(safe-area-inset-left, 0px));
+    --trail-room: ${TRAIL_TUNING.bottomRoomDesktop}px;
   }
   .hero-container {
     grid-template-columns: 1.05fr 0.95fr;
@@ -42,6 +48,8 @@ const CSS = `
   flex-direction: column;
   align-items: flex-start;
   gap: 24px;
+  position: relative;
+  z-index: 2;
 }
 
 .hero-headline {
@@ -144,6 +152,8 @@ const CSS = `
   align-items: center;
   justify-content: center;
   width: 100%;
+  position: relative;
+  z-index: 1;
 }
 
 .hero-gift-image {
@@ -179,11 +189,12 @@ const CSS = `
 }
 `;
 
-export function HeroSection() {
+export function HeroSection({ backdrop }: { backdrop?: React.ReactNode }) {
   return (
     <>
       <style>{CSS}</style>
       <section aria-label="Hero" className="hero-section">
+        {backdrop}
         <div className="hero-container">
           <div className="hero-text">
             <h1 className="hero-headline">
