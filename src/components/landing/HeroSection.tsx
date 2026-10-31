@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import en from "@/lib/messages/en.json";
 import { TRAIL_TUNING } from "@/lib/config/trail";
+import { HeroDecorations } from "./HeroDecorations";
 
 const CSS = `
 .hero-section {
@@ -195,6 +196,7 @@ export function HeroSection({ backdrop }: { backdrop?: React.ReactNode }) {
       <style>{CSS}</style>
       <section aria-label="Hero" className="hero-section">
         {backdrop}
+        <HeroDecorations />
         <div className="hero-container">
           <div className="hero-text">
             <h1 className="hero-headline">
