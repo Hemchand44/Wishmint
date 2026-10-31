@@ -1,9 +1,32 @@
 /**
  * trail.ts — WishMint photo-trail configuration
  *
- * Control points are fractions of the hero box (x, y ∈ R, 0..1 inside).
- * Each point may carry an optional scale (s) and horizontal squeeze (sq).
- * Geometry and animation live in src/components/landing/trail/.
+ * HOW TO ADD PHOTOS:
+ *  - Format: Square or 4:5 aspect ratio JPG or WebP images.
+ *  - Resolution & Size: ~600 px wide, each file under 100 KB.
+ *  - File names: Any name (sorted alphabetically at build time, e.g. trail1.webp).
+ *  - Location: Place files into `public/images/trail/` and redeploy.
+ *  - Legal: Only use photos we have the full rights/licence to display.
+ *
+ * WHAT THE CONSTANTS DO:
+ *  - TRAIL_TUNING.speedDesktop / speedMobile: Drift speed of the photo ribbon in px/s.
+ *  - TRAIL_TUNING.direction: Flow direction along the spline (1 = forward, -1 = reverse).
+ *  - TRAIL_TUNING.cardWidth: Polaroid card widths per breakpoint (xl: ≥1280, lg: ≥1024, md: ≥640, sm: <640).
+ *  - TRAIL_TUNING.spacingFactor: Gap between card centres as a fraction of cardWidth (0.78 = ~22% overlap).
+ *  - TRAIL_TUNING.minCards / maxCards / maxCardsMobile: Clamp limits for total card instances.
+ *  - TRAIL_PATHS.desktop: 21 Catmull-Rom spline control points (fractions of hero box).
+ *    Enters lower-left, sweeps under the CTA, loops once in the centre, ascends behind the hero gift.
+ *  - TRAIL_PATHS.mobile: 7 control points for a smooth single-wave sweep across lower mobile hero.
+ *  - TRAIL_KEEP_OUT: Exclusion zones (headline, CTA) on desktop where photos must not cross.
+ *
+ * HOW TO TUNE THE PATH:
+ *  1. Set `TRAIL_DEBUG = true` below.
+ *  2. Run `npm run dev` and open the landing page.
+ *  3. In development, an SVG overlay draws the spline (#FF2D55 dashed polyline),
+ *     numbered circles for each control point, and blue keep-out boxes.
+ *  4. Adjust x and y fractions in `TRAIL_PATHS` as needed.
+ *  5. Run `npx tsx scripts/check-trail.ts` to ensure bounds & keep-out assertions hold.
+ *  6. Set `TRAIL_DEBUG = false` before committing/deploying (never ships in production).
  */
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -58,6 +81,8 @@ export interface TrailTuning {
   minCards: number;
   /** Maximum number of cards placed on the trail. */
   maxCards: number;
+  /** Maximum number of cards on mobile viewports (< 640px). */
+  maxCardsMobile: number;
   /** Fade ramp = cardWidth * fadeLengthFactor (px). */
   fadeLengthFactor: number;
   /** Extra space reserved below the trail on desktop (px). */
@@ -96,6 +121,7 @@ export const TRAIL_TUNING: TrailTuning = {
   tiltMax: 4,
   minCards: 8,
   maxCards: 42,
+  maxCardsMobile: 24,
   fadeLengthFactor: 1.5,
   bottomRoomDesktop: 72,
   bottomRoomMobile: 16,
@@ -111,45 +137,43 @@ export const TRAIL_TUNING: TrailTuning = {
  * y values of high-scale in-stage points are kept ≤ 0.87 so that card edges
  * stay within vertical bounds at the shortest tested hero height (700 px).
  * The entry arc (pts 1-3) travels BELOW the CTA keep-out zone (fy > 0.80).
- * Adjusted from spec: pts 1,2,3,4,5,6,10,11,12,13 y values modified.
  */
 const desktopPoints: TrailPoint[] = [
   { x: -0.16, y: 0.60, scale: 0.9 },   // off-screen left entry
   { x:  0.00, y: 0.84 },               // below CTA zone (y > 0.80); capped at 0.84 for H=700 card bounds
   { x:  0.06, y: 0.85 },               // still below CTA zone
   { x:  0.13, y: 0.83 },               // approaching loop, below CTA
-  { x:  0.22, y: 0.84, scale: 1.05 },  // was y=0.91 → 0.84
-  { x:  0.30, y: 0.84, scale: 1.1 },   // was y=0.90 → 0.84
-  { x:  0.36, y: 0.84, scale: 1.1 },   // was y=0.90 → 0.84
-  { x:  0.41, y: 0.81, scale: 1.1, squeeze: 0.8 }, // was y=0.86 → 0.81
-  { x:  0.40, y: 0.76, scale: 1.1, squeeze: 0.7 }, // was y=0.80 → 0.76
-  { x:  0.34, y: 0.76, scale: 1.1, squeeze: 0.8 }, // was y=0.80 → 0.76
-  { x:  0.30, y: 0.80, scale: 1.1 },   // was y=0.85 → 0.80
-  { x:  0.33, y: 0.85, scale: 1.1 },   // was y=0.92 → 0.85
-  { x:  0.41, y: 0.86, scale: 1.05 },  // was y=0.96 → 0.86
-  { x:  0.50, y: 0.83 },               // was y=0.90 → 0.83
-  { x:  0.58, y: 0.76 },               // was y=0.82 → 0.76
-  { x:  0.66, y: 0.70 },               // was y=0.74 → 0.70
-  { x:  0.76, y: 0.64 },               // was y=0.68 → 0.64
-  { x:  0.86, y: 0.60 },               // was y=0.64 → 0.60
-  { x:  0.94, y: 0.52, scale: 0.95 },  // was y=0.55 → 0.52
-  { x:  1.05, y: 0.42, scale: 0.9 },
+  { x:  0.22, y: 0.84, scale: 1.05 },  // loop entry
+  { x:  0.30, y: 0.84, scale: 1.1 },   // loop bottom
+  { x:  0.36, y: 0.84, scale: 1.1 },   // loop bottom
+  { x:  0.41, y: 0.81, scale: 1.1, squeeze: 0.8 }, // loop right curve
+  { x:  0.40, y: 0.76, scale: 1.1, squeeze: 0.7 }, // loop crest
+  { x:  0.34, y: 0.76, scale: 1.1, squeeze: 0.8 }, // loop crest
+  { x:  0.30, y: 0.80, scale: 1.1 },   // loop cross-down
+  { x:  0.33, y: 0.85, scale: 1.1 },   // loop exit upward
+  { x:  0.41, y: 0.86, scale: 1.05 },  // ascending
+  { x:  0.50, y: 0.83 },               // ascending
+  { x:  0.58, y: 0.76 },               // ascending
+  { x:  0.66, y: 0.70 },               // middle climb
+  { x:  0.76, y: 0.64 },               // passes behind hero image
+  { x:  0.86, y: 0.60 },               // behind hero image
+  { x:  0.94, y: 0.52, scale: 0.95 },  // exit approach
+  { x:  1.05, y: 0.42, scale: 0.9 },   // exit right
   { x:  1.18, y: 0.30, scale: 0.85 },  // off-screen right exit
 ];
 
 /**
- * Mobile path: 8 control points (extended further off-screen and with more
- * curvature so path.length > 0.8 * stageW * 2 at all mobile viewports).
+ * Mobile path: 7 control points for a smooth single-wave sweep across lower mobile hero.
+ * Extended horizontally so that path.length > 0.8 * stageW * 2 across all viewports.
  */
 const mobilePoints: TrailPoint[] = [
-  { x: -0.22, y: 0.72, scale: 0.9 },
-  { x:  0.00, y: 0.83 },
-  { x:  0.18, y: 0.67 },
-  { x:  0.40, y: 0.78 },
-  { x:  0.62, y: 0.67 },
-  { x:  0.82, y: 0.78 },
-  { x:  1.00, y: 0.67 },
-  { x:  1.22, y: 0.72, scale: 0.9 },
+  { x: -0.30, y: 0.74, scale: 0.9 },
+  { x: -0.05, y: 0.70 },
+  { x:  0.22, y: 0.73 },
+  { x:  0.50, y: 0.80 },
+  { x:  0.78, y: 0.76 },
+  { x:  1.05, y: 0.70 },
+  { x:  1.30, y: 0.68, scale: 0.9 },
 ];
 
 export const TRAIL_PATHS = {

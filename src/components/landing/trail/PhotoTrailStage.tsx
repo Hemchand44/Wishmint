@@ -8,7 +8,8 @@ import {
   TRAIL_PATHS,
   TRAIL_KEEP_OUT,
 } from "@/lib/config/trail";
-import { buildPath, getMetrics, getPose } from "./geometry";
+import { buildPath, getMetrics, getPose, positiveMod } from "./geometry";
+import type { TrailMetrics } from "./geometry";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -147,53 +148,162 @@ export function PhotoTrailStage({ photos }: Props) {
     cardRefs.current[i] = el;
   }, []);
 
-  // ── Imperative pose applicator ─────────────────────────────────────────────
-  const applyPoses = useCallback((stageEl: HTMLDivElement) => {
-    const rect = stageEl.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const stageW = Math.max(rect.width, 1);
-    const stageH = Math.max(rect.height, 1);
-
-    const metrics = getMetrics(stageW, stageH, vw);
-    const { cardW, cardH } = metrics;
-
-    cardRefs.current.forEach((el, i) => {
-      if (!el) return;
-      const pose = getPose(i, 0, metrics);
-
-      if (!pose.visible) {
-        el.style.display = "none";
-        return;
-      }
-      el.style.display = "";
-      el.style.width = `${cardW}px`;
-      el.style.transform = `translate3d(${pose.x - cardW / 2}px,${pose.y - cardH / 2}px,0) rotate(${pose.rotate}deg) scale(${pose.scaleX},${pose.scaleY})`;
-      el.style.zIndex = String(pose.zIndex);
-      el.style.opacity = String(pose.opacity);
-    });
-  }, []);
-
-  // ── Mount effect: measure + ResizeObserver ─────────────────────────────────
   const stageRef = useRef<HTMLDivElement | null>(null);
 
+  // ── Animation & layout effect ─────────────────────────────────────────────
   useEffect(() => {
     const stageEl = stageRef.current;
     if (!stageEl) return;
 
-    applyPoses(stageEl);
+    let animId = 0;
+    let lastTime = 0;
+    let offset = 0;
+    let isVisible = false;
+    let metrics: TrailMetrics | null = null;
+    let prefersReducedMotion = false;
 
-    const ro = new ResizeObserver(() => applyPoses(stageEl));
+    const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
+    prefersReducedMotion = mql.matches;
+
+    function renderCards(curOffset: number) {
+      if (!metrics) return;
+      const { cardW, cardH } = metrics;
+      cardRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const pose = getPose(i, curOffset, metrics!);
+
+        if (!pose.visible) {
+          el.style.display = "none";
+          return;
+        }
+        el.style.display = "";
+        el.style.transform = `translate3d(${pose.x - cardW / 2}px,${pose.y - cardH / 2}px,0) rotate(${pose.rotate}deg) scale(${pose.scaleX},${pose.scaleY})`;
+        el.style.zIndex = String(pose.zIndex);
+        el.style.opacity = String(pose.opacity);
+      });
+    }
+
+    function updateMetrics() {
+      if (!stageEl) return;
+      const rect = stageEl.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const stageW = Math.max(rect.width, 1);
+      const stageH = Math.max(rect.height, 1);
+      const newMetrics = getMetrics(stageW, stageH, vw);
+
+      offset = positiveMod(offset, newMetrics.loopLength);
+      metrics = newMetrics;
+
+      // Update card width on resize (written only on metrics change, never in RAF)
+      const { cardW } = newMetrics;
+      cardRefs.current.forEach((el) => {
+        if (el) {
+          el.style.width = `${cardW}px`;
+        }
+      });
+
+      renderCards(prefersReducedMotion ? 0 : offset);
+    }
+
+    function loop(now: number) {
+      if (!metrics || prefersReducedMotion || !isVisible || document.hidden) {
+        animId = 0;
+        return;
+      }
+      if (lastTime === 0) {
+        lastTime = now;
+      }
+      const dt = Math.min(now - lastTime, 50);
+      lastTime = now;
+
+      const { speed, loopLength } = metrics;
+      const direction = TRAIL_TUNING.direction;
+      offset = positiveMod(offset + direction * speed * dt / 1000, loopLength);
+
+      renderCards(offset);
+
+      animId = requestAnimationFrame(loop);
+    }
+
+    function startLoop() {
+      if (animId !== 0) return;
+      if (prefersReducedMotion) {
+        renderCards(0);
+        return;
+      }
+      if (!isVisible || document.hidden) return;
+      lastTime = 0; // Reset last whenever loop restarts so nothing jumps
+      animId = requestAnimationFrame(loop);
+    }
+
+    function stopLoop() {
+      if (animId !== 0) {
+        cancelAnimationFrame(animId);
+        animId = 0;
+      }
+    }
+
+    function syncState() {
+      if (!isVisible || document.hidden || prefersReducedMotion) {
+        stopLoop();
+        if (prefersReducedMotion) {
+          renderCards(0);
+        }
+      } else {
+        startLoop();
+      }
+    }
+
+    // Initial setup
+    updateMetrics();
+
+    // IntersectionObserver: rootMargin "100px"
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        isVisible = entry ? entry.isIntersecting : false;
+        syncState();
+      },
+      { rootMargin: "100px" }
+    );
+    io.observe(stageEl);
+
+    // ResizeObserver
+    const ro = new ResizeObserver(() => {
+      updateMetrics();
+      if (!prefersReducedMotion && isVisible && !document.hidden && animId === 0) {
+        startLoop();
+      }
+    });
     ro.observe(stageEl);
 
-    return () => ro.disconnect();
-  }, [applyPoses]);
+    // Visibility change
+    const onVisibilityChange = () => {
+      syncState();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    // Reduced motion listener
+    const onMotionChange = (e: MediaQueryListEvent) => {
+      prefersReducedMotion = e.matches;
+      syncState();
+    };
+    mql.addEventListener("change", onMotionChange);
+
+    return () => {
+      stopLoop();
+      io.disconnect();
+      ro.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      mql.removeEventListener("change", onMotionChange);
+    };
+  }, []);
 
   // ── SSR initial poses (deterministic, 1440×820 desktop) ───────────────────
   const ssrMetrics = getMetrics(SSR_W, SSR_H, SSR_VP);
   const { cardW: ssrCardW, cardH: ssrCardH } = ssrMetrics;
 
   // ── Card inner dimensions ──────────────────────────────────────────────────
-  // Use SSR values for initial render; client useEffect corrects them.
   const photoBoxStyle: React.CSSProperties = {
     width: "100%",
     aspectRatio: `1 / ${photoRatio}`,
@@ -252,11 +362,7 @@ export function PhotoTrailStage({ photos }: Props) {
         const hasTape = i % 4 === 0;
 
         return (
-          <div
-            key={i}
-            ref={setCardRef(i)}
-            style={ssrStyle}
-          >
+          <div key={i} ref={setCardRef(i)} style={ssrStyle}>
             {/* Tape strip */}
             {hasTape && (
               <div
@@ -318,4 +424,3 @@ export function PhotoTrailStage({ photos }: Props) {
     </div>
   );
 }
-

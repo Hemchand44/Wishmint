@@ -58,6 +58,8 @@ export interface TrailMetrics {
   cardW: number;
   /** Card height in px for this viewport. */
   cardH: number;
+  /** Drift speed in px/s for this viewport. */
+  speed: number;
 }
 
 /** Card transform returned by getPose. */
@@ -304,7 +306,8 @@ function pickCardWidth(viewportW: number): number {
  */
 export function getMetrics(stageW: number, stageH: number, viewportW: number): TrailMetrics {
   const { desktopMinWidth, photoRatio, framePadTop, framePadBottom,
-          spacingFactor, minCards, maxCards, fadeLengthFactor } = TRAIL_TUNING;
+          spacingFactor, minCards, maxCards, maxCardsMobile, fadeLengthFactor,
+          speedDesktop, speedMobile } = TRAIL_TUNING;
 
   const safeW = Math.max(stageW, 1);
   const safeH = Math.max(stageH, 1);
@@ -312,6 +315,7 @@ export function getMetrics(stageW: number, stageH: number, viewportW: number): T
 
   const isDesktop = safeVW >= desktopMinWidth;
   const points = isDesktop ? TRAIL_PATHS.desktop : TRAIL_PATHS.mobile;
+  const speed = isDesktop ? speedDesktop : speedMobile;
 
   const path = buildPath(points, safeW, safeH);
 
@@ -319,18 +323,20 @@ export function getMetrics(stageW: number, stageH: number, viewportW: number): T
   const cardH = cardW * photoRatio + framePadTop + framePadBottom;
 
   const baseSpacing = cardW * spacingFactor;
+  const effectiveMaxCards = safeVW < 640 ? maxCardsMobile : maxCards;
+
   let count = Math.ceil(path.length / baseSpacing);
-  count = Math.max(minCards, Math.min(maxCards, count));
+  count = Math.max(minCards, Math.min(effectiveMaxCards, count));
 
   let spacing = baseSpacing;
-  if (count === maxCards) {
-    spacing = path.length / maxCards;
+  if (count === effectiveMaxCards) {
+    spacing = path.length / effectiveMaxCards;
   }
 
   const loopLength = count * spacing;
   const fadeLength = cardW * fadeLengthFactor;
 
-  return { path, count, spacing, loopLength, fadeLength, cardW, cardH };
+  return { path, count, spacing, loopLength, fadeLength, cardW, cardH, speed };
 }
 
 // ─── Pose ─────────────────────────────────────────────────────────────────────
@@ -340,8 +346,15 @@ export function getMetrics(stageW: number, stageH: number, viewportW: number): T
  * offset advances over time; wrap with positiveMod over loopLength.
  */
 export function getPose(index: number, offset: number, metrics: TrailMetrics): CardPose {
-  const { path, spacing, loopLength, fadeLength, cardW } = metrics;
+  const { path, spacing, loopLength, fadeLength, cardW, count } = metrics;
   const { rotateFollow, tiltMax } = TRAIL_TUNING;
+
+  if (index >= count) {
+    return {
+      x: 0, y: 0, rotate: 0, scaleY: 1, scaleX: 1,
+      zIndex: 0, opacity: 0, visible: false,
+    };
+  }
 
   const s = positiveMod(offset + index * spacing, loopLength);
   const visible = s <= path.length;

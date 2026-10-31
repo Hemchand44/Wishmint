@@ -57,7 +57,7 @@ function segmentsIntersect(
   return t > 1e-6 && t < 1 - 1e-6 && u > 1e-6 && u < 1 - 1e-6;
 }
 
-function countSelfIntersections(stageW: number, stageH: number, viewportW: number): number {
+function countSelfIntersections(stageW: number, stageH: number): number {
   const path = buildPath(TRAIL_PATHS.desktop, stageW, stageH);
   const { xs, ys } = path;
   const n = xs.length;
@@ -82,7 +82,7 @@ for (const W of WIDTHS) {
   for (const H of HEIGHTS) {
     const tag = `[${W}×${H}]`;
     const metrics = getMetrics(W, H, W);
-    const { path, count, spacing, loopLength, fadeLength, cardW, cardH } = metrics;
+    const { path, count, spacing, loopLength, cardW, cardH } = metrics;
 
     // (a) path.length > 0.8 * stageW * 2 AND finite
     {
@@ -204,7 +204,7 @@ for (const W of WIDTHS) {
 
 // (g) INFO: self-intersections at 1440×900
 {
-  const n = countSelfIntersections(1440, 900, 1440);
+  const n = countSelfIntersections(1440, 900);
   console.log(`INFO  desktop self-intersections at 1440×900: ${n} (expected 1)`);
 }
 
