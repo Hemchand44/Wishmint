@@ -111,12 +111,12 @@ export const TRAIL_TUNING: TrailTuning = {
   direction: 1,
   speedDesktop: 46,
   speedMobile: 34,
-  cardWidth: { xl: 116, lg: 104, md: 92, sm: 78 },
-  photoRatio: 1.1,
-  framePadTop: 6,
-  framePadSide: 6,
-  framePadBottom: 18,
-  spacingFactor: 0.78,
+  cardWidth: { xl: 110, lg: 104, md: 92, sm: 78 },
+  photoRatio: 0.7, // horizontal (landscape) aspect ratio
+  framePadTop: 0,
+  framePadSide: 0,
+  framePadBottom: 0,
+  spacingFactor: 1.15,
   rotateFollow: 1,
   tiltMax: 4,
   minCards: 8,
@@ -130,56 +130,52 @@ export const TRAIL_TUNING: TrailTuning = {
 // ─── Control points ───────────────────────────────────────────────────────────
 
 /**
- * Desktop path: 21 control points.
- * Enters bottom-left, sweeps under the CTA, makes one cursive loop in the
- * lower-left/centre, then rises to the right and exits top-right.
- *
- * y values of high-scale in-stage points are kept ≤ 0.87 so that card edges
- * stay within vertical bounds at the shortest tested hero height (700 px).
- * The entry arc (pts 1-3) travels BELOW the CTA keep-out zone (fy > 0.80).
+ * Desktop path: Smooth Wave (Single Line).
+ * Enters lower-left, sweeps gracefully under the CTA buttons, curves upward
+ * past the center, passes under the hero image, and exits upper-right.
  */
 const desktopPoints: TrailPoint[] = [
-  { x: -0.16, y: 0.60, scale: 0.9 },   // off-screen left entry
-  { x:  0.00, y: 0.84 },               // below CTA zone (y > 0.80); capped at 0.84 for H=700 card bounds
-  { x:  0.06, y: 0.85 },               // still below CTA zone
-  { x:  0.13, y: 0.83 },               // approaching loop, below CTA
-  { x:  0.22, y: 0.84, scale: 1.05 },  // loop entry
-  { x:  0.30, y: 0.84, scale: 1.1 },   // loop bottom
-  { x:  0.36, y: 0.84, scale: 1.1 },   // loop bottom
-  { x:  0.41, y: 0.81, scale: 1.1, squeeze: 0.8 }, // loop right curve
-  { x:  0.40, y: 0.76, scale: 1.1, squeeze: 0.7 }, // loop crest
-  { x:  0.34, y: 0.76, scale: 1.1, squeeze: 0.8 }, // loop crest
-  { x:  0.30, y: 0.80, scale: 1.1 },   // loop cross-down
-  { x:  0.33, y: 0.85, scale: 1.1 },   // loop exit upward
-  { x:  0.41, y: 0.86, scale: 1.05 },  // ascending
-  { x:  0.50, y: 0.83 },               // ascending
-  { x:  0.58, y: 0.76 },               // ascending
-  { x:  0.66, y: 0.70 },               // middle climb
-  { x:  0.76, y: 0.64 },               // passes behind hero image
-  { x:  0.86, y: 0.60 },               // behind hero image
-  { x:  0.94, y: 0.52, scale: 0.95 },  // exit approach
-  { x:  1.05, y: 0.42, scale: 0.9 },   // exit right
-  { x:  1.18, y: 0.30, scale: 0.85 },  // off-screen right exit
+  { x: -0.35, y: 0.50, scale: 0.85 },  // off-screen left entry
+  { x: -0.20, y: 0.65, scale: 0.9 },
+  { x: -0.06, y: 0.80 },
+  { x:  0.06, y: 0.84 },
+  { x:  0.18, y: 0.86, scale: 1.05 },  // sweeping smoothly below CTA
+  { x:  0.30, y: 0.87, scale: 1.05 },  // gentle trough
+  { x:  0.42, y: 0.84 },
+  { x:  0.54, y: 0.79 },               // rising into center
+  { x:  0.66, y: 0.74 },               // under family illustration
+  { x:  0.78, y: 0.67 },               // smooth upward climb
+  { x:  0.88, y: 0.57 },
+  { x:  0.98, y: 0.45, scale: 0.95 },  // passing behind hero image
+  { x:  1.10, y: 0.32, scale: 0.9 },
+  { x:  1.22, y: 0.22, scale: 0.85 },
+  { x:  1.35, y: 0.14, scale: 0.8 },   // off-screen right exit
 ];
 
 /**
- * Mobile path: 7 control points for a smooth single-wave sweep across lower mobile hero.
- * Extended horizontally so that path.length > 0.8 * stageW * 2 across all viewports.
+ * Mobile path: Smooth Wave (Single Line).
+ * Gentle sweep across lower hero box.
  */
 const mobilePoints: TrailPoint[] = [
-  { x: -0.30, y: 0.74, scale: 0.9 },
-  { x: -0.05, y: 0.70 },
-  { x:  0.22, y: 0.73 },
-  { x:  0.50, y: 0.80 },
-  { x:  0.78, y: 0.76 },
-  { x:  1.05, y: 0.70 },
-  { x:  1.30, y: 0.68, scale: 0.9 },
+  { x: -0.35, y: 0.60, scale: 0.85 },  // off-screen left entry
+  { x: -0.15, y: 0.68, scale: 0.9 },
+  { x:  0.05, y: 0.76 },
+  { x:  0.25, y: 0.82 },
+  { x:  0.45, y: 0.84 },
+  { x:  0.65, y: 0.80 },
+  { x:  0.85, y: 0.72 },
+  { x:  1.05, y: 0.62, scale: 0.95 },
+  { x:  1.20, y: 0.52, scale: 0.9 },
+  { x:  1.35, y: 0.42, scale: 0.85 },  // off-screen right exit
 ];
 
 export const TRAIL_PATHS = {
   desktop: desktopPoints,
   mobile: mobilePoints,
 } as const satisfies Record<string, TrailPoint[]>;
+
+
+
 
 // ─── Keep-out zones (desktop only) ───────────────────────────────────────────
 
@@ -189,5 +185,5 @@ export const TRAIL_PATHS = {
  */
 export const TRAIL_KEEP_OUT: Record<string, KeepOutRect> = {
   headline: { x0: 0.09, y0: 0.10, x1: 0.50, y1: 0.66 },
-  cta:      { x0: 0.09, y0: 0.66, x1: 0.28, y1: 0.80 },
+  cta: { x0: 0.09, y0: 0.66, x1: 0.28, y1: 0.80 },
 };

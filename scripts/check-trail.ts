@@ -205,7 +205,7 @@ for (const W of WIDTHS) {
 // (g) INFO: self-intersections at 1440×900
 {
   const n = countSelfIntersections(1440, 900);
-  console.log(`INFO  desktop self-intersections at 1440×900: ${n} (expected 1)`);
+  console.log(`INFO  desktop self-intersections at 1440×900: ${n} (expected 0 for smooth wave)`);
 }
 
 process.exit(allPassed ? 0 : 1);

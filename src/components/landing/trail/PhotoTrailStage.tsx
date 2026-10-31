@@ -19,8 +19,7 @@ interface Props {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const { maxCards, framePadTop, framePadSide, framePadBottom, photoRatio } =
-  TRAIL_TUNING;
+const { maxCards, photoRatio } = TRAIL_TUNING;
 
 // Default SSR metrics at 1440×820 desktop
 const SSR_W = 1440;
@@ -307,7 +306,7 @@ export function PhotoTrailStage({ photos }: Props) {
   const photoBoxStyle: React.CSSProperties = {
     width: "100%",
     aspectRatio: `1 / ${photoRatio}`,
-    borderRadius: "2px",
+    borderRadius: "6px",
     overflow: "hidden",
     position: "relative",
   };
@@ -348,11 +347,7 @@ export function PhotoTrailStage({ photos }: Props) {
           zIndex: ssrPose.zIndex,
           display: ssrPose.visible ? undefined : "none",
           opacity: ssrPose.opacity,
-          // Polaroid card style
-          background: "var(--color-surface)",
-          border: "1px solid var(--color-line)",
-          borderRadius: "4px",
-          padding: `${framePadTop}px ${framePadSide}px ${framePadBottom}px`,
+          borderRadius: "6px",
           boxShadow:
             "0 16px 32px rgba(214,120,130,0.28), 0 2px 8px rgba(168,90,100,0.12)",
           transformOrigin: "center center",
