@@ -27,11 +27,35 @@ const STEPS: HowItWorksStep[] = [
 const CSS = `
 .how-section {
   position: relative;
-  background: var(--color-bg);
-  padding-top: var(--space-24);
-  padding-bottom: var(--space-24);
+  background: linear-gradient(
+    180deg,
+    #FDF6F2 0%,
+    var(--color-bg-blush) 28%,
+    #FDE5DC 68%,
+    #FDDCD0 90%,
+    #FCCDBC 100%
+  );
+  padding-top: calc(var(--space-24) + 24px);
+  padding-bottom: calc(var(--space-24) + 36px);
   overflow: hidden;
   scroll-margin-top: 72px;
+  isolation: isolate;
+}
+
+.how-ambient-floor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 160px;
+  background: radial-gradient(
+    ellipse 85% 120px at 50% 100%,
+    rgba(255, 248, 242, 0.95) 0%,
+    rgba(254, 222, 208, 0.5) 45%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 1;
 }
 
 .how-header-container {
@@ -61,6 +85,18 @@ const CSS = `
   max-width: 520px;
 }
 
+.how-heading-line2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.how-heading-flourish {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
 .how-grid {
   position: relative;
   z-index: 1;
@@ -70,24 +106,26 @@ const CSS = `
 
 .how-card {
   box-sizing: border-box;
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  background: rgba(255, 253, 251, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
   border-radius: 24px;
-  padding: 32px;
-  box-shadow: var(--shadow-card);
+  padding: 34px 28px 36px 28px;
+  box-shadow: 0 20px 48px rgba(168, 90, 100, 0.08), 0 2px 8px rgba(168, 90, 100, 0.04);
   display: flex;
   flex-direction: column;
   gap: 16px;
-  transition: transform 220ms ease, box-shadow 220ms ease;
+  transition: transform 240ms ease, box-shadow 240ms ease;
   position: relative;
+  overflow: visible;
 }
 
 .how-card-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-top: -16px;
-  margin-right: -16px;
+  margin-top: -12px;
   margin-bottom: 2px;
   min-height: 84px;
 }
@@ -95,7 +133,7 @@ const CSS = `
 .how-step-number {
   font-family: var(--font-heading);
   font-style: italic;
-  font-size: 2.5rem;
+  font-size: 2.75rem;
   font-weight: 400;
   color: var(--color-accent);
   line-height: 1;
@@ -105,17 +143,20 @@ const CSS = `
 }
 
 .how-card-illustration {
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-end;
+  position: absolute;
+  top: -46px;
+  right: 8px;
   pointer-events: none;
   flex-shrink: 0;
+  z-index: 2;
+  transition: transform 240ms ease;
 }
 
 .how-card-illustration svg {
-  width: 110px;
+  width: 125px;
   height: auto;
-  max-height: 94px;
+  max-height: 105px;
+  filter: drop-shadow(0 12px 24px rgba(168, 90, 100, 0.16));
 }
 
 .how-step-title {
@@ -128,10 +169,10 @@ const CSS = `
 }
 
 .how-step-divider {
-  width: 40px;
+  width: 36px;
   height: 1px;
   background: var(--color-accent);
-  opacity: 0.4;
+  opacity: 0.35;
 }
 
 .how-step-body {
@@ -139,14 +180,17 @@ const CSS = `
   font-size: var(--type-ui-md);
   line-height: 1.6;
   color: var(--color-text-dark);
-  opacity: 0.82;
+  opacity: 0.85;
   margin: 0;
 }
 
 @media (hover: hover) {
   .how-card:hover {
     transform: translateY(-4px);
-    box-shadow: var(--shadow-soft);
+    box-shadow: 0 24px 52px rgba(168, 90, 100, 0.12), 0 4px 12px rgba(168, 90, 100, 0.06);
+  }
+  .how-card:hover .how-card-illustration {
+    transform: translateY(-4px) scale(1.02);
   }
 }
 
@@ -203,6 +247,10 @@ const CSS = `
 }
 
 @media (max-width: 767px) {
+  .how-section {
+    padding-top: calc(var(--space-16) + 24px);
+    padding-bottom: calc(var(--space-16) + 32px);
+  }
   .how-header-container {
     padding-inline: max(24px, env(safe-area-inset-left, 0px));
   }
@@ -212,7 +260,7 @@ const CSS = `
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     gap: 16px;
-    padding-top: 8px;
+    padding-top: 42px;
     padding-bottom: 24px;
     padding-inline: max(24px, env(safe-area-inset-left, 0px));
     scroll-padding-inline: max(24px, env(safe-area-inset-left, 0px));
@@ -228,15 +276,15 @@ const CSS = `
     max-width: 340px;
     scroll-snap-align: start;
     margin-top: 0 !important;
+    padding: 30px 24px;
   }
-  .how-card-header {
-    margin-top: -12px;
-    margin-right: -12px;
-    min-height: 74px;
+  .how-card-illustration {
+    top: -38px;
+    right: 6px;
   }
   .how-card-illustration svg {
-    width: 95px;
-    max-height: 82px;
+    width: 105px;
+    max-height: 88px;
   }
 }
 
@@ -245,6 +293,12 @@ const CSS = `
     transition: none !important;
   }
   .how-card:hover {
+    transform: none !important;
+  }
+  .how-card-illustration {
+    transition: none !important;
+  }
+  .how-card:hover .how-card-illustration {
     transform: none !important;
   }
 }
@@ -259,12 +313,39 @@ export function HowItWorksSection() {
         className="how-section"
       >
         <HowItWorksDecorations />
+        <div className="how-ambient-floor" aria-hidden="true" />
         <div className="how-header-container">
           <p className="how-overline">
             {en.landing.howItWorks.overline}
           </p>
           <h2 id="how-it-works-heading" className="how-heading">
-            Four moments.<br />One feeling.
+            Four moments.<br />
+            <span className="how-heading-line2">
+              One feeling.
+              <svg
+                className="how-heading-flourish"
+                width="42"
+                height="26"
+                viewBox="0 0 42 26"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 20 Q16 26 28 14 Q32 10 36 12"
+                  stroke="var(--color-accent)"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M30 9 C28 6, 24 7, 25 10.5 C25.5 13, 30 16.5, 30 16.5 C30 16.5, 34.5 13, 35 10.5 C36 7, 32 6, 30 9 Z"
+                  stroke="var(--color-accent)"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+              </svg>
+            </span>
           </h2>
         </div>
 
@@ -376,6 +457,24 @@ function StepCard({
       <div aria-hidden="true" className="how-step-divider" />
 
       <p className="how-step-body">{step.body}</p>
+
+      {index === 2 && (
+        <svg
+          width="32"
+          height="16"
+          viewBox="0 0 32 16"
+          fill="none"
+          aria-hidden="true"
+          style={{ marginTop: "2px", opacity: 0.7 }}
+        >
+          <path
+            d="M2 12 Q12 2 20 10 Q24 14 30 6"
+            stroke="var(--color-accent)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        </svg>
+      )}
     </div>
   );
 }
