@@ -4,6 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import en from "@/lib/messages/en.json";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 import { HowItWorksDecorations } from "./HowItWorksDecorations";
+import {
+  Card01Illustration,
+  Card02Illustration,
+  Card03Illustration,
+  Card04Illustration,
+} from "./CardIllustrations";
 
 interface HowItWorksStep {
   number: string;
@@ -73,6 +79,17 @@ const CSS = `
   flex-direction: column;
   gap: 16px;
   transition: transform 220ms ease, box-shadow 220ms ease;
+  position: relative;
+}
+
+.how-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-top: -16px;
+  margin-right: -16px;
+  margin-bottom: 2px;
+  min-height: 84px;
 }
 
 .how-step-number {
@@ -84,6 +101,21 @@ const CSS = `
   line-height: 1;
   letter-spacing: -0.02em;
   display: block;
+  padding-top: 14px;
+}
+
+.how-card-illustration {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.how-card-illustration svg {
+  width: 110px;
+  height: auto;
+  max-height: 94px;
 }
 
 .how-step-title {
@@ -197,6 +229,15 @@ const CSS = `
     scroll-snap-align: start;
     margin-top: 0 !important;
   }
+  .how-card-header {
+    margin-top: -12px;
+    margin-right: -12px;
+    min-height: 74px;
+  }
+  .how-card-illustration svg {
+    width: 95px;
+    max-height: 82px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -292,6 +333,21 @@ function StepCard({
   const isHidden = animState === "hidden";
   const delay = index * 100;
 
+  const renderIllustration = () => {
+    switch (index) {
+      case 0:
+        return <Card01Illustration />;
+      case 1:
+        return <Card02Illustration />;
+      case 2:
+        return <Card03Illustration />;
+      case 3:
+        return <Card04Illustration />;
+      default:
+        return null;
+    }
+  };
+
   return (
     <div
       ref={cardRef}
@@ -306,9 +362,14 @@ function StepCard({
             : `opacity 600ms var(--ease-cinematic) ${delay}ms, transform 600ms var(--ease-cinematic) ${delay}ms, box-shadow 220ms ease`,
       }}
     >
-      <span aria-hidden="true" className="how-step-number">
-        {step.number}
-      </span>
+      <div className="how-card-header">
+        <span aria-hidden="true" className="how-step-number">
+          {step.number}
+        </span>
+        <div className="how-card-illustration" aria-hidden="true">
+          {renderIllustration()}
+        </div>
+      </div>
 
       <h3 className="how-step-title">{step.title}</h3>
 
