@@ -3,13 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import en from "@/lib/messages/en.json";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
-import {
-  Card01Illustration,
-  Card02Illustration,
-  Card03Illustration,
-  Card04Illustration,
-} from "./how-it-works/CardIllustrations";
-import { HowItWorksDecorations } from "./how-it-works/HowItWorksDecorations";
+import { HowItWorksDecorations } from "./HowItWorksDecorations";
 
 interface HowItWorksStep {
   number: string;
@@ -27,29 +21,18 @@ const STEPS: HowItWorksStep[] = [
 const CSS = `
 .how-section {
   position: relative;
-  background: linear-gradient(
-    180deg,
-    var(--color-bg) 0%,
-    var(--color-bg-blush) 35%,
-    #FDE5DC 75%,
-    var(--color-bg-blush) 100%
-  );
+  background: var(--color-bg);
   padding-top: var(--space-24);
   padding-bottom: var(--space-24);
   overflow: hidden;
   scroll-margin-top: 72px;
-  isolation: isolate;
 }
 
 .how-header-container {
-  width: 100%;
-  box-sizing: border-box;
   position: relative;
   z-index: 1;
-  text-align: center;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding-inline: max(24px, env(safe-area-inset-left, 0px));
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .how-overline {
@@ -68,66 +51,44 @@ const CSS = `
   color: var(--color-ink-strong);
   line-height: 1.15;
   text-wrap: balance;
-  margin: 0 auto var(--space-16) auto;
-  max-width: 580px;
+  margin: 0 0 var(--space-16) 0;
+  max-width: 520px;
 }
 
 .how-grid {
-  width: 100%;
-  box-sizing: border-box;
   position: relative;
   z-index: 1;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .how-card {
   box-sizing: border-box;
-  background: rgba(255, 253, 251, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.95);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
   border-radius: 24px;
-  padding: 32px 26px 36px 26px;
-  box-shadow: 0 16px 36px rgba(168, 90, 100, 0.08), 0 2px 8px rgba(168, 90, 100, 0.04);
+  padding: 32px;
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   gap: 16px;
-  transition: transform 260ms var(--ease-cinematic), box-shadow 260ms var(--ease-cinematic);
-  position: relative;
-}
-
-.how-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-top: -24px;
-  margin-right: -16px;
-  margin-bottom: 4px;
-  min-height: 88px;
+  transition: transform 220ms ease, box-shadow 220ms ease;
 }
 
 .how-step-number {
   font-family: var(--font-heading);
   font-style: italic;
-  font-size: 2.75rem;
+  font-size: 2.5rem;
   font-weight: 400;
   color: var(--color-accent);
   line-height: 1;
   letter-spacing: -0.02em;
   display: block;
-  padding-top: 18px;
-}
-
-.how-card-illustration {
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-end;
-  pointer-events: none;
-  flex-shrink: 0;
 }
 
 .how-step-title {
   font-family: var(--font-heading);
-  font-size: 1.625rem;
+  font-size: var(--type-display-md);
   font-weight: 500;
   color: var(--color-ink-strong);
   line-height: 1.25;
@@ -135,25 +96,25 @@ const CSS = `
 }
 
 .how-step-divider {
-  width: 36px;
+  width: 40px;
   height: 1px;
   background: var(--color-accent);
-  opacity: 0.35;
+  opacity: 0.4;
 }
 
 .how-step-body {
   font-family: var(--font-ui);
-  font-size: 0.9375rem;
+  font-size: var(--type-ui-md);
   line-height: 1.6;
   color: var(--color-text-dark);
-  opacity: 0.86;
+  opacity: 0.82;
   margin: 0;
 }
 
 @media (hover: hover) {
   .how-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 24px 48px rgba(168, 90, 100, 0.14), 0 4px 12px rgba(168, 90, 100, 0.06);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-soft);
   }
 }
 
@@ -162,13 +123,24 @@ const CSS = `
     padding-left: max(32px, env(safe-area-inset-left, 0px));
     padding-right: max(32px, env(safe-area-inset-right, 0px));
   }
+  .how-header-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-left: 0;
+    padding-right: 0;
+  }
   .how-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
-    align-items: stretch;
+    gap: 24px;
+    align-items: start;
     max-width: 1200px;
     margin: 0 auto;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .how-card:nth-child(even) {
+    margin-top: 48px;
   }
 }
 
@@ -177,38 +149,53 @@ const CSS = `
     padding-left: max(24px, env(safe-area-inset-left, 0px));
     padding-right: max(24px, env(safe-area-inset-right, 0px));
   }
+  .how-header-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-left: 0;
+    padding-right: 0;
+  }
   .how-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 24px;
-    align-items: stretch;
-    max-width: 800px;
+    align-items: start;
+    max-width: 1200px;
     margin: 0 auto;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .how-card:nth-child(even) {
+    margin-top: 48px;
   }
 }
 
 @media (max-width: 767px) {
-  .how-section {
-    padding-top: var(--space-16);
-    padding-bottom: var(--space-16);
-    padding-left: max(20px, env(safe-area-inset-left, 0px));
-    padding-right: max(20px, env(safe-area-inset-right, 0px));
+  .how-header-container {
+    padding-inline: max(24px, env(safe-area-inset-left, 0px));
   }
   .how-grid {
     display: flex;
-    flex-direction: column;
-    gap: 32px;
-    width: 100%;
-    max-width: 420px;
-    margin: 0 auto;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 16px;
+    padding-top: 8px;
+    padding-bottom: 24px;
+    padding-inline: max(24px, env(safe-area-inset-left, 0px));
+    scroll-padding-inline: max(24px, env(safe-area-inset-left, 0px));
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .how-grid::-webkit-scrollbar {
+    display: none;
   }
   .how-card {
-    width: 100%;
-    padding: 28px 22px 32px 22px;
-  }
-  .how-card-header {
-    margin-top: -20px;
-    margin-right: -10px;
+    flex: 0 0 82vw;
+    width: 82vw;
+    max-width: 340px;
+    scroll-snap-align: start;
+    margin-top: 0 !important;
   }
 }
 
@@ -231,7 +218,6 @@ export function HowItWorksSection() {
         className="how-section"
       >
         <HowItWorksDecorations />
-
         <div className="how-header-container">
           <p className="how-overline">
             {en.landing.howItWorks.overline}
@@ -306,21 +292,6 @@ function StepCard({
   const isHidden = animState === "hidden";
   const delay = index * 100;
 
-  const renderIllustration = () => {
-    switch (index) {
-      case 0:
-        return <Card01Illustration />;
-      case 1:
-        return <Card02Illustration />;
-      case 2:
-        return <Card03Illustration />;
-      case 3:
-        return <Card04Illustration />;
-      default:
-        return null;
-    }
-  };
-
   return (
     <div
       ref={cardRef}
@@ -332,17 +303,12 @@ function StepCard({
         transition:
           animState === "idle" || prefersReduced
             ? undefined
-            : `opacity 600ms var(--ease-cinematic) ${delay}ms, transform 600ms var(--ease-cinematic) ${delay}ms, box-shadow 260ms var(--ease-cinematic)`,
+            : `opacity 600ms var(--ease-cinematic) ${delay}ms, transform 600ms var(--ease-cinematic) ${delay}ms, box-shadow 220ms ease`,
       }}
     >
-      <div className="how-card-header">
-        <span aria-hidden="true" className="how-step-number">
-          {step.number}
-        </span>
-        <div className="how-card-illustration">
-          {renderIllustration()}
-        </div>
-      </div>
+      <span aria-hidden="true" className="how-step-number">
+        {step.number}
+      </span>
 
       <h3 className="how-step-title">{step.title}</h3>
 
