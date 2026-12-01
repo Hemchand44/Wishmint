@@ -1,280 +1,48 @@
 "use client";
 
 // ============================================================
-// Birthday Film — the recipient experience.
-// envelope > chapters > voice note (optional) > letter > finale
+// PublicFilm — thin client wrapper.
+// Scene logic lives in StoryStage / sceneRegistry.
+// data-theme on the root preserves gift theme tokens.
 // ============================================================
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import en from "@/lib/messages/en.json";
+import { StoryStage } from "@/components/film/story/StoryStage";
+import type { FilmGift } from "@/lib/gifts";
 import type { MockGift } from "@/lib/mock/gift-aarav";
-import { THEMES } from "@/lib/config/themes";
-import { ReelProgress } from "@/components/ui/ReelProgress";
-import { EnvelopeReveal } from "./EnvelopeReveal";
-import { ChapterSection } from "./ChapterSection";
-import { VoiceNotePlayer } from "./VoiceNotePlayer";
-import { TypewriterLetter } from "./TypewriterLetter";
-import { ConfettiFinale } from "./ConfettiFinale";
-import { MusicToggle } from "./MusicToggle";
 
-type Scene = "envelope" | "chapters" | "voice" | "letter" | "finale";
+const FRAME_CSS = `
+/* Mobile: full bleed — locked to viewport height so window never scrolls */
+.story-page-wrap { background: var(--color-bg); height: 100dvh; width: 100%; overflow: hidden; }
+.story-page-inner { position: relative; width: 100%; height: 100%; overflow: hidden; }
 
-/** Draws the finale as a 1080x1920 image and downloads it. Never shares the private link. */
-async function saveKeepsake(root: HTMLElement, name: string, line: string) {
-    try {
-        const docStyle = getComputedStyle(document.documentElement);
-        const family = [
-            docStyle.getPropertyValue("--font-display").trim(),
-            docStyle.getPropertyValue("--font-display-deva").trim(),
-            "serif",
-        ]
-            .filter(Boolean)
-            .join(", ");
-        try {
-            await document.fonts.load(`300 100px ${family}`);
-        } catch {
-            /* fall back to whatever is loaded */
-        }
-
-        const rootStyle = getComputedStyle(root);
-        const bg = rootStyle.getPropertyValue("--color-bg").trim() || "black";
-        const text = rootStyle.getPropertyValue("--color-text-dark").trim() || "white";
-        const accent = rootStyle.getPropertyValue("--theme-accent").trim() || text;
-
-        const canvas = document.createElement("canvas");
-        canvas.width = 1080;
-        canvas.height = 1920;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
-
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, 1080, 1920);
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-
-        ctx.globalAlpha = 0.6;
-        ctx.fillStyle = text;
-        ctx.font = `italic 300 56px ${family}`;
-        ctx.fillText(line, 540, 860);
-
-        ctx.globalAlpha = 1;
-        let size = 160;
-        ctx.font = `300 ${size}px ${family}`;
-        while (ctx.measureText(name).width > 880 && size > 48) {
-            size -= 8;
-            ctx.font = `300 ${size}px ${family}`;
-        }
-        ctx.fillText(name, 540, 1000);
-
-        ctx.fillStyle = accent;
-        ctx.fillRect(480, 1100, 120, 3);
-
-        const blob = await new Promise<Blob | null>((resolve) =>
-            canvas.toBlob(resolve, "image/png")
-        );
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "birthday-film-keepsake.png";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch {
-        /* saving is a nice-to-have, never block the film */
-    }
+/* Desktop: centred card */
+@media (min-width: 640px) {
+  .story-page-wrap {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px 0;
+    box-sizing: border-box;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .story-page-inner {
+    width: min(430px, 100%);
+    height: min(calc(100dvh - 48px), 860px);
+    border-radius: 36px;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+  }
 }
-
-const CSS = `
-.film-scene{animation:filmSceneIn 400ms var(--ease-cinematic) both}
-@keyframes filmSceneIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.film-reel{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);
-  width:min(86vw,360px);z-index:40}
-.film-center{min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:var(--space-6);padding:72px var(--space-6) 140px;text-align:center}
-.film-kicker{margin:0;font-family:var(--font-ui);font-size:var(--type-ui-xs);letter-spacing:.18em;
-  text-transform:uppercase;color:var(--color-text-dark);opacity:.45}
-.film-title{margin:0;font-family:var(--font-display),var(--font-display-deva),serif;font-weight:300;
-  font-size:var(--type-display-md);color:var(--color-text-dark);line-height:1.2}
-.film-continue{position:fixed;left:50%;transform:translateX(-50%);z-index:45;height:48px;min-width:44px;
-  padding:0 28px;border:0;border-radius:999px;background:var(--theme-accent,var(--color-accent));
-  color:var(--color-bg);font-family:var(--font-ui);font-size:var(--type-ui-md);font-weight:500;cursor:pointer;
-  box-shadow:0 8px 32px rgba(0,0,0,.5);animation:filmSceneIn 500ms var(--ease-cinematic) both}
-.film-continue:focus-visible{outline:2px solid var(--color-text-dark);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){.film-scene,.film-continue{animation:none}}
 `;
 
-export function PublicFilm({ gift }: { gift: MockGift }) {
-    const t = en.publicFilm;
-    const router = useRouter();
-    const rootRef = useRef<HTMLElement>(null);
-
-    const theme = THEMES[gift.theme];
-    const n = gift.photos.length;
-    const hasChapters = n > 0;
-    const hasVoice = gift.hasVoiceNote;
-
-    const [scene, setScene] = useState<Scene>("envelope");
-    const [chapter, setChapter] = useState(0);
-    const [seen, setSeen] = useState<Set<number>>(() => new Set());
-
-    const order = useMemo(() => {
-        const list: Scene[] = ["envelope"];
-        if (hasChapters) list.push("chapters");
-        if (hasVoice) list.push("voice");
-        list.push("letter", "finale");
-        return list;
-    }, [hasChapters, hasVoice]);
-
-    const markSeen = useCallback((i: number) => {
-        setSeen((prev) => (prev.has(i) ? prev : new Set(prev).add(i)));
-    }, []);
-
-    const goNext = useCallback(() => {
-        setScene((cur) => order[Math.min(order.length - 1, order.indexOf(cur) + 1)]);
-    }, [order]);
-
-    const handleNavigate = (i: number) => {
-        markSeen(chapter);
-        setChapter(i);
-    };
-
-    const leaveChapters = () => {
-        markSeen(chapter);
-        goNext();
-    };
-
-    // Film strip: one frame per chapter, then voice (if any), letter, finale
-    const frames = useMemo(() => {
-        const list = gift.photos.map((_, i) => ({
-            label: `Memory ${i + 1}`,
-            ariaLabel: `Memory ${i + 1} of ${n}`,
-        }));
-        if (hasVoice) list.push({ label: "Voice note", ariaLabel: "Voice note" });
-        list.push({ label: "Letter", ariaLabel: "Letter" });
-        list.push({ label: "Finale", ariaLabel: "Finale" });
-        return list;
-    }, [gift.photos, n, hasVoice]);
-
-    const voiceOffset = hasVoice ? 1 : 0;
-    const frameIndex =
-        scene === "chapters"
-            ? chapter
-            : scene === "voice"
-                ? n
-                : scene === "letter"
-                    ? n + voiceOffset
-                    : n + voiceOffset + 1;
-
-    const jump = (i: number) => {
-        markSeen(chapter);
-        if (i < n) {
-            setChapter(i);
-            setScene("chapters");
-            return;
-        }
-        const rest: Scene[] = [];
-        if (hasVoice) rest.push("voice");
-        rest.push("letter", "finale");
-        const target = rest[i - n];
-        if (target) setScene(target);
-    };
-
-    // Every new scene starts at the top
-    useEffect(() => {
-        window.scrollTo({ top: 0, behavior: "instant" });
-    }, [scene]);
-
-    const showContinue =
-        (scene === "chapters" && chapter === n - 1) || scene === "letter";
-    const continueBottom =
-        scene === "chapters"
-            ? "calc(96px + env(safe-area-inset-bottom, 0px))"
-            : "calc(28px + env(safe-area-inset-bottom, 0px))";
-
-    return (
-        <main
-            ref={rootRef}
-            data-theme={gift.theme}
-            style={{
-                background: "var(--color-bg)",
-                minHeight: "100dvh",
-                width: "100%",
-                overflowX: "clip",
-            }}
-        >
-            <style>{CSS}</style>
-
-            {scene !== "envelope" && (
-                <div className="film-reel">
-                    <ReelProgress
-                        variant="film"
-                        total={frames.length}
-                        current={frameIndex}
-                        onJump={jump}
-                        frames={frames}
-                    />
-                </div>
-            )}
-
-            <div key={scene} className="film-scene">
-                {scene === "envelope" && (
-                    <EnvelopeReveal recipientName={gift.recipientName} onOpen={goNext} />
-                )}
-
-                {scene === "chapters" && (
-                    <ChapterSection
-                        photos={gift.photos}
-                        currentIndex={chapter}
-                        onNavigate={handleNavigate}
-                        seenIndices={seen}
-                        hasTapeStrips={theme.hasTapeStrips}
-                    />
-                )}
-
-                {scene === "voice" && (
-                    <div className="film-center">
-                        <p className="film-kicker">{t.voiceKicker}</p>
-                        <h2 className="film-title">{t.voiceTitle}</h2>
-                        <VoiceNotePlayer src={gift.voiceSrc} duration={8} onSkip={goNext} />
-                    </div>
-                )}
-
-                {scene === "letter" && (
-                    <div className="film-center">
-                        <TypewriterLetter text={gift.letter} lang={gift.lang} />
-                    </div>
-                )}
-
-                {scene === "finale" && (
-                    <ConfettiFinale
-                        recipientName={gift.recipientName}
-                        lang={gift.lang}
-                        onSave={() => {
-                            if (rootRef.current) {
-                                void saveKeepsake(rootRef.current, gift.recipientName, t.keepsakeLine);
-                            }
-                        }}
-                        onCreateNew={() => router.push("/")}
-                    />
-                )}
-            </div>
-
-            {showContinue && (
-                <button
-                    type="button"
-                    className="film-continue"
-                    style={{ bottom: continueBottom }}
-                    onClick={scene === "chapters" ? leaveChapters : goNext}
-                >
-                    {t.continue}
-                </button>
-            )}
-
-            {/* Mounted only after the envelope opens, so no server/client mismatch */}
-            {scene !== "envelope" && <MusicToggle />}
-        </main>
-    );
+export function PublicFilm({ gift }: { gift: FilmGift | MockGift }) {
+  return (
+    <main data-theme={gift.theme} className="story-page-wrap">
+      <style>{FRAME_CSS}</style>
+      <div className="story-page-inner">
+        <StoryStage gift={gift} mode="public" />
+      </div>
+    </main>
+  );
 }

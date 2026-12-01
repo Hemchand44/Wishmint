@@ -8,6 +8,7 @@ import {
 } from "react";
 import { PolaroidPhoto } from "./PolaroidPhoto";
 import { MockPhoto } from "@/lib/mock/gift-aarav";
+import { triggerSideSparkles } from "@/lib/film/sideSparkles";
 
 interface ChapterSectionProps {
   photos: MockPhoto[];
@@ -49,6 +50,9 @@ export function ChapterSection({
     (delta: number) => {
       const next = currentIndex + delta;
       if (next < 0 || next >= photos.length) return;
+      if (delta > 0) {
+        triggerSideSparkles();
+      }
       setManuallyNavigated(true);
       onNavigate(next);
     },
@@ -101,8 +105,8 @@ export function ChapterSection({
 
   const navButtonStyle = {
     minHeight: "44px",
-    borderColor: "var(--theme-accent, var(--color-accent))",
-    color: "var(--theme-accent, var(--color-accent))",
+    borderColor: "var(--theme-accent-text, var(--color-accent-strong))",
+    color: "var(--theme-accent-text, var(--color-accent-strong))",
     fontFamily: "var(--font-ui)",
     fontSize: "var(--type-ui-sm)",
     background: "transparent",
@@ -169,9 +173,10 @@ export function ChapterSection({
         <p
           className="absolute top-12 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs"
           style={{
-            background: "rgba(255,255,255,0.1)",
-            color: "var(--color-text-dark)",
+            background: "var(--color-surface)",
+            color: "var(--color-ink-strong)",
             fontFamily: "var(--font-ui)",
+            border: "1px solid var(--color-line)",
             backdropFilter: "blur(8px)",
           }}
           aria-live="polite"

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PublicFilm } from "@/components/film/PublicFilm";
+import { LockedGift } from "@/components/film/LockedGift";
 import { getGiftBySlug, getGiftPreview } from "@/lib/gifts";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -26,15 +27,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 async function FilmLoader({ params }: Props) {
     const { slug } = await params;
-    const gift = await getGiftBySlug(slug);
-    if (!gift) notFound();
-    return <PublicFilm gift={gift} />;
+    const result = await getGiftBySlug(slug);
+    if (!result) notFound();
+
+    if (result.status === "locked") {
+        return <LockedGift firstName={result.firstName} opensOn={result.opensOn} />;
+    }
+
+    return <PublicFilm gift={result.gift} />;
 }
 
 export default function FilmPage({ params }: Props) {
     return (
-        <Suspense fallback={<div style={{ minHeight: "100dvh", background: "var(--color-bg)" }} />}>
-            <FilmLoader params={params} />
-        </Suspense>
+        <div data-surface="blush">
+            <Suspense fallback={<div style={{ minHeight: "100dvh", background: "var(--color-bg)" }} />}>
+                <FilmLoader params={params} />
+            </Suspense>
+        </div>
     );
 }

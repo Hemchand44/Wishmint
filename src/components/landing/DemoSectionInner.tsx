@@ -233,10 +233,10 @@ function FinaleScreen({
         style={{
           position: "relative",
           zIndex: 1,
-          fontFamily: "var(--font-display), serif",
+          fontFamily: "var(--font-heading)",
           fontSize: "clamp(1.75rem, 7vw, 2.25rem)",
-          fontWeight: 300,
-          color: "var(--color-text-dark)",
+          fontWeight: 500,
+          color: "var(--color-ink-strong)",
           textAlign: "center",
           lineHeight: 1.2,
           padding: "0 var(--space-6)",
@@ -319,29 +319,48 @@ export function DemoSectionInner({ prefersReduced }: DemoSectionInnerProps) {
     touchStartX.current = null;
   };
 
+  const scrollToMoment = useCallback((idx: number) => {
+    if (typeof window === "undefined" || window.innerWidth < 1024) return;
+    const section = sectionRef.current;
+    if (!section) return;
+    const rect = section.getBoundingClientRect();
+    const scrollTop = window.scrollY || window.pageYOffset;
+    const sectionTop = scrollTop + rect.top;
+    const scrollable = section.offsetHeight - window.innerHeight;
+    if (scrollable > 0) {
+      const targetScroll = sectionTop + ((idx + 0.1) / MOMENTS.length) * scrollable;
+      window.scrollTo({
+        top: targetScroll,
+        behavior: prefersReduced ? "instant" : "smooth",
+      });
+    }
+  }, [prefersReduced]);
+
   const goNext = () => {
-    setMoment((m) => {
-      const i = MOMENTS.findIndex((x) => x.id === m);
-      return MOMENTS[Math.min(MOMENTS.length - 1, i + 1)].id;
-    });
+    const nextIdx = Math.min(MOMENTS.length - 1, momentIndex + 1);
+    setMoment(MOMENTS[nextIdx].id);
+    scrollToMoment(nextIdx);
   };
 
   const goPrev = () => {
-    setMoment((m) => {
-      const i = MOMENTS.findIndex((x) => x.id === m);
-      return MOMENTS[Math.max(0, i - 1)].id;
-    });
+    const prevIdx = Math.max(0, momentIndex - 1);
+    setMoment(MOMENTS[prevIdx].id);
+    scrollToMoment(prevIdx);
   };
 
   // ── Envelope tap opens → advance to polaroid after 700ms ─────────
   const handleEnvelopeOpen = useCallback(() => {
-    setTimeout(() => setMoment("polaroid"), 700);
-  }, []);
+    setTimeout(() => {
+      setMoment("polaroid");
+      scrollToMoment(1);
+    }, 700);
+  }, [scrollToMoment]);
 
   // ── Replay ───────────────────────────────────────────────────────
   const handleReplay = () => {
     setMoment("envelope");
     setEnvelopeKey((k) => k + 1);
+    scrollToMoment(0);
   };
 
   const currentCopy = MOMENTS[momentIndex]?.copy ?? "";
@@ -364,7 +383,10 @@ export function DemoSectionInner({ prefersReduced }: DemoSectionInnerProps) {
           role="tab"
           aria-selected={i === momentIndex}
           aria-label={`Go to moment: ${m.id}`}
-          onClick={() => setMoment(m.id)}
+          onClick={() => {
+            setMoment(m.id);
+            scrollToMoment(i);
+          }}
           style={{
             width: i === momentIndex ? "24px" : "6px",
             height: "6px",
@@ -374,8 +396,8 @@ export function DemoSectionInner({ prefersReduced }: DemoSectionInnerProps) {
             cursor: "pointer",
             background:
               i === momentIndex
-                ? "var(--color-accent)"
-                : "rgba(245,241,232,0.25)",
+                ? "var(--color-accent-strong)"
+                : "color-mix(in srgb, var(--color-accent) 28%, transparent)",
             transition: prefersReduced
               ? "all 0.01ms"
               : "all 350ms var(--ease-cinematic)",
@@ -385,10 +407,84 @@ export function DemoSectionInner({ prefersReduced }: DemoSectionInnerProps) {
     </div>
   );
 
+  // ── Action buttons: Back & Next / Watch again ─────────────────────
+  const ActionControls = (
+    <div
+      style={{
+        display: "flex",
+        gap: "var(--space-3)",
+        alignItems: "center",
+      }}
+    >
+      <button
+        onClick={goPrev}
+        disabled={momentIndex === 0}
+        aria-label="Previous moment"
+        style={{
+          fontFamily: "var(--font-ui)",
+          fontSize: "var(--type-ui-sm)",
+          fontWeight: 500,
+          color: "var(--color-text-dark)",
+          opacity: momentIndex === 0 ? 0.35 : 1,
+          background: "var(--color-surface)",
+          border: "1px solid var(--color-line)",
+          borderRadius: "var(--radius-xl)",
+          padding: "10px 20px",
+          minHeight: "44px",
+          cursor: momentIndex === 0 ? "default" : "pointer",
+          transition: "opacity 200ms var(--ease-default), border-color 200ms var(--ease-default)",
+        }}
+      >
+        Back
+      </button>
+
+      {momentIndex === MOMENTS.length - 1 ? (
+        <button
+          onClick={handleReplay}
+          style={{
+            fontFamily: "var(--font-ui)",
+            fontSize: "var(--type-ui-sm)",
+            fontWeight: 500,
+            color: "var(--color-cta-text)",
+            background: "var(--color-cta-bg)",
+            border: "none",
+            borderRadius: "var(--radius-xl)",
+            padding: "10px 24px",
+            minHeight: "44px",
+            cursor: "pointer",
+            transition: "background 150ms var(--ease-default)",
+          }}
+        >
+          {en.landing.demo.replayLabel}
+        </button>
+      ) : (
+        <button
+          onClick={goNext}
+          aria-label="Next moment"
+          style={{
+            fontFamily: "var(--font-ui)",
+            fontSize: "var(--type-ui-sm)",
+            fontWeight: 500,
+            color: "var(--color-cta-text)",
+            background: "var(--color-cta-bg)",
+            border: "none",
+            borderRadius: "var(--radius-xl)",
+            padding: "10px 24px",
+            minHeight: "44px",
+            cursor: "pointer",
+            transition: "background 150ms var(--ease-default)",
+          }}
+        >
+          Next
+        </button>
+      )}
+    </div>
+  );
+
   return (
     <section
       aria-label="Interactive demo"
-      style={{ background: "var(--color-bg)" }}
+      style={{ background: "transparent" }}
     >
       {/* Section overline + title */}
       <div
@@ -404,21 +500,23 @@ export function DemoSectionInner({ prefersReduced }: DemoSectionInnerProps) {
             fontSize: "var(--type-ui-xs)",
             letterSpacing: "0.2em",
             textTransform: "uppercase",
-            color: "var(--color-accent)",
-            opacity: 0.7,
+            color: "var(--color-accent-strong)",
+            fontWeight: 600,
             marginBottom: "var(--space-4)",
+            margin: 0,
           }}
         >
           {en.landing.demo.overline}
         </p>
         <h2
           style={{
-            fontFamily: "var(--font-display), serif",
+            fontFamily: "var(--font-heading)",
             fontSize: "var(--type-display-lg)",
-            fontWeight: 300,
-            color: "var(--color-text-dark)",
+            fontWeight: 500,
+            color: "var(--color-ink-strong)",
             lineHeight: 1.15,
-            margin: 0,
+            textWrap: "balance",
+            margin: "var(--space-4) 0 0",
             maxWidth: "480px",
           }}
         >
@@ -426,10 +524,28 @@ export function DemoSectionInner({ prefersReduced }: DemoSectionInnerProps) {
         </h2>
       </div>
 
+      {/* Scoped responsive visibility rules */}
+      <style>{`
+        .demo-desktop-view {
+          display: none;
+        }
+        .demo-mobile-view {
+          display: flex;
+        }
+        @media (min-width: 1024px) {
+          .demo-desktop-view {
+            display: block !important;
+          }
+          .demo-mobile-view {
+            display: none !important;
+          }
+        }
+      `}</style>
+
       {/* ── DESKTOP layout: sticky scroll ──────────────────────── */}
       <div
         ref={sectionRef}
-        className="hidden lg:block"
+        className="demo-desktop-view"
         style={{
           // 4 moments × viewport height = total scroll distance
           height: prefersReduced ? "auto" : `${MOMENTS.length * 100}vh`,
@@ -452,13 +568,14 @@ export function DemoSectionInner({ prefersReduced }: DemoSectionInnerProps) {
             margin: "0 auto",
           }}
         >
-          {/* Left: copy + dots */}
+          {/* Left: copy + dots + action controls */}
           <div
             style={{
-              flex: "0 0 340px",
+              flex: "0 0 400px",
+              maxWidth: "440px",
               display: "flex",
               flexDirection: "column",
-              gap: "var(--space-8)",
+              gap: "var(--space-6)",
             }}
           >
             {/* Step indicator */}
@@ -468,28 +585,33 @@ export function DemoSectionInner({ prefersReduced }: DemoSectionInnerProps) {
                 fontSize: "var(--type-ui-xs)",
                 letterSpacing: "0.18em",
                 textTransform: "uppercase",
-                color: "var(--color-accent)",
-                opacity: 0.5,
+                color: "var(--color-accent-strong)",
+                fontWeight: 600,
+                opacity: 0.85,
                 margin: 0,
               }}
             >
               {String(momentIndex + 1).padStart(2, "0")} / {String(MOMENTS.length).padStart(2, "0")}
             </p>
 
-            {/* Moment copy — cross-fades */}
-            <div style={{ position: "relative", minHeight: "120px" }}>
+            {/* Moment copy — grid stacked so height automatically matches the text */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1fr",
+                gridTemplateRows: "1fr",
+              }}
+            >
               {MOMENTS.map((m) => (
                 <p
                   key={m.id}
                   style={{
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    fontFamily: "var(--font-display), serif",
+                    gridArea: "1 / 1 / 2 / 2",
+                    fontFamily: "var(--font-heading)",
                     fontSize: "var(--type-display-md)",
-                    fontWeight: 300,
-                    lineHeight: 1.3,
-                    color: "var(--color-text-dark)",
+                    fontWeight: 450,
+                    lineHeight: 1.35,
+                    color: "var(--color-ink-strong)",
                     opacity: m.id === moment ? 1 : 0,
                     transform:
                       m.id === moment ? "translateY(0)" : "translateY(10px)",
@@ -506,47 +628,14 @@ export function DemoSectionInner({ prefersReduced }: DemoSectionInnerProps) {
             </div>
 
             {/* Dot nav */}
-            <div style={{ display: "flex", justifyContent: "flex-start" }}>
+            <div style={{ display: "flex", justifyContent: "flex-start", marginTop: "var(--space-2)" }}>
               {DotNav}
             </div>
 
-            {/* Replay */}
-            <button
-              onClick={handleReplay}
-              style={{
-                fontFamily: "var(--font-ui)",
-                fontSize: "var(--type-ui-sm)",
-                color: "var(--color-muted)",
-                background: "none",
-                border: "none",
-                padding: 0,
-                cursor: "pointer",
-                textDecoration: "underline",
-                textDecorationColor: "transparent",
-                textUnderlineOffset: "3px",
-                transition: prefersReduced
-                  ? "all 0.01ms"
-                  : "color 200ms var(--ease-default), text-decoration-color 200ms var(--ease-default)",
-                textAlign: "left",
-                minHeight: "44px",
-                display: "flex",
-                alignItems: "center",
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.color =
-                  "var(--color-text-dark)";
-                (e.currentTarget as HTMLElement).style.textDecorationColor =
-                  "var(--color-muted)";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.color =
-                  "var(--color-muted)";
-                (e.currentTarget as HTMLElement).style.textDecorationColor =
-                  "transparent";
-              }}
-            >
-              {en.landing.demo.replayLabel}
-            </button>
+            {/* Action buttons (Back & Next / Watch again) */}
+            <div style={{ marginTop: "var(--space-2)" }}>
+              {ActionControls}
+            </div>
           </div>
 
           {/* Right: phone */}
@@ -563,10 +652,9 @@ export function DemoSectionInner({ prefersReduced }: DemoSectionInnerProps) {
 
       {/* ── MOBILE layout: tap/swipe to advance ───────────────── */}
       <div
-        className="lg:hidden"
+        className="demo-mobile-view"
         style={{
           padding: "0 var(--space-4) var(--space-16)",
-          display: "flex",
           flexDirection: "column",
           alignItems: "center",
           gap: "var(--space-6)",
@@ -593,13 +681,12 @@ export function DemoSectionInner({ prefersReduced }: DemoSectionInnerProps) {
         {/* Copy */}
         <p
           style={{
-            fontFamily: "var(--font-ui)",
-            fontSize: "var(--type-ui-md)",
-            lineHeight: 1.6,
-            color: "var(--color-text-dark)",
-            opacity: 0.55,
+            fontFamily: "var(--font-heading)",
+            fontSize: "1.25rem",
+            lineHeight: 1.45,
+            color: "var(--color-ink-strong)",
             textAlign: "center",
-            maxWidth: "320px",
+            maxWidth: "360px",
             margin: 0,
             minHeight: "72px",
             transition: prefersReduced
@@ -611,71 +698,7 @@ export function DemoSectionInner({ prefersReduced }: DemoSectionInnerProps) {
         </p>
 
         {/* Back / Next controls */}
-        <div
-          style={{
-            display: "flex",
-            gap: "var(--space-3)",
-            alignItems: "center",
-          }}
-        >
-          <button
-            onClick={goPrev}
-            disabled={momentIndex === 0}
-            aria-label="Previous moment"
-            style={{
-              fontFamily: "var(--font-ui)",
-              fontSize: "var(--type-ui-sm)",
-              color: "var(--color-text-dark)",
-              opacity: momentIndex === 0 ? 0.2 : 0.6,
-              background: "none",
-              border: "1px solid rgba(245,241,232,0.15)",
-              borderRadius: "var(--radius-xl)",
-              padding: "10px 20px",
-              minHeight: "44px",
-              cursor: momentIndex === 0 ? "default" : "pointer",
-              transition: "opacity 200ms var(--ease-default)",
-            }}
-          >
-            Back
-          </button>
-
-          {momentIndex === MOMENTS.length - 1 ? (
-            <button
-              onClick={handleReplay}
-              style={{
-                fontFamily: "var(--font-ui)",
-                fontSize: "var(--type-ui-sm)",
-                color: "var(--color-bg)",
-                background: "var(--color-accent)",
-                border: "none",
-                borderRadius: "var(--radius-xl)",
-                padding: "10px 24px",
-                minHeight: "44px",
-                cursor: "pointer",
-              }}
-            >
-              {en.landing.demo.replayLabel}
-            </button>
-          ) : (
-            <button
-              onClick={goNext}
-              aria-label="Next moment"
-              style={{
-                fontFamily: "var(--font-ui)",
-                fontSize: "var(--type-ui-sm)",
-                color: "var(--color-bg)",
-                background: "var(--color-accent)",
-                border: "none",
-                borderRadius: "var(--radius-xl)",
-                padding: "10px 24px",
-                minHeight: "44px",
-                cursor: "pointer",
-              }}
-            >
-              Next
-            </button>
-          )}
-        </div>
+        {ActionControls}
       </div>
     </section>
   );

@@ -14,19 +14,19 @@ export const giftMaa: MockGift = {
   photos: [
     {
       id: "maa-p1",
-      src: "https://images.unsplash.com/photo-1604881991720-f91add269bed?w=800&q=80",
+      src: "/demo/maa-1.jpg",
       caption: "हमारी पुरानी यादें",
       tiltSeed: -2.8,
     },
     {
       id: "maa-p2",
-      src: "https://images.unsplash.com/photo-1484278786775-527ac0d0b608?w=800&q=80",
+      src: "/demo/maa-2.jpg",
       caption: "तुम्हारी रसोई में",
       tiltSeed: 4.1,
     },
     {
       id: "maa-p3",
-      src: "https://images.unsplash.com/photo-1609220136736-443140cffec6?w=800&q=80",
+      src: "/demo/maa-3.jpg",
       caption: "दीवाली, 2023",
       tiltSeed: -1.5,
     },
@@ -44,4 +44,9 @@ export const giftMaa: MockGift = {
 शुक्रिया, माँ। हर चीज़ के लिए।`,
   lang: "hi",
   finaleMessage: "जन्मदिन मुबारक हो, माँ",
+  memories: [
+    "जब हम दोनों रसोई में हलवा बनाते हुए बातें करते थे।",
+    "आपका हर मुश्किल में मुस्कुराना और सबको हिम्मत देना।",
+    "आपकी दी हुई सीख और प्यार हमेशा मेरे साथ रहेंगे।",
+  ],
 };

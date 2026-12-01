@@ -2,32 +2,58 @@
 
 import { ReactNode } from "react";
 
-interface MobilePreviewFrameProps {
+export interface MobilePreviewFrameProps {
   children: ReactNode;
   /** Optional label shown above the frame */
   label?: string;
+  width?: number | string;
+  screenHeight?: number | string;
+  compact?: boolean;
+  className?: string;
 }
 
 /**
  * MobilePreviewFrame
  *
- * A phone-shaped container at 375px width used in the Gift Studio
+ * A phone-shaped container used in the Gift Studio
  * to show the sender a live preview of the film.
  * On desktop (Phase 3): right panel of the two-column layout.
  * On mobile: shown via "Preview gift" → bottom sheet.
  */
-export function MobilePreviewFrame({ children, label }: MobilePreviewFrameProps) {
+export function MobilePreviewFrame({
+  children,
+  label,
+  width,
+  screenHeight,
+  compact = false,
+  className = "",
+}: MobilePreviewFrameProps) {
+  const phoneWidth =
+    width ?? (compact ? "clamp(255px, calc((100dvh - 180px) * 0.50), 290px)" : "375px");
+  const phoneScreenHeight =
+    screenHeight ?? (compact ? "clamp(420px, calc(100dvh - 180px), 540px)" : "812px");
+  const shellBorderRadius = compact ? "36px" : "40px";
+  const shellBorder = compact ? "6px solid #282124" : "8px solid #282124";
+  const notchWidth = compact ? "92px" : "120px";
+  const notchHeight = compact ? "24px" : "34px";
+  const notchRadius = compact ? "14px" : "20px";
+  const notchTop = compact ? "8px" : "12px";
+  const screenRadius = compact ? "28px" : "32px";
+  const homeWidth = compact ? "96px" : "134px";
+  const homeHeight = compact ? "4px" : "5px";
+
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className={`flex flex-col items-center gap-3 ${className}`.trim()}>
       {label && (
         <p
           style={{
             fontFamily: "var(--font-ui)",
             fontSize: "var(--type-ui-xs)",
             color: "var(--color-text-dark)",
-            opacity: 0.5,
-            letterSpacing: "0.12em",
+            opacity: 0.65,
+            letterSpacing: "0.14em",
             textTransform: "uppercase",
+            fontWeight: 600,
           }}
         >
           {label}
@@ -38,27 +64,29 @@ export function MobilePreviewFrame({ children, label }: MobilePreviewFrameProps)
       <div
         className="relative flex flex-col"
         style={{
-          width: "375px",
+          width: phoneWidth,
           maxWidth: "100%",
-          borderRadius: "40px",
-          border: "8px solid #1C1C1E",
+          borderRadius: shellBorderRadius,
+          border: shellBorder,
           boxShadow: [
-            "0 0 0 1px rgba(255,255,255,0.08)",
-            "0 32px 64px rgba(0,0,0,0.6)",
-            "inset 0 1px 0 rgba(255,255,255,0.08)",
+            "0 0 0 1.5px rgba(183,110,121,0.35)",
+            "0 24px 60px -12px rgba(143,70,80,0.24)",
+            "0 8px 24px -4px rgba(40,33,36,0.35)",
+            "inset 0 1px 1px rgba(255,255,255,0.2)",
           ].join(", "),
-          background: "#1C1C1E",
+          background: "#1C181A",
           overflow: "hidden",
         }}
       >
         {/* Dynamic island / notch */}
         <div
-          className="absolute top-3 left-1/2 -translate-x-1/2 z-10"
+          className="absolute left-1/2 -translate-x-1/2 z-10 pointer-events-none"
           style={{
-            width: "120px",
-            height: "34px",
+            top: notchTop,
+            width: notchWidth,
+            height: notchHeight,
             background: "#0A0A0C",
-            borderRadius: "20px",
+            borderRadius: notchRadius,
           }}
           aria-hidden="true"
         />
@@ -66,11 +94,14 @@ export function MobilePreviewFrame({ children, label }: MobilePreviewFrameProps)
         {/* Screen */}
         <div
           style={{
-            height: "812px",
+            height: phoneScreenHeight,
             overflowY: "auto",
             overflowX: "hidden",
-            borderRadius: "32px",
+            WebkitOverflowScrolling: "touch",
+            borderRadius: screenRadius,
             position: "relative",
+            scrollbarWidth: "none",
+            msOverflowStyle: "none",
           }}
           className="scrollbar-none"
         >
@@ -84,8 +115,8 @@ export function MobilePreviewFrame({ children, label }: MobilePreviewFrameProps)
         >
           <div
             style={{
-              width: "134px",
-              height: "5px",
+              width: homeWidth,
+              height: homeHeight,
               borderRadius: "3px",
               background: "rgba(255,255,255,0.3)",
             }}

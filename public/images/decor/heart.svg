@@ -1,0 +1,13 @@
+<svg width="36" height="42" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="heartGrad" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#F8BAC0" />
+      <stop offset="60%" stop-color="#E27E8B" />
+      <stop offset="100%" stop-color="#B75865" />
+    </linearGradient>
+  </defs>
+  <circle cx="18" cy="4" r="3" stroke="#B76E79" stroke-width="1.5" fill="none" />
+  <path d="M18 13.5 C14 8, 4 10, 5 19 C6 26, 18 35, 18 35 C18 35, 30 26, 31 19 C32 10, 22 8, 18 13.5 Z" fill="url(#heartGrad)" />
+  <ellipse cx="12" cy="17" rx="3.5" ry="2" transform="rotate(-30 12 17)" fill="#FFFFFF" opacity="0.45" />
+</svg>
+

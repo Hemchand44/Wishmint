@@ -1,110 +1,122 @@
 "use client";
 
 import Link from "next/link";
-import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 import en from "@/lib/messages/en.json";
 
-/**
- * FinalCta — large serif headline, generous whitespace, film grain.
- * One button linking to /studio.
- * No extra decoration. Warm, quiet, confident.
- */
+const CSS = `
+.final-cta-section {
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-blush) 100%);
+  padding: 72px max(24px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+  .final-cta-section {
+    padding: 96px max(32px, env(safe-area-inset-right, 0px));
+  }
+}
+
+.final-cta-container {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 36px;
+  position: relative;
+  z-index: 1;
+}
+
+.final-cta-heading {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 4.6vw, 3.75rem);
+  font-weight: 500;
+  line-height: 1.12;
+  color: var(--color-ink-strong);
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-wrap: balance;
+  max-width: 18ch;
+  margin: 0;
+}
+
+.final-cta-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: 9999px;
+  background: var(--color-cta-bg);
+  color: var(--color-cta-text);
+  font-family: var(--font-ui);
+  font-size: var(--type-ui-sm);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: background-color 200ms var(--ease-default), transform 200ms var(--ease-default);
+}
+
+@media (hover: hover) {
+  .final-cta-button:hover {
+    background: var(--color-cta-bg-hover);
+    transform: translateY(-1px);
+  }
+}
+
+.final-cta-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .final-cta-button {
+    transition: none !important;
+  }
+  .final-cta-button:hover {
+    transform: none !important;
+  }
+}
+`;
+
 export function FinalCta() {
-  const prefersReduced = useReducedMotion();
-
   return (
-    <section
-      aria-labelledby="final-cta-heading"
-      className="grain-overlay"
-      style={{
-        background: "var(--color-bg)",
-        paddingTop: "var(--space-24)",
-        paddingBottom: "var(--space-24)",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        textAlign: "center",
-        position: "relative",
-        overflow: "hidden",
-      }}
-    >
-      {/* Faint radial glow — purely decorative */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          inset: 0,
-          background:
-            "radial-gradient(ellipse 60% 50% at 50% 60%, rgba(183,110,121,0.07) 0%, transparent 70%)",
-          pointerEvents: "none",
-        }}
-      />
+    <>
+      <style>{CSS}</style>
+      <section aria-labelledby="final-cta-heading" className="final-cta-section">
+        <div className="final-cta-container">
+          <h2 id="final-cta-heading" className="final-cta-heading">
+            {en.landing.finalCta}
+          </h2>
 
-      <div
-        className="px-6 relative"
-        style={{
-          maxWidth: "720px",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: "var(--space-12)",
-          zIndex: 1,
-        }}
-      >
-        <h2
-          id="final-cta-heading"
-          style={{
-            fontFamily: "var(--font-display), serif",
-            fontSize: "var(--type-display-xl)",
-            fontWeight: 300,
-            lineHeight: 1.1,
-            color: "var(--color-text-dark)",
-            letterSpacing: "-0.01em",
-            margin: 0,
-          }}
-        >
-          {en.landing.finalCta}
-        </h2>
-
-        <Link
-          href="/studio"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            borderRadius: "9999px",
-            fontFamily: "var(--font-ui)",
-            fontSize: "var(--type-ui-md)",
-            fontWeight: 500,
-            letterSpacing: "0.02em",
-            minHeight: "52px",
-            padding: "14px 36px",
-            background: "var(--color-accent)",
-            color: "var(--color-bg)",
-            textDecoration: "none",
-            boxShadow: "0 4px 32px rgba(183,110,121,0.35)",
-            transition: prefersReduced
-              ? "none"
-              : "background 220ms var(--ease-default), transform 220ms var(--ease-default), box-shadow 220ms var(--ease-default)",
-          }}
-          onMouseEnter={(e) => {
-            if (prefersReduced) return;
-            const el = e.currentTarget as HTMLElement;
-            el.style.background = "var(--color-accent-hover)";
-            el.style.transform = "translateY(-2px)";
-            el.style.boxShadow = "0 8px 40px rgba(183,110,121,0.45)";
-          }}
-          onMouseLeave={(e) => {
-            const el = e.currentTarget as HTMLElement;
-            el.style.background = "var(--color-accent)";
-            el.style.transform = "translateY(0)";
-            el.style.boxShadow = "0 4px 32px rgba(183,110,121,0.35)";
-          }}
-        >
-          {en.landing.finalCtaButton}
-        </Link>
-      </div>
-    </section>
+          <Link href="/studio" className="final-cta-button">
+            <span>{en.landing.finalCtaButton}</span>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+              style={{ flexShrink: 0 }}
+            >
+              <path
+                d="M3.33334 8H12.6667M12.6667 8L8.00001 3.33333M12.6667 8L8.00001 12.6667"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </Link>
+        </div>
+      </section>
+    </>
   );
 }

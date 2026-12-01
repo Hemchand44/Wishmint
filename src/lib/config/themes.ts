@@ -16,6 +16,8 @@ export interface ThemeDefinition {
   label: string;
   accent: string;
   accentHover: string;
+  /** Accessible text colour for this accent on light surfaces */
+  accentText: string;
   surface: string;
   shadow: string;
   tiltMax: number; // degrees
@@ -44,6 +46,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     label: "Warm Letters",
     accent: "#B8894F",
     accentHover: "#9A7040",
+    accentText: "#8A5F2B",
     surface: "#F7F2EA",
     shadow: "0 8px 40px rgba(0,0,0,0.5)",
     tiltMax: 4,
@@ -59,6 +62,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     label: "Cinematic Noir",
     accent: "#8A9BAE",
     accentHover: "#6E82A0",
+    accentText: "#4F6178",
     surface: "#E8E8E8",
     shadow: "0 8px 48px rgba(0,0,0,0.65)",
     tiltMax: 1,
@@ -74,6 +78,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     label: "Rose Gold",
     accent: "#B76E79",
     accentHover: "#9C5A64",
+    accentText: "#8F4650",
     surface: "#FDF0F2",
     shadow: "0 8px 40px rgba(0,0,0,0.45)",
     tiltMax: 3,
@@ -89,6 +94,7 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
     label: "Playful Polaroid",
     accent: "#E8A87C",
     accentHover: "#CC8F60",
+    accentText: "#9A5A2E",
     surface: "#FFFDE7",
     shadow: "0 10px 44px rgba(0,0,0,0.4)",
     tiltMax: 6,

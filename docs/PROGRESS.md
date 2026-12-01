@@ -47,9 +47,17 @@ sealed envelope > tap to open > polaroid memory chapters > voice note > typewrit
 | 1 | Design system, 11 components, tokens, themes, config, mock gifts (Aarav, Maa) | Done |
 | 2 | Landing page: hero, how it works, demo, pricing, final CTA, footer, metadata | Done |
 | 3a | Gift Studio frontend (`/studio`), mock data, 5 steps, live preview, mobile sheet | Done (desktop + mobile checked) |
-| 4 | Public film `/p/[slug]` (mock data), music toggle, OG image | **Next** |
-| 3b | Backend: Neon + Prisma, Cloudinary, AI letter, Razorpay | Baaki |
-| 5 | QA (390x844, 1440x900), Hindi test, Lighthouse, deploy | Baaki |
+| 4 | Public film `/p/[slug]` story engine (`EnvelopeScene`, `LetterScene`, `MintsScene`, `MomentsScene`, `SongScene`, `VoiceScene`, `CandlesScene`, `FinaleScene`), `SceneDock`, `MusicToggle`, OG image | Done |
+| 3b | Backend: Neon + Prisma, Cloudinary, AI letter, Razorpay | Done |
+| 5 | Studio live story preview (`draftToFilmGift`), static audit, `STORY_SCENES.md` + `STORY_QA.md` | Done |
+
+## How to add a story scene
+
+1. Create `src/components/film/story/scenes/<Name>Scene.tsx` implementing `SceneProps` (`gift`, `active`, `next`, `prev`, `markDone`, `reducedMotion`, `mode`).
+2. Register the scene in `src/components/film/story/sceneRegistry.ts` with `id`, `bg`, `displayName`, `isAvailable(gift)`, and a `dynamic(() => ..., { ssr: false })` import (keeps each scene in its own chunk).
+3. Add all visible strings to `src/lib/messages/en.json` under `storyScenes`.
+4. Respect `reducedMotion` and `@media (prefers-reduced-motion: reduce)`, pause/cleanup timers, observers, and audio when `active` is `false` or `mode === "preview"`, and provide a button alternative for every hold, drag, or microphone interaction.
+5. Run `npx tsx scripts/check-story.ts`, `npx tsc --noEmit`, `npm run lint`, and `npm run build`.
 
 ## Important files
 

@@ -48,6 +48,9 @@ const DemoSectionInner = dynamic(
  *   • After mount it dispatches "demo-section-mounted" so any pending
  *     hash-scroll can re-run once the real height is in place.
  */
+const DEMO_BACKGROUND =
+  "linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-blush) 50%, var(--color-bg) 100%)";
+
 export function DemoSection() {
   const prefersReduced = useReducedMotion();
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -96,14 +99,16 @@ export function DemoSection() {
     <div
       id="demo"
       ref={sentinelRef}
-      style={showPlaceholder ? undefined : undefined}
+      style={{
+        background: DEMO_BACKGROUND,
+      }}
     >
       {/* Height-reserving placeholder — removed once inner component mounts */}
       {showPlaceholder && (
         <>
           {/* Desktop skeleton */}
           <div
-            className="hidden lg:flex"
+            className="demo-desktop-skeleton"
             style={{
               minHeight: DESKTOP_PLACEHOLDER_HEIGHT,
               alignItems: "flex-start",
@@ -118,8 +123,9 @@ export function DemoSection() {
                 height: "634px",
                 borderRadius: "40px",
                 border: "8px solid #1C1C1E",
-                background: "rgba(28,28,30,0.5)",
-                opacity: 0.4,
+                background: "var(--color-surface)",
+                boxShadow: "var(--shadow-card)",
+                opacity: 0.6,
                 animation: "demoPulse 2s cubic-bezier(0.25, 0.1, 0.25, 1) infinite",
                 marginTop: "var(--space-16)",
               }}
@@ -128,7 +134,7 @@ export function DemoSection() {
 
           {/* Mobile skeleton */}
           <div
-            className="lg:hidden"
+            className="demo-mobile-skeleton"
             style={{
               minHeight: MOBILE_PLACEHOLDER_HEIGHT,
               display: "flex",
@@ -144,14 +150,29 @@ export function DemoSection() {
                 height: "534px",
                 borderRadius: "40px",
                 border: "8px solid #1C1C1E",
-                background: "rgba(28,28,30,0.5)",
-                opacity: 0.4,
+                background: "var(--color-surface)",
+                boxShadow: "var(--shadow-card)",
+                opacity: 0.6,
                 animation: "demoPulse 2s cubic-bezier(0.25, 0.1, 0.25, 1) infinite",
               }}
             />
           </div>
 
           <style>{`
+            .demo-desktop-skeleton {
+              display: none;
+            }
+            .demo-mobile-skeleton {
+              display: flex;
+            }
+            @media (min-width: 1024px) {
+              .demo-desktop-skeleton {
+                display: flex !important;
+              }
+              .demo-mobile-skeleton {
+                display: none !important;
+              }
+            }
             @keyframes demoPulse {
               0%, 100% { opacity: 0.4; }
               50%       { opacity: 0.65; }

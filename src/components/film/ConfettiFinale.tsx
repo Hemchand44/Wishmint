@@ -20,15 +20,17 @@ interface Particle {
 interface ConfettiFinaleProps {
   recipientName: string;
   lang?: string;
+  giftSlug?: string;
   onSave?: () => void;
   onCreateNew?: () => void;
 }
 
 const PALETTE = [
-  "var(--theme-accent, #B76E79)",
-  "rgba(247,242,234,0.9)",  // cream
-  "rgba(183,110,121,0.7)",  // rose
-  "rgba(255,255,255,0.85)", // off-white
+  "#A85A64",
+  "#E7A7B0",
+  "#E9C98B",
+  "#BFE3D0",
+  "#8F4650",
 ];
 
 function getParticleCount() {
@@ -75,6 +77,7 @@ function createParticle(canvas: HTMLCanvasElement, corner: "left" | "right"): Pa
 export function ConfettiFinale({
   recipientName,
   lang = "en",
+  giftSlug,
   onSave,
   onCreateNew,
 }: ConfettiFinaleProps) {
@@ -84,6 +87,43 @@ export function ConfettiFinale({
   const [nameVisible, setNameVisible] = useState(false);
   const [buttonsVisible, setButtonsVisible] = useState(false);
   const [celebrateCount, setCelebrateCount] = useState(0);
+
+  // Recipient rating state
+  const [userRating, setUserRating] = useState(0);
+  const [hoverRating, setHoverRating] = useState<number | null>(null);
+  const [rated, setRated] = useState(() => {
+    if (typeof window !== "undefined" && giftSlug) {
+      return !!localStorage.getItem(`wm_rated_${giftSlug}`);
+    }
+    return false;
+  });
+  const [submittingRating, setSubmittingRating] = useState(false);
+
+  const handleSendRating = async (starsToSubmit?: number) => {
+    const finalRating = starsToSubmit || userRating;
+    if (finalRating < 1 || finalRating > 5) return;
+    setSubmittingRating(true);
+    try {
+      await fetch("/api/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          rating: finalRating,
+          authorName: recipientName || "Birthday Star",
+          role: "Recipient",
+          giftSlug,
+        }),
+      });
+      setRated(true);
+      if (giftSlug && typeof window !== "undefined") {
+        localStorage.setItem(`wm_rated_${giftSlug}`, "true");
+      }
+    } catch (e) {
+      console.error("Failed to submit rating", e);
+    } finally {
+      setSubmittingRating(false);
+    }
+  };
 
   const prefersReduced =
     typeof window !== "undefined" &&
@@ -143,7 +183,7 @@ export function ConfettiFinale({
           ctx.rotate(p.rotation);
 
           // Resolve CSS var colours to fallback for canvas
-          const color = p.color.startsWith("var(") ? "#B76E79" : p.color;
+          const color = p.color;
           ctx.fillStyle = color;
 
           if (p.type === "dot") {
@@ -209,7 +249,7 @@ export function ConfettiFinale({
 
   return (
     <div
-      className="relative flex flex-col items-center justify-center w-full min-h-dvh overflow-hidden"
+      className="relative flex flex-col items-center justify-center w-full min-h-dvh overflow-x-hidden overflow-y-auto py-12 box-sizing:border-box"
       style={{ background: "var(--color-bg)" }}
     >
       {/* Confetti canvas — behind everything, pointer-events: none */}
@@ -227,7 +267,7 @@ export function ConfettiFinale({
           style={{
             width: "min(80vw, 500px)",
             height: "min(80vw, 500px)",
-            background: `radial-gradient(circle, var(--theme-accent, #B76E79)18, transparent 70%)`,
+            background: `radial-gradient(circle, rgba(214,120,130,0.18) 0%, transparent 70%)`,
             opacity: prefersReduced ? 0.12 : 0.06,
             filter: "blur(40px)",
             zIndex: 2,
@@ -292,8 +332,8 @@ export function ConfettiFinale({
                 onClick={onCreateNew}
                 className="px-6 py-3 rounded-full border transition-all duration-200 min-h-[44px]"
                 style={{
-                  borderColor: "var(--theme-accent, var(--color-accent))",
-                  color: "var(--theme-accent, var(--color-accent))",
+                  borderColor: "var(--theme-accent-text, var(--color-accent-strong))",
+                  color: "var(--theme-accent-text, var(--color-accent-strong))",
                   fontFamily: "var(--font-ui)",
                   fontSize: "var(--type-ui-md)",
                   background: "transparent",
@@ -302,6 +342,76 @@ export function ConfettiFinale({
               >
                 Create one for someone
               </button>
+            )}
+          </div>
+        )}
+
+        {/* Recipient Rating prompt */}
+        {buttonsVisible && (
+          <div
+            className="flex flex-col items-center gap-2 p-3.5 rounded-2xl max-w-xs w-full transition-all duration-300"
+            style={{
+              background: "var(--color-surface)",
+              backdropFilter: "blur(12px)",
+              border: "1px solid var(--color-line)",
+              boxShadow: "var(--shadow-soft)",
+            }}
+          >
+            {rated ? (
+              <p
+                style={{
+                  margin: 0,
+                  fontFamily: "var(--font-ui)",
+                  fontSize: "0.8125rem",
+                  color: "var(--color-accent-strong)",
+                  fontWeight: 500,
+                }}
+              >
+                Thank you for rating your surprise! ❤️
+              </p>
+            ) : (
+              <>
+                <p
+                  style={{
+                    margin: 0,
+                    fontFamily: "var(--font-ui)",
+                    fontSize: "0.8125rem",
+                    fontWeight: 600,
+                    color: "var(--color-ink-strong)",
+                  }}
+                >
+                  How did this letter make you feel?
+                </p>
+                <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Rate your surprise">
+                  {[1, 2, 3, 4, 5].map((star) => {
+                    const active = (hoverRating ?? userRating) >= star;
+                    return (
+                      <button
+                        key={star}
+                        type="button"
+                        className="p-1 cursor-pointer transition-transform hover:scale-125 focus:outline-none"
+                        onMouseEnter={() => setHoverRating(star)}
+                        onMouseLeave={() => setHoverRating(null)}
+                        onClick={() => {
+                          setUserRating(star);
+                          void handleSendRating(star);
+                        }}
+                        aria-label={`${star} star${star > 1 ? "s" : ""}`}
+                        disabled={submittingRating}
+                      >
+                        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+                            fill={active ? "#E5A83B" : "rgba(229, 168, 59, 0.25)"}
+                            stroke="#E5A83B"
+                            strokeWidth="1.2"
+                          />
+                        </svg>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </div>
         )}

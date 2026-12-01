@@ -2,208 +2,117 @@
 
 // ============================================================
 // Birthday Film — Gift Studio: Plan Chip
-// Shows the current tier and lets the user switch tier.
-// Tier is read from ?tier= on first mount, then stored in draft.
+// Non-interactive badge pill showing the active launch offer.
+// Redesigned for blush theme: warm ivory glass, rose-gold pulse dot,
+// struck list price, and crisp typography.
 // ============================================================
 
-import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { useDraft } from "@/lib/studio/DraftContext";
-import { TIERS, TierId } from "@/lib/config/pricing";
+import { OFFER_LABEL, OFFER_PRICE, LIST_PRICE } from "@/lib/config/offer";
 import en from "@/lib/messages/en.json";
 
-const TIER_ORDER: TierId[] = ["basic", "premium", "deluxe"];
-
 export function PlanChip() {
-  const params = useSearchParams();
-  const { draft, dispatch } = useDraft();
-  const [open, setOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const ariaLabel = en.studio.planChipAria
+    .replace("{offerLabel}", OFFER_LABEL)
+    .replace("{offerPrice}", String(OFFER_PRICE))
+    .replace("{listPrice}", String(LIST_PRICE));
 
-  // On first mount read ?tier= param and hydrate store
-  useEffect(() => {
-    const tierParam = params.get("tier") as TierId | null;
-    if (tierParam && TIERS[tierParam]) {
-      dispatch({ type: "SET_TIER", tierId: tierParam });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    if (open) document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [open]);
-
-  // Close on Escape
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, []);
-
-  const currentTier = TIERS[draft.tierId];
+  const unlockText = en.studio.planChip.unlock.replace(
+    "{price}",
+    String(OFFER_PRICE)
+  );
 
   return (
-    <div ref={menuRef} style={{ position: "relative", display: "inline-block" }}>
-      <button
-        id="plan-chip-trigger"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-haspopup="listbox"
-        aria-label={`Your gift plan: ${currentTier.label}. Change plan.`}
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: "var(--space-2)",
-          padding: "6px var(--space-3)",
-          borderRadius: "var(--radius-lg)",
-          border: "1px solid var(--theme-accent, var(--color-accent))",
-          background: "rgba(255,255,255,0.04)",
-          cursor: "pointer",
-          fontFamily: "var(--font-ui)",
-          fontSize: "var(--type-ui-xs)",
-          color: "var(--color-text-dark)",
-          minHeight: "44px",
-          whiteSpace: "nowrap",
-          transitionProperty: "background, border-color",
-          transitionDuration: "200ms",
-          transitionTimingFunction: "var(--ease-default)",
-        }}
-        onMouseEnter={(e) =>
-          (e.currentTarget.style.background = "rgba(255,255,255,0.08)")
-        }
-        onMouseLeave={(e) =>
-          (e.currentTarget.style.background = "rgba(255,255,255,0.04)")
-        }
-      >
-        {/* Accent dot */}
-        <span
-          style={{
-            display: "inline-block",
-            width: "8px",
-            height: "8px",
-            borderRadius: "50%",
-            background: "var(--theme-accent, var(--color-accent))",
-            flexShrink: 0,
-          }}
-          aria-hidden="true"
-        />
-        <span style={{ opacity: 0.55 }}>{(en.studio.steps as Record<string, Record<string, string>>)["5"].planChip}</span>
-        <span
-          style={{
-            color: "var(--theme-accent, var(--color-accent))",
-            fontWeight: 500,
-          }}
-        >
-          {currentTier.label}
-        </span>
-        {/* Chevron */}
-        <svg
-          width="10"
-          height="10"
-          viewBox="0 0 12 12"
-          fill="none"
-          aria-hidden="true"
-          style={{
-            transform: open ? "rotate(180deg)" : "rotate(0deg)",
-            transition: "transform 200ms var(--ease-default)",
-            opacity: 0.5,
-          }}
-        >
-          <path
-            d="M2 4l4 4 4-4"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
+    <div
+      role="status"
+      aria-label={ariaLabel}
+      className="pc-root"
+    >
+      {/* Accent pulse dot */}
+      <span className="pc-dot-wrap" aria-hidden="true">
+        <span className="pc-dot-ping" />
+        <span className="pc-dot" />
+      </span>
 
-      {/* Dropdown */}
-      {open && (
-        <div
-          role="listbox"
-          aria-label="Choose your gift plan"
-          style={{
-            position: "absolute",
-            top: "calc(100% + 6px)",
-            right: 0,
-            minWidth: "180px",
-            background: "#1A1A1C",
-            border: "1px solid rgba(255,255,255,0.1)",
-            borderRadius: "var(--radius-md)",
-            boxShadow: "0 16px 48px rgba(0,0,0,0.6)",
-            overflow: "hidden",
-            zIndex: 100,
-          }}
-        >
-          {TIER_ORDER.map((tierId) => {
-            const tier = TIERS[tierId];
-            const isSelected = tierId === draft.tierId;
-            return (
-              <button
-                key={tierId}
-                role="option"
-                aria-selected={isSelected}
-                onClick={() => {
-                  dispatch({ type: "SET_TIER", tierId });
-                  setOpen(false);
-                }}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  width: "100%",
-                  padding: "var(--space-3) var(--space-4)",
-                  background: isSelected
-                    ? "rgba(255,255,255,0.06)"
-                    : "transparent",
-                  border: "none",
-                  cursor: "pointer",
-                  fontFamily: "var(--font-ui)",
-                  fontSize: "var(--type-ui-sm)",
-                  color: isSelected
-                    ? "var(--theme-accent, var(--color-accent))"
-                    : "var(--color-text-dark)",
-                  textAlign: "left",
-                  transitionProperty: "background",
-                  transitionDuration: "150ms",
-                  transitionTimingFunction: "var(--ease-default)",
-                  minHeight: "44px",
-                }}
-                onMouseEnter={(e) =>
-                  !isSelected &&
-                  (e.currentTarget.style.background = "rgba(255,255,255,0.04)")
-                }
-                onMouseLeave={(e) =>
-                  !isSelected && (e.currentTarget.style.background = "transparent")
-                }
-              >
-                <span>{tier.label}</span>
-                <span
-                  style={{
-                    fontFamily: "var(--font-ui)",
-                    fontSize: "var(--type-ui-xs)",
-                    color: "var(--color-text-dark)",
-                    opacity: 0.45,
-                  }}
-                >
-                  ₹{tier.price}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+      {/* Price */}
+      <span className="pc-price">{unlockText}</span>
+
+      {/* Struck list price — hidden below 480px */}
+      <span className="pc-list" aria-hidden="true">
+        ₹{LIST_PRICE}
+      </span>
+
+      <style>{`
+        .pc-root {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          height: 40px;
+          padding: 0 14px;
+          border-radius: 999px;
+          border: 1px solid rgba(183, 110, 121, 0.28);
+          background: linear-gradient(135deg, rgba(255, 253, 251, 0.95) 0%, rgba(253, 238, 231, 0.9) 100%);
+          box-shadow: 0 2px 8px rgba(168, 90, 100, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+          font-family: var(--font-ui);
+          font-size: var(--type-ui-xs, 0.75rem);
+          color: var(--color-ink-strong);
+          white-space: nowrap;
+          user-select: none;
+        }
+        .pc-dot-wrap {
+          position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 8px;
+          height: 8px;
+          flex-shrink: 0;
+        }
+        .pc-dot {
+          position: relative;
+          display: block;
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: var(--color-accent);
+          box-shadow: 0 0 6px rgba(183, 110, 121, 0.6);
+        }
+        .pc-dot-ping {
+          position: absolute;
+          width: 100%;
+          height: 100%;
+          border-radius: 50%;
+          background: var(--color-accent);
+          opacity: 0.6;
+          animation: pcPing 2.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+        @keyframes pcPing {
+          75%, 100% {
+            transform: scale(2.2);
+            opacity: 0;
+          }
+        }
+        .pc-price {
+          font-weight: 600;
+          color: var(--color-ink-strong);
+          letter-spacing: 0.01em;
+        }
+        .pc-list {
+          text-decoration: line-through;
+          color: var(--color-muted);
+          opacity: 0.65;
+          font-size: 0.72rem;
+        }
+        @media (max-width: 479px) {
+          .pc-list {
+            display: none;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .pc-dot-ping {
+            animation: none;
+          }
+        }
+      `}</style>
     </div>
   );
 }

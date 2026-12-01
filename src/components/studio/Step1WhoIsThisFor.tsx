@@ -4,8 +4,10 @@
 // Birthday Film — Gift Studio Step 1: Who is this for?
 // ============================================================
 
+import { useRef, useState } from "react";
 import { useDraft } from "@/lib/studio/DraftContext";
 import { TONES, ToneId } from "@/lib/config/themes";
+import { validateStep1 } from "@/lib/studio/giftValidation";
 import en from "@/lib/messages/en.json";
 
 const TONE_ORDER: ToneId[] = ["romantic", "best-friend", "family", "funny"];
@@ -17,21 +19,76 @@ interface Step1Props {
 export function Step1WhoIsThisFor({ onNext }: Step1Props) {
   const { draft, dispatch } = useDraft();
   const s = (en.studio.steps as Record<string, Record<string, string>>)["1"];
+  const noticeText =
+    ((en.studio as Record<string, unknown>).requiredNotice as string) ||
+    "Fields marked * are required.";
 
-  const canProceed = draft.recipientName.trim().length > 0;
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const relInputRef = useRef<HTMLInputElement>(null);
+  const birthdayInputRef = useRef<HTMLInputElement>(null);
+  const toneGroupRef = useRef<HTMLDivElement>(null);
+
+  const [touched, setTouched] = useState(false);
+  const [shakeCount, setShakeCount] = useState(0);
+
+  const errors = validateStep1({
+    recipientName: draft.recipientName,
+    relationship: draft.relationship,
+    birthdayDate: draft.birthdayDate,
+    tone: draft.tone,
+  });
+
+  const hasAnyError = Boolean(
+    errors.recipientName ||
+      errors.relationship ||
+      errors.birthdayDate ||
+      errors.tone
+  );
+
+  const shakeClass =
+    shakeCount > 0 ? (shakeCount % 2 === 1 ? " shake-1" : " shake-2") : "";
+
+  const handleContinue = () => {
+    setTouched(true);
+    if (hasAnyError) {
+      setShakeCount((c) => c + 1);
+    }
+    if (errors.recipientName) {
+      nameInputRef.current?.focus();
+      return;
+    }
+    if (errors.relationship) {
+      relInputRef.current?.focus();
+      return;
+    }
+    if (errors.birthdayDate) {
+      birthdayInputRef.current?.focus();
+      return;
+    }
+    if (errors.tone) {
+      toneGroupRef.current?.focus();
+      return;
+    }
+    onNext();
+  };
 
   return (
     <section aria-labelledby="step1-heading" className="step-section">
-      <h2 id="step1-heading" className="step-heading">
-        {s.title}
-      </h2>
+      <div className="step-body">
+        <h2 id="step1-heading" className="step-heading">
+          {s.title}
+        </h2>
+
+      <p className="step-sub">{noticeText}</p>
 
       {/* Recipient name */}
       <div className="field-group">
         <label htmlFor="recipient-name" className="field-label">
-          Their name
+          Their name <span className="required-mark" aria-hidden="true">*</span>
+          <span className="sr-only"> (required)</span>
         </label>
         <input
+          ref={nameInputRef}
           id="recipient-name"
           type="text"
           placeholder={s.namePlaceholder}
@@ -41,17 +98,29 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
           }
           maxLength={60}
           autoComplete="off"
-          className="studio-input"
+          className={`studio-input${touched && errors.recipientName ? shakeClass : ""}`}
           aria-required="true"
+          aria-invalid={touched && !!errors.recipientName ? "true" : undefined}
+          aria-describedby={
+            touched && errors.recipientName ? "recipient-name-error" : undefined
+          }
         />
+        {touched && errors.recipientName && (
+          <p id="recipient-name-error" role="alert" className="step-error">
+            {errors.recipientName}
+          </p>
+        )}
       </div>
 
       {/* Relationship */}
       <div className="field-group">
         <label htmlFor="relationship" className="field-label">
-          How do you know them?
+          How do you know them?{" "}
+          <span className="required-mark" aria-hidden="true">*</span>
+          <span className="sr-only"> (required)</span>
         </label>
         <input
+          ref={relInputRef}
           id="relationship"
           type="text"
           placeholder={s.relationshipPlaceholder}
@@ -59,45 +128,80 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
           onChange={(e) =>
             dispatch({ type: "SET_RELATIONSHIP", relationship: e.target.value })
           }
-          maxLength={80}
+          maxLength={40}
           autoComplete="off"
-          className="studio-input"
+          className={`studio-input${touched && errors.relationship ? shakeClass : ""}`}
+          aria-required="true"
+          aria-invalid={touched && !!errors.relationship ? "true" : undefined}
+          aria-describedby={
+            touched && errors.relationship ? "relationship-error" : undefined
+          }
         />
+        {touched && errors.relationship && (
+          <p
+            id="relationship-error"
+            role={!errors.recipientName ? "alert" : undefined}
+            className="step-error"
+          >
+            {errors.relationship}
+          </p>
+        )}
       </div>
 
       {/* Birthday date */}
       <div className="field-group">
         <label htmlFor="birthday-date" className="field-label">
-          When is their birthday?
+          When is their birthday?{" "}
+          <span className="required-mark" aria-hidden="true">*</span>
+          <span className="sr-only"> (required)</span>
         </label>
         <input
+          ref={birthdayInputRef}
           id="birthday-date"
           type="date"
           value={draft.birthdayDate}
           onChange={(e) =>
             dispatch({ type: "SET_BIRTHDAY_DATE", date: e.target.value })
           }
-          className="studio-input"
-          style={{ colorScheme: "dark" }}
+          className={`studio-input${touched && errors.birthdayDate ? shakeClass : ""}`}
+          aria-required="true"
+          aria-invalid={touched && !!errors.birthdayDate ? "true" : undefined}
+          aria-describedby={
+            touched && errors.birthdayDate ? "birthday-date-error" : undefined
+          }
         />
+        {touched && errors.birthdayDate && (
+          <p
+            id="birthday-date-error"
+            role={
+              !errors.recipientName && !errors.relationship
+                ? "alert"
+                : undefined
+            }
+            className="step-error"
+          >
+            {errors.birthdayDate}
+          </p>
+        )}
       </div>
 
       {/* Tone picker */}
       <div
+        ref={toneGroupRef}
+        tabIndex={-1}
         className="field-group"
-        role="group"
+        role="radiogroup"
         aria-labelledby="tone-group-label"
+        aria-required="true"
+        aria-describedby={touched && errors.tone ? "tone-error" : undefined}
+        style={{ outline: "none" }}
       >
         <p id="tone-group-label" className="field-label">
-          {s.toneSectionLabel}
+          {s.toneSectionLabel}{" "}
+          <span className="required-mark" aria-hidden="true">*</span>
+          <span className="sr-only"> (required)</span>
         </p>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: "var(--space-3)",
-          }}
-        >
+        <div className={`choice-grid${touched && errors.tone ? shakeClass : ""}`}>
           {TONE_ORDER.map((toneId) => {
             const tone = TONES[toneId];
             const isSelected = draft.tone === toneId;
@@ -108,81 +212,44 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
             return (
               <button
                 key={toneId}
-                id={`tone-${toneId}`}
+                type="button"
                 role="radio"
                 aria-checked={isSelected}
-                onClick={() =>
-                  dispatch({
-                    type: "SET_TONE",
-                    tone: isSelected ? null : toneId,
-                  })
-                }
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "flex-start",
-                  gap: "4px",
-                  padding: "var(--space-3) var(--space-4)",
-                  borderRadius: "var(--radius-md)",
-                  border: isSelected
-                    ? "1.5px solid var(--theme-accent, var(--color-accent))"
-                    : "1.5px solid rgba(255,255,255,0.12)",
-                  background: isSelected
-                    ? "rgba(var(--theme-accent, 184,137,79), 0.08)"
-                    : "rgba(255,255,255,0.03)",
-                  cursor: "pointer",
-                  textAlign: "left",
-                  minHeight: "72px",
-                  transitionProperty: "border-color, background",
-                  transitionDuration: "200ms",
-                  transitionTimingFunction: "var(--ease-default)",
-                }}
+                onClick={() => dispatch({ type: "SET_TONE", tone: toneId })}
+                className={`choice-card${isSelected ? " is-selected" : ""}`}
               >
-                <span
-                  style={{
-                    fontFamily: "var(--font-ui)",
-                    fontSize: "var(--type-ui-sm)",
-                    fontWeight: isSelected ? 500 : 400,
-                    color: isSelected
-                      ? "var(--theme-accent, var(--color-accent))"
-                      : "var(--color-text-dark)",
-                    transitionProperty: "color",
-                    transitionDuration: "200ms",
-                    transitionTimingFunction: "var(--ease-default)",
-                  }}
-                >
-                  {tone.label}
-                </span>
-                {/* Soft theme hint — NEVER auto-switches */}
-                <span
-                  style={{
-                    fontFamily: "var(--font-ui)",
-                    fontSize: "var(--type-ui-xs)",
-                    color: "var(--color-text-dark)",
-                    opacity: 0.38,
-                  }}
-                >
-                  Feels like {hint}
-                </span>
+                <span className="choice-card-title">{tone.label}</span>
+                <span className="choice-card-hint">{hint}</span>
               </button>
             );
           })}
         </div>
-        {/* Screen-reader-only note */}
-        <p className="sr-only">
-          Choosing a tone is optional. It only shows a theme suggestion — it
-          never automatically switches your theme.
-        </p>
+        {touched && errors.tone && (
+          <p
+            id="tone-error"
+            role={
+              !errors.recipientName &&
+              !errors.relationship &&
+              !errors.birthdayDate
+                ? "alert"
+                : undefined
+            }
+            className="step-error"
+          >
+            {errors.tone}
+          </p>
+        )}
       </div>
 
-      {/* Next button */}
-      <div style={{ marginTop: "var(--space-8)" }}>
+      </div>
+
+      {/* Next button row */}
+      <div className="step-actions">
         <button
           id="step1-next"
-          onClick={onNext}
-          disabled={!canProceed}
+          type="button"
+          onClick={handleContinue}
           className="studio-primary-btn"
-          aria-disabled={!canProceed}
         >
           Continue
           <svg

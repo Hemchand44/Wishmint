@@ -2,21 +2,48 @@
   "nav": {
     "createGift": "Create their surprise",
     "howItWorks": "How it works",
-    "pricing": "Pricing"
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "blog": "Blog"
   },
   "publicFilm": {
     "voiceKicker": "Just for you",
     "voiceTitle": "A message, in their own voice",
     "continue": "Continue",
-    "keepsakeLine": "Happy Birthday"
+    "keepsakeLine": "Happy Birthday",
+    "gatheringMemories": "Gathering your memories...",
+    "songEyebrow": "A song for you",
+    "songPlayHere": "Play here",
+    "songPlaying": "Playing",
+    "songOpenInYouTube": "Open in YouTube",
+    "songOpenInSpotify": "Open in Spotify",
+    "songSpotifyNotice": "For Spotify, listeners who are not signed in may hear a preview.",
+    "songEmbedFallback": "If playback doesn't start, tap to listen directly.",
+    "songFrameLabel": "Song",
+    "envelopeEyebrow": "A birthday film",
+    "envelopeCtaClick": "Click to open",
+    "envelopeCtaTap": "Tap to open",
+    "lockedTitle": "This gift opens on {date}",
+    "lockedSubtitle": "Come back then."
   },
   "landing": {
     "headline": "Some birthdays deserve more than a WhatsApp message.",
-    "subtext": "Create a private birthday film they'll remember.",
+    "hero": {
+      "headlineLead": "Some birthdays deserve",
+      "headlineEmphasis": "more than a WhatsApp message.",
+      "secondaryCta": "See how it works",
+      "heroImageAlt": "Friends smiling as they open a glowing birthday gift, surrounded by pink roses"
+    },
+    "subtext": "Create a private, personalised birthday film they'll remember.",
     "cta": "Create their surprise",
     "finalCta": "Make someone feel truly special.",
     "finalCtaSubtext": "Someone is waiting for this.",
     "finalCtaButton": "Create their surprise",
+    "slimCta": {
+      "heading": "Someone special's birthday coming up? ❤️",
+      "subtext": "Make their day unforgettable with a personalized birthday film.",
+      "button": "Create Your Film"
+    },
     "pricingNote": "Pay once. No subscription.",
     "howItWorks": {
       "overline": "How it works",
@@ -28,7 +55,7 @@
       "step2": {
         "number": "02",
         "title": "Add photos and a voice note",
-        "body": "Choose up to twelve photos together. Record a voice note if you want them to hear your voice. A quiet nudge from the words you couldn't say."
+        "body": "Choose your favourite photos together. Record a voice note if you want them to hear your voice, or add a song they love. A quiet nudge from the words you couldn't say."
       },
       "step3": {
         "number": "03",
@@ -44,6 +71,42 @@
     "demo": {
       "overline": "See it unfold",
       "replayLabel": "Watch again"
+    },
+    "storyDemo": {
+      "overline": "See it unfold",
+      "heading": "Watch it unfold.",
+      "envelope": {
+        "title": "A seal only they can break",
+        "body": "A sealed envelope with their name on it. One tap, and the petals fall."
+      },
+      "mints": {
+        "title": "Little notes, wrapped like sweets",
+        "body": "Three wish mints hold the things you want them to remember."
+      },
+      "moments": {
+        "title": "Photos, hung up to dry",
+        "body": "Your pictures hang on a string and develop one by one."
+      },
+      "finale": {
+        "title": "And then, the celebration",
+        "body": "Petals, a wish, and a keepsake they can save."
+      },
+      "fallback_letter": {
+        "title": "Words that type themselves",
+        "body": "Every word appears one by one, the way you would have written it."
+      },
+      "fallback_candles": {
+        "title": "A moment to make a wish",
+        "body": "Candles glow warmly, waiting for one breath."
+      },
+      "fallback_song": {
+        "title": "A song just for them",
+        "body": "Music chosen for this person, playing only for them."
+      },
+      "fallback_voice": {
+        "title": "In your own voice",
+        "body": "A message recorded especially for them."
+      }
     },
     "pricing": {
       "overline": "Simple pricing",
@@ -68,42 +131,68 @@
         "Scheduled delivery",
         "A keepsake to keep",
         "Link lives forever"
-      ]
+      ],
+      "planName": "WishMint",
+      "normalPrice": "Normal price Rs {price}",
+      "savePercent": "Save {percent}%",
+      "endsOn": "Ends {date}",
+      "oneTimePayment": "One-time payment. No subscription.",
+      "photosFeature": "Up to {count} photos",
+      "allThemesFeature": "All {count} themes",
+      "oneThemeFeature": "One theme",
+      "voiceFeature": "A voice note from you",
+      "songFeature": "A song for them",
+      "aiFeature": "Help finding the words",
+      "scheduledFeature": "Scheduled delivery",
+      "keepsakeFeature": "A keepsake to keep",
+      "linkYearFeature": "Link active for a year",
+      "linkDaysFeature": "Link active for {days} days",
+      "linkForeverFeature": "Link lives forever"
     },
     "faq": {
-      "overline": "Common Questions",
-      "title": "Everything you need to know",
+      "overline": "Frequently Asked Questions",
+      "title": "Everything about their birthday surprise.",
       "items": [
         {
-          "q": "How does a Wishmint birthday film work?",
-          "a": "You choose a cinematic theme, upload your favorite photos, record an optional voice note, and share your memories. Our AI helps write a heartfelt, personal letter in your own voice (or you can write your own). Once sealed, you receive a private, interactive web link to share on WhatsApp or anywhere."
+          "q": "What is a WishMint birthday film?",
+          "a": "A WishMint birthday film is an interactive, cinematic celebration crafted entirely around someone you love. It begins with an elegant envelope sealed with a wax stamp, reveals your shared memories through Polaroid photo developing animations, plays their favorite song and an optional voice note, and finishes with a heartfelt personal letter that types itself on vintage stationery."
         },
         {
-          "q": "Does the recipient need to download an app or create an account?",
-          "a": "No, never. The birthday surprise opens instantly in any mobile or desktop browser with a single tap. They do not need to download any app, sign up, or enter a password."
+          "q": "How do I add photos and memories?",
+          "a": "You can upload up to {photos} of your favorite photos in the studio. You can crop, reorder, and preview every moment before publishing. During the film, each photo develops slowly with a nostalgic Polaroid animation, giving every cherished memory its own special spotlight."
         },
         {
-          "q": "Can I preview the film before paying?",
-          "a": "Yes, absolutely. In the studio, you get a full interactive live preview. You can play through the film, check your photos, and edit the letter until it feels perfect before you proceed to payment."
+          "q": "Can I include music and a personal voice note?",
+          "a": "Yes! You can paste a YouTube or Spotify link to their favorite song—it appears on a vintage vinyl record sleeve inside the film and plays seamlessly. You can also record a personal voice note of up to 2 minutes directly in your browser so they hear your voice before reading your letter."
         },
         {
-          "q": "Are our personal photos and memories private and secure?",
-          "a": "100% private. Every surprise film is generated with a unique, unguessable private link. It is never shared publicly, and it is blocked from Google search indexing. Only the person you send the link to can see it."
+          "q": "How do I personalize the letter? Can AI help me?",
+          "a": "You can write your own letter from scratch or use our optional AI letter assistant to draft heartfelt words based on your inside jokes, nicknames, and memories. You can regenerate up to {aiDrafts} drafts and freely edit every line until the words are completely yours."
         },
         {
-          "q": "Can the letter be written in Hindi or Hinglish?",
-          "a": "Yes! Wishmint supports English, Hindi (Devanagari script), and Hinglish (Hindi written in English letters). Our AI will write in the exact language, tone, and script you prefer."
+          "q": "How does the recipient open their gift? Do they need an app?",
+          "a": "No app download or account creation is required. Once your gift is sealed, you receive a single private, unlisted link. You can send it via WhatsApp, Instagram, or email. The recipient simply taps the link to open their film smoothly in any mobile or desktop browser."
         },
         {
-          "q": "How long does the birthday film link stay active?",
-          "a": "It depends on your plan: Basic links stay active for 30 days, Premium for 1 year, and Deluxe offers permanent preservation so they can revisit the memory anytime in the future."
+          "q": "Can I schedule the surprise for their birthday?",
+          "a": "Yes. You can seal your gift ahead of time and schedule it for their birthday date. If they open the link early, they will see a beautiful countdown envelope letting them know when their surprise unlocks."
+        },
+        {
+          "q": "How much does WishMint cost?",
+          "a": "WishMint is available for a one-time launch price of ₹{price} (regularly ₹{listPrice}). There are no subscriptions, recurring fees, or hidden charges. Everything is included: {photos} photos, all themes, background music, AI letter drafting, and a downloadable keepsake."
+        },
+        {
+          "q": "How long will the private link stay active?",
+          "a": "Your private link remains active for {days} days from the moment you seal it. Your recipient can replay their film whenever they want, and both of you can download a high-resolution keepsake to preserve the memory forever."
         }
       ]
     },
     "footer": {
       "brandName": "WishMint",
-      "privacyNote": "Every film lives on a private link.",
-      "contact": "hello@wishmint.in"
+      "tagline": "Private, cinematic birthday films crafted with love from your favorite memories.",
+      "privacyNote": "Every film lives on a private, unlisted link.",
+      "contact": "hello@wishmint.in",
+      "allRightsReserved": "All rights reserved."
     }
   },
   "tiers": {
@@ -122,6 +211,8 @@
     }
   },
   "studio": {
+    "planChipAria": "{offerLabel} price Rs {offerPrice}, normally Rs {listPrice}",
+    "planChipNormally": "normally Rs {listPrice}",
     "moments": {
       "intro": "Add photos of your time together. They appear as Polaroids inside the film.",
       "dropLabel": "Drop your favourite photos here, or tap to choose",
@@ -181,6 +272,8 @@
       "summaryTitle": "Your gift",
       "summaryFor": "For",
       "summaryPlan": "Plan",
+      "summaryPlanOffer": "Launch offer",
+      "summaryPlanAria": "{offerLabel} price Rs {offerPrice}, normally Rs {listPrice}",
       "summaryPhotos": "Photos",
       "summaryVoice": "Voice note",
       "summaryMood": "Mood",
@@ -273,6 +366,51 @@
       "frameLabel": "Scene {current} of {total}",
       "builderFrameLabel": "Step {current} of {total}",
       "sealFrame": "Seal the gift"
+    },
+    "header": {
+      "home": "Home"
+    },
+    "planChip": {
+      "unlock": "₹{price} to unlock"
+    },
+    "preview": {
+      "replay": "Replay preview",
+      "caption": "MOBILE PREVIEW",
+      "liveLabel": "Live preview"
+    },
+    "stepKicker": "Step {n} of {total}",
+    "requiredNotice": "Fields marked * are required.",
+    "memoriesWishMintHint": "These also appear in the film as three wish mints.",
+    "optionalTag": "(optional)",
+    "requiredTag": "required",
+    "validation": {
+      "nameRequired": "Please enter their name.",
+      "relationshipRequired": "Please enter how you know them.",
+      "toneRequired": "Please select a mood tone.",
+      "themeRequired": "Please select a theme.",
+      "letterRequired": "Please write your letter before sealing.",
+      "scheduledDateRequired": "Please choose a delivery date.",
+      "memoriesHint": "Optional — needed if you want AI to help write your letter.",
+      "birthdayDateRequired": "Please enter their birthday.",
+      "birthdayDateInvalid": "Please enter a valid birthday date.",
+      "memory1Required": "Please share a memory you both laugh about.",
+      "memory2Required": "Please share what you love most about them.",
+      "coverPhotoRequired": "Please select a cover photo for your letter.",
+      "photosRequired": "Please add at least one photo."
+    },
+    "song": {
+      "label": "A song for them",
+      "helperText": "Paste a YouTube or Spotify link. They will see it on a little record sleeve.",
+      "placeholder": "https://open.spotify.com/... or https://youtu.be/...",
+      "pasteButton": "Paste",
+      "removeButton": "Remove",
+      "listenButton": "Listen",
+      "checking": "Finding track…",
+      "invalidLink": "That doesn't look like a YouTube or Spotify link.",
+      "fetchError": "Could not load preview. You can still keep this link.",
+      "lockedTitle": "This is part of Premium",
+      "lockedHint": "Add a song they love to play on a little record sleeve.",
+      "switchTo": "Switch to {tier}"
     }
   },
   "film": {
@@ -300,6 +438,57 @@
       "create": "Create one for someone",
       "celebrateAgain": "Celebrate again"
     }
+  },
+  "storyScenes": {
+    "envelope": "Sealed",
+    "letter": "Letter",
+    "mints": "Wish mints",
+    "moments": "Memory line",
+    "song": "Mixtape",
+    "voice": "Voice",
+    "candles": "Make a wish",
+    "finale": "Happy birthday",
+    "hint": "Tap the seal",
+    "letterRead": "Read the letter",
+    "letterSkip": "Skip typing",
+    "letterKicker": "Written for you",
+    "letterTitle": "A letter",
+    "mintsKicker": "A little sweetness",
+    "mintsTitle": "Wish mints",
+    "memoryLabel1": "A memory we laugh about",
+    "memoryLabel2": "What I love most about you",
+    "memoryLabel3": "What I never want you to forget",
+    "mintsCounter": "{collected} of {total} found",
+    "mintsDismiss": "Keep it",
+    "mintsComplete": "That is all of them. Keep going.",
+    "momentsKicker": "Developing now",
+    "momentsTitle": "Memory line",
+    "momentsCount": "{count} photos",
+    "lightboxCounter": "{current} of {total}",
+    "lightboxPrev": "Previous",
+    "lightboxNext": "Next",
+    "lightboxClose": "Close",
+    "songKicker": "Side A",
+    "songTitle": "Your mixtape",
+    "songPressPlay": "Press play",
+    "songOpenLink": "Open the song",
+    "songPreviewDisabled": "Playback is unavailable in preview mode",
+    "voiceKicker": "Listen closely",
+    "voiceTitle": "A voice note",
+    "voiceSkip": "Skip",
+    "candlesKicker": "Before you blow",
+    "candlesTitle": "Make a wish",
+    "candlesUseMic": "Use the microphone",
+    "candlesHold": "Hold",
+    "candlesBlowOut": "Blow out",
+    "candlesMicPrivacy": "We listen for your breath on this device only. Nothing is recorded or sent.",
+    "candlesMicFallback": "Microphone access was not available. You can use the buttons below instead.",
+    "candlesWishMade": "Wish made.",
+    "finaleSubline": "Someone made this just for you.",
+    "finaleSave": "Save this memory",
+    "finaleWatchAgain": "Watch again",
+    "finaleCreateOne": "Create one for someone",
+    "finaleCelebrateAgain": "Celebrate again"
   },
   "errors": {
     "notFound": "This gift hasn't been sealed yet.",

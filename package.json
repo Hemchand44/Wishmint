@@ -9,15 +9,16 @@
     "lint": "eslint",
     "postinstall": "prisma generate",
     "db:test": "tsx scripts/test-db.ts",
-    "db:seed": "tsx scripts/seed.ts"
+    "db:seed": "tsx scripts/seed.ts",
+    "reviews": "tsx scripts/moderate-reviews.ts"
   },
   "dependencies": {
-    "@next/third-parties": "^16.4.3",
+    "@next/third-parties": "^16.4.6",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "dotenv": "^18.0.9",
     "nanoid": "^6.0.2",
-    "next": "16.4.2",
+    "next": "16.4.6",
     "pg": "^8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"
@@ -30,7 +31,7 @@
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.4.6",
     "prisma": "^7.10.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",

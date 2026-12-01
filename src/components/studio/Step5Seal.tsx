@@ -2,48 +2,245 @@
 
 // Birthday Film — Gift Studio Step 5: Seal your gift
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import en from "@/lib/messages/en.json";
 import { useDraft } from "@/lib/studio/DraftContext";
 import { uploadGiftMedia } from "@/lib/studio/uploadMedia";
 import { payForGift } from "@/lib/studio/payment";
 import { TIERS, AI_MAX_REGENERATIONS, LETTER_MAX_CHARS } from "@/lib/config/pricing";
+import { OFFER_LABEL, OFFER_PRICE, LIST_PRICE } from "@/lib/config/offer";
 import { THEMES } from "@/lib/config/themes";
+import { FieldLabel } from "./FieldLabel";
+import { validateStep5 } from "@/lib/studio/giftValidation";
 
 interface Step5Props {
   onBack: () => void;
 }
 
 const CSS = `
-.s5-label{font-family:var(--font-ui);font-size:var(--type-ui-xs);letter-spacing:.1em;text-transform:uppercase;
-  color:var(--color-text-dark);opacity:.5;margin:0 0 var(--space-2)}
-.s5-paper{border-radius:var(--radius-md,8px);padding:var(--space-4) var(--space-5,20px) var(--space-3)}
-.s5-text{display:block;width:100%;min-height:288px;resize:vertical;border:0;outline:none;background-color:transparent;
-  color:var(--color-text-light);font-family:var(--font-display),var(--font-display-deva),serif;font-style:italic;
-  font-size:1.2rem;line-height:32px;padding:0;
-  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,rgba(26,26,26,.14) 31px,rgba(26,26,26,.14) 32px);
-  background-attachment:local}
-.s5-text::placeholder{color:var(--color-text-light);opacity:.4}
-.s5-count{text-align:right;font-family:var(--font-ui);font-size:var(--type-ui-xs);color:var(--color-text-light);opacity:.55;margin:var(--space-2) 0 0}
-.s5-note{font-family:var(--font-ui);font-size:var(--type-ui-sm);color:var(--color-text-dark);opacity:.65;margin:var(--space-3) 0 0}
-.s5-row{display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap}
-.s5-block{margin-top:var(--space-8)}
-.s5-switch{display:flex;gap:var(--space-4);align-items:flex-start;justify-content:space-between;width:100%;min-height:44px;
-  text-align:left;background:transparent;border:0;padding:0;cursor:pointer;color:var(--color-text-dark);font-family:var(--font-ui)}
-.s5-switch[aria-disabled="true"]{cursor:default;opacity:.6}
-.s5-track{flex-shrink:0;width:44px;height:26px;border-radius:13px;background:rgba(255,255,255,.18);position:relative;margin-top:2px;
-  transition:background 200ms var(--ease-default)}
-.s5-track[data-on="true"]{background:var(--theme-accent,var(--color-accent))}
-.s5-knob{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;
-  transition:transform 200ms var(--ease-default)}
-.s5-track[data-on="true"] .s5-knob{transform:translateX(18px)}
-.s5-summary{margin:0;padding:var(--space-5,20px);border:1px solid var(--color-border);border-radius:var(--radius-lg);
-  display:grid;grid-template-columns:auto 1fr;gap:var(--space-2) var(--space-6);font-family:var(--font-ui);font-size:var(--type-ui-sm)}
-.s5-summary dt{opacity:.5;color:var(--color-text-dark)}
-.s5-summary dd{margin:0;color:var(--color-text-dark);text-align:right}
-.s5-link{padding:var(--space-4);border-radius:var(--radius-md,8px);border:1px dashed rgba(255,255,255,.25);
-  font-family:var(--font-ui);font-size:var(--type-ui-sm);color:var(--color-text-dark);word-break:break-all}
-@media (prefers-reduced-motion:reduce){.s5-track,.s5-knob{transition:none}}
+.s5-label {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--color-text-dark);
+  opacity: 0.72;
+  margin: 0 0 8px;
+}
+.s5-paper {
+  background: #FFFDFB;
+  border: 1.5px solid rgba(183, 110, 121, 0.22);
+  border-radius: 24px;
+  box-shadow: 0 2px 10px rgba(168, 90, 100, 0.05), 0 1px 3px rgba(168, 90, 100, 0.03);
+  padding: 22px 26px 16px;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.s5-paper:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 4px rgba(183, 110, 121, 0.15), 0 4px 16px rgba(168, 90, 100, 0.08);
+}
+.s5-paper:has(.s5-text[aria-invalid="true"]) {
+  border-color: var(--color-accent-strong);
+}
+.s5-text {
+  display: block;
+  width: 100%;
+  min-height: 288px;
+  resize: vertical;
+  border: 0;
+  outline: none;
+  background-color: transparent;
+  color: var(--color-ink-strong);
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 1.1875rem;
+  line-height: 32px;
+  padding: 0;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(168,90,100,0.08) 31px, rgba(168,90,100,0.08) 32px);
+  background-attachment: local;
+}
+.s5-text::placeholder {
+  color: var(--color-muted);
+  opacity: 0.75;
+}
+.s5-count {
+  text-align: right;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  margin: 12px 0 0;
+}
+.s5-note {
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-text-dark);
+  opacity: 0.82;
+  margin: 8px 0 0;
+}
+.s5-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.s5-block {
+  margin-top: 32px;
+}
+.s5-switch {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 8px 0;
+  cursor: pointer;
+  color: var(--color-ink-strong);
+  font-family: var(--font-ui);
+}
+.s5-switch[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.6;
+}
+.s5-switch:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+.s5-switch-label {
+  display: block;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-ink-strong);
+}
+.s5-switch-hint {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+  margin-top: 2px;
+}
+.s5-track {
+  flex-shrink: 0;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(183, 110, 121, 0.2);
+  border: 1px solid rgba(183, 110, 121, 0.25);
+  box-sizing: border-box;
+  position: relative;
+  transition: background 200ms ease, border-color 200ms ease;
+}
+.s5-track[data-on="true"] {
+  background: linear-gradient(135deg, #A85A64 0%, #8F4650 100%);
+  border-color: transparent;
+}
+.s5-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(143, 70, 80, 0.28);
+  transition: transform 200ms ease;
+}
+.s5-track[data-on="true"] .s5-knob {
+  transform: translateX(20px);
+}
+.s5-summary {
+  margin: 0;
+  padding: 24px;
+  background: #FFFDFB;
+  border: 1.5px solid rgba(183, 110, 121, 0.2);
+  border-radius: 24px;
+  box-shadow: 0 2px 10px rgba(168, 90, 100, 0.04);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  row-gap: 12px;
+  column-gap: 24px;
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+@media (max-width: 480px) {
+  .s5-summary {
+    padding: 18px 16px;
+    column-gap: 16px;
+  }
+}
+.s5-summary dt {
+  color: var(--color-muted);
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(183, 110, 121, 0.12);
+}
+.s5-summary dd {
+  margin: 0;
+  color: var(--color-ink-strong);
+  font-weight: 500;
+  text-align: right;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(183, 110, 121, 0.12);
+}
+.s5-summary dt:last-of-type,
+.s5-summary dd:last-of-type {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.s5-link {
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: #FFFDFB;
+  border: 1.5px dashed rgba(183, 110, 121, 0.35);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  color: var(--color-ink-strong);
+  word-break: break-all;
+  user-select: all;
+}
+.s5-row .studio-ghost-btn,
+.s5-block .studio-ghost-btn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
+  color: var(--color-ink-strong);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+@media (hover: hover) {
+  .s5-row .studio-ghost-btn:hover:not(:disabled),
+  .s5-block .studio-ghost-btn:hover:not(:disabled) {
+    background: var(--color-fill);
+    border-color: var(--color-accent);
+  }
+}
+.s5-row .studio-ghost-btn:focus-visible,
+.s5-block .studio-ghost-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.s5-row .studio-ghost-btn:disabled,
+.s5-block .studio-ghost-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .s5-paper,
+  .s5-track,
+  .s5-knob {
+    transition: none;
+  }
+}
 `;
 
 interface SealedState {
@@ -57,6 +254,9 @@ interface SealedState {
 export function Step5Seal({ onBack }: Step5Props) {
   const s = (en.studio.steps as Record<string, Record<string, string>>)["5"];
   const t = en.studio.seal;
+  const noticeText =
+    ((en.studio as Record<string, unknown>).requiredNotice as string) ||
+    "Fields marked * are required.";
   const { draft, dispatch } = useDraft();
   const tier = TIERS[draft.tierId];
   const theme = THEMES[draft.themeId];
@@ -64,6 +264,7 @@ export function Step5Seal({ onBack }: Step5Props) {
   const [sealing, setSealing] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [sealError, setSealError] = useState(false);
+  const [sealErrorMessage, setSealErrorMessage] = useState<string | null>(null);
   const [sealed, setSealed] = useState<SealedState | null>(null);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState(false);
@@ -71,11 +272,21 @@ export function Step5Seal({ onBack }: Step5Props) {
   const [generating, setGenerating] = useState(false);
   const [helpError, setHelpError] = useState<"memory" | "failed" | null>(null);
 
+  const letterRef = useRef<HTMLTextAreaElement>(null);
+  const dateRef = useRef<HTMLInputElement>(null);
+  const [touched, setTouched] = useState(false);
+
   const draftsLeft = AI_MAX_REGENERATIONS - draft.aiRegenerationsUsed;
   const hasName = draft.recipientName.trim().length > 0;
   const hasMemory = [draft.memory1, draft.memory2, draft.memory3].some((m) => m.trim().length > 0);
   const scheduleOn = draft.scheduledDate !== null;
   const charsLeft = LETTER_MAX_CHARS - draft.letter.length;
+
+  const errors = validateStep5({
+    letter: draft.letter,
+    scheduledDate: draft.scheduledDate,
+    isScheduled: tier.scheduled && scheduleOn,
+  });
 
   async function generate() {
     if (!tier.ai || draftsLeft <= 0 || generating) return;
@@ -122,9 +333,23 @@ export function Step5Seal({ onBack }: Step5Props) {
   }
 
   async function seal() {
-    if (!hasName || sealing) return;
+    setTouched(true);
+    if (!hasName) {
+      setSealError(true);
+      return;
+    }
+    if (errors.letter) {
+      letterRef.current?.focus();
+      return;
+    }
+    if (errors.scheduledDate) {
+      dateRef.current?.focus();
+      return;
+    }
+    if (sealing) return;
     setSealing(true);
     setSealError(false);
+    setSealErrorMessage(null);
     setPayError(false);
     setProgress(null);
 
@@ -150,9 +375,15 @@ export function Step5Seal({ onBack }: Step5Props) {
           aiRegenerationsUsed: draft.aiRegenerationsUsed,
           scheduledDate: tier.scheduled ? draft.scheduledDate : null,
           showNameInPreview: draft.showNameInPreview,
+          songUrl: draft.songUrl ? draft.songUrl : null,
         }),
       });
-      if (!res.ok) throw new Error("seal failed");
+      if (!res.ok) {
+        const errData = (await res.json().catch(() => null)) as { error?: string } | null;
+        setSealErrorMessage(errData?.error || t.sealError);
+        setSealError(true);
+        return;
+      }
       const data = (await res.json()) as { slug: string; live: boolean; editToken: string };
 
       // The gift exists now. Add its photos and voice note.
@@ -225,19 +456,20 @@ export function Step5Seal({ onBack }: Step5Props) {
     return (
       <section aria-labelledby="step5-sealed" className="step-section">
         <style>{CSS}</style>
-        <h2 id="step5-sealed" className="step-heading">
-          {sealed.live ? t.sealedLiveTitle : t.sealedTitle}
-        </h2>
-        <p className="s5-note" style={{ marginTop: 0, opacity: 0.75 }}>
+        <div className="step-body">
+          <h2 id="step5-sealed" className="step-heading">
+            {sealed.live ? t.sealedLiveTitle : t.sealedTitle}
+          </h2>
+        <p className="s5-note" style={{ marginTop: 0, opacity: 0.82 }}>
           {sealed.live ? t.liveNote : t.pendingNote}
         </p>
         {sealed.warn && (
-          <p role="alert" className="s5-note" style={{ opacity: 0.9 }}>
+          <p role="alert" className="s5-note" style={{ opacity: 0.82 }}>
             {t.mediaWarning}
           </p>
         )}
         {payError && (
-          <p role="alert" className="s5-note" style={{ opacity: 0.9 }}>
+          <p role="alert" className="step-error">
             {t.payError}
           </p>
         )}
@@ -259,7 +491,7 @@ export function Step5Seal({ onBack }: Step5Props) {
         <div className="s5-block">
           <p className="s5-label">{t.linkLabel}</p>
           <div className="s5-link">{sealed.url}</div>
-          <div className="s5-row" style={{ marginTop: "var(--space-3)" }}>
+          <div className="s5-row" style={{ marginTop: "16px" }}>
             <button type="button" className="studio-ghost-btn" onClick={copyLink}>
               {copied ? t.copied : t.copyLink}
             </button>
@@ -283,6 +515,7 @@ export function Step5Seal({ onBack }: Step5Props) {
             </button>
           </div>
         )}
+        </div>
       </section>
     );
   }
@@ -292,25 +525,34 @@ export function Step5Seal({ onBack }: Step5Props) {
   return (
     <section aria-labelledby="step5-heading" className="step-section">
       <style>{CSS}</style>
-      <h2 id="step5-heading" className="step-heading">
-        {s.title}
-      </h2>
+      <div className="step-body">
+        <h2 id="step5-heading" className="step-heading">
+          {s.title}
+        </h2>
+      <p className="step-sub">{noticeText}</p>
 
       {/* Letter */}
-      <label htmlFor="s5-letter" className="s5-label">
-        {t.letterLabel}
-      </label>
-      <div className="s5-paper" style={{ background: theme.surface, boxShadow: theme.shadow }}>
+      <FieldLabel htmlFor="s5-letter" label={t.letterLabel} required={true} className="s5-label" />
+      <div className="s5-paper">
         <textarea
+          ref={letterRef}
           id="s5-letter"
           className="s5-text"
           value={draft.letter}
           maxLength={LETTER_MAX_CHARS}
           placeholder={t.letterPlaceholder}
           onChange={(e) => dispatch({ type: "SET_LETTER", text: e.target.value })}
+          aria-required="true"
+          aria-invalid={touched && !!errors.letter ? "true" : undefined}
+          aria-describedby={touched && errors.letter ? "s5-letter-error" : undefined}
         />
         <p className="s5-count">{t.charsLeft.replace("{count}", String(charsLeft))}</p>
       </div>
+      {touched && errors.letter && (
+        <p id="s5-letter-error" role="alert" className="step-error">
+          {errors.letter}
+        </p>
+      )}
 
       {/* Help me find the words */}
       <div className="s5-block">
@@ -338,22 +580,22 @@ export function Step5Seal({ onBack }: Step5Props) {
             </div>
             <p className="s5-note">{draftsLeft <= 0 ? t.helpUsedUp : t.helpNote}</p>
             {helpError === "memory" && (
-              <p role="alert" className="s5-note" style={{ opacity: 0.9 }}>
+              <p role="alert" className="step-error">
                 {t.helpNeedMemory}
               </p>
             )}
             {helpError === "failed" && (
-              <p role="alert" className="s5-note" style={{ opacity: 0.9 }}>
+              <p role="alert" className="step-error">
                 {t.helpError}
               </p>
             )}
           </>
         ) : (
           <>
-            <p className="s5-note" style={{ marginTop: 0, opacity: 0.85 }}>
+            <p className="s5-note" style={{ marginTop: 0, opacity: 0.82 }}>
               <strong>{t.helpLocked}.</strong> {t.helpLockedHint}
             </p>
-            <div style={{ marginTop: "var(--space-3)" }}>
+            <div style={{ marginTop: "12px" }}>
               <button
                 type="button"
                 className="studio-ghost-btn"
@@ -377,8 +619,8 @@ export function Step5Seal({ onBack }: Step5Props) {
           onClick={toggleSchedule}
         >
           <span>
-            <span style={{ display: "block", fontSize: "var(--type-ui-md)" }}>{t.scheduleLabel}</span>
-            <span style={{ display: "block", fontSize: "var(--type-ui-sm)", opacity: 0.6 }}>
+            <span className="s5-switch-label">{t.scheduleLabel}</span>
+            <span className="s5-switch-hint">
               {tier.scheduled ? t.scheduleHint : t.scheduleLocked}
             </span>
           </span>
@@ -388,11 +630,10 @@ export function Step5Seal({ onBack }: Step5Props) {
         </button>
 
         {tier.scheduled && scheduleOn && (
-          <div style={{ marginTop: "var(--space-3)" }}>
-            <label htmlFor="s5-date" className="s5-label">
-              {t.scheduleDate}
-            </label>
+          <div style={{ marginTop: "12px" }}>
+            <FieldLabel htmlFor="s5-date" label={t.scheduleDate} required={true} className="s5-label" />
             <input
+              ref={dateRef}
               id="s5-date"
               type="date"
               className="studio-input"
@@ -400,12 +641,24 @@ export function Step5Seal({ onBack }: Step5Props) {
               onChange={(e) =>
                 dispatch({ type: "SET_SCHEDULED_DATE", date: e.target.value || null })
               }
+              aria-required="true"
+              aria-invalid={touched && !!errors.scheduledDate ? "true" : undefined}
+              aria-describedby={touched && errors.scheduledDate ? "s5-date-error" : undefined}
             />
+            {touched && errors.scheduledDate && (
+              <p
+                id="s5-date-error"
+                role={!errors.letter ? "alert" : undefined}
+                className="step-error"
+              >
+                {errors.scheduledDate}
+              </p>
+            )}
           </div>
         )}
 
         {!tier.scheduled && (
-          <div style={{ marginTop: "var(--space-3)" }}>
+          <div style={{ marginTop: "12px" }}>
             <button
               type="button"
               className="studio-ghost-btn"
@@ -429,8 +682,8 @@ export function Step5Seal({ onBack }: Step5Props) {
           }
         >
           <span>
-            <span style={{ display: "block", fontSize: "var(--type-ui-md)" }}>{t.previewNameLabel}</span>
-            <span style={{ display: "block", fontSize: "var(--type-ui-sm)", opacity: 0.6 }}>
+            <span className="s5-switch-label">{t.previewNameLabel}</span>
+            <span className="s5-switch-hint">
               {t.previewNameHint}
             </span>
           </span>
@@ -447,7 +700,26 @@ export function Step5Seal({ onBack }: Step5Props) {
           <dt>{t.summaryFor}</dt>
           <dd>{draft.recipientName.trim() || "—"}</dd>
           <dt>{t.summaryPlan}</dt>
-          <dd>{`${tier.label} · ₹${tier.price}`}</dd>
+          <dd>
+            <span>{t.summaryPlanOffer || OFFER_LABEL} · ₹{OFFER_PRICE}</span>{" "}
+            <span
+              style={{
+                textDecoration: "line-through",
+                opacity: 0.45,
+                fontSize: "11px",
+                marginLeft: "4px",
+              }}
+              aria-hidden="true"
+            >
+              ₹{LIST_PRICE}
+            </span>
+            <span className="sr-only">
+              {t.summaryPlanAria
+                .replace("{offerLabel}", t.summaryPlanOffer || OFFER_LABEL)
+                .replace("{offerPrice}", String(OFFER_PRICE))
+                .replace("{listPrice}", String(LIST_PRICE))}
+            </span>
+          </dd>
           <dt>{t.summaryPhotos}</dt>
           <dd>{`${draft.photos.length} / ${tier.photos}`}</dd>
           <dt>{t.summaryVoice}</dt>
@@ -458,26 +730,27 @@ export function Step5Seal({ onBack }: Step5Props) {
       </div>
 
       {!hasName && (
-        <p role="status" className="s5-note" style={{ marginTop: "var(--space-6)", opacity: 0.85 }}>
+        <p role="status" className="s5-note" style={{ marginTop: "24px", opacity: 0.82 }}>
           {t.needName}
         </p>
       )}
       {sealError && (
-        <p role="alert" className="s5-note" style={{ marginTop: "var(--space-6)", opacity: 0.9 }}>
-          {t.sealError}
+        <p role="alert" className="step-error" style={{ marginTop: "24px" }}>
+          {sealErrorMessage || t.sealError}
         </p>
       )}
+      </div>
 
-      <div className="s5-block s5-row" style={{ alignItems: "center" }}>
-        <button id="step5-back" onClick={onBack} className="studio-ghost-btn" aria-label="Back to step 4">
+      <div className="step-actions">
+        <button id="step5-back" type="button" onClick={onBack} className="studio-ghost-btn" aria-label="Back to step 4">
           Back
         </button>
         <button
           id="step5-seal"
+          type="button"
           onClick={seal}
-          disabled={!hasName || sealing}
+          disabled={sealing}
           className="studio-primary-btn"
-          style={{ flex: 1 }}
         >
           {sealing ? progress ?? t.sealing : t.sealButton}
         </button>

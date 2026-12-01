@@ -1,26 +1,29 @@
 import type { Metadata } from "next";
-import en from "@/lib/messages/en.json";
+import { OFFER_PRICE, OFFER_ENDS_AT } from "@/lib/config/offer";
+import { getFaqItems } from "@/lib/faq";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { HeroSection } from "@/components/landing/HeroSection";
+import { PhotoTrail } from "@/components/landing/PhotoTrail";
 import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
-import { DemoSection } from "@/components/landing/DemoSection";
+import { StoryDemoSection } from "@/components/landing/StoryDemoSection";
 import { PricingSection } from "@/components/landing/PricingSection";
+import { ReviewsSection } from "@/components/landing/ReviewsSection";
+import { DecorLayer } from "@/components/decor/DecorLayer";
 import { FaqSection } from "@/components/landing/FaqSection";
 import { FinalCta } from "@/components/landing/FinalCta";
+import { SlimCtaCard } from "@/components/landing/SlimCtaCard";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
 /* ── Page Metadata ──────────────────────────────────────────────────── */
 export const metadata: Metadata = {
-  title: "WishMint — Personalized Digital Surprises & Birthday Wishes",
-  description:
-    "Create a private digital surprise film for birthdays, anniversaries, and special moments. Photos, a handwritten letter, and a voice note — sealed in a cinematic experience just for them.",
+  title: `WishMint: Personalised Birthday Surprise Online | ₹${OFFER_PRICE}`,
+  description: `Make a private birthday film for someone you love: photos, a voice note, a song and a letter that types itself out. Pay once, ₹${OFFER_PRICE} launch price.`,
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "WishMint — Personalized Digital Surprises & Birthday Wishes",
-    description:
-      "Create a private digital surprise film for birthdays, anniversaries, and special moments.",
+    title: `WishMint: Personalised Birthday Surprise Online | ₹${OFFER_PRICE}`,
+    description: `Make a private birthday film: photos, voice note, song and letter. Pay once, ₹${OFFER_PRICE} launch price.`,
     url: "/",
     siteName: "WishMint",
     type: "website",
@@ -35,9 +38,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "WishMint — Personalized Digital Surprises & Birthday Wishes",
-    description:
-      "Create a private digital surprise film for birthdays, anniversaries, and special moments.",
+    title: `WishMint: Personalised Birthday Surprise Online | ₹${OFFER_PRICE}`,
+    description: `Make a private birthday film: photos, voice note, song and letter. Pay once, ₹${OFFER_PRICE}.`,
     images: ["/og-image.png"],
   },
   robots: {
@@ -45,6 +47,8 @@ export const metadata: Metadata = {
     follow: true,
   },
 };
+
+const faqItems = getFaqItems();
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -54,7 +58,6 @@ const jsonLd = {
       "@id": "https://wishmint.in/#organization",
       name: "WishMint",
       url: "https://wishmint.in",
-      logo: "https://wishmint.in/og-image.png",
       contactPoint: {
         "@type": "ContactPoint",
         email: "hello@wishmint.in",
@@ -73,9 +76,26 @@ const jsonLd = {
       },
     },
     {
+      "@type": "Service",
+      "@id": "https://wishmint.in/#service",
+      name: "WishMint birthday film",
+      provider: {
+        "@id": "https://wishmint.in/#organization",
+      },
+      areaServed: "IN",
+      offers: {
+        "@type": "Offer",
+        price: OFFER_PRICE,
+        priceCurrency: "INR",
+        availability: "https://schema.org/InStock",
+        url: "https://wishmint.in",
+        ...(OFFER_ENDS_AT ? { priceValidUntil: OFFER_ENDS_AT } : {}),
+      },
+    },
+    {
       "@type": "FAQPage",
       "@id": "https://wishmint.in/#faq",
-      mainEntity: en.landing.faq.items.map((item) => ({
+      mainEntity: faqItems.map((item) => ({
         "@type": "Question",
         name: item.q,
         acceptedAnswer: {
@@ -87,41 +107,66 @@ const jsonLd = {
   ],
 };
 
+const jsonLdString = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+
 /* ── Page (fully static — no runtime data) ────────────────────────── */
 export default function LandingPage() {
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdString }}
       />
-      <LandingNav />
-      <main id="main-content" tabIndex={-1}>
-        {/* 1. Cinematic hero */}
-        <HeroSection />
+      <div data-surface="blush">
+        <LandingNav />
+        <main id="main-content" tabIndex={-1}>
+          {/* 1. Cinematic hero */}
+          <HeroSection backdrop={<PhotoTrail />} />
 
-        {/* 2. How it works */}
-        <div id="how-it-works">
-          <HowItWorksSection />
+          {/* 2. How it works */}
+          <div id="how-it-works">
+            <HowItWorksSection />
+          </div>
+
+          {/* 3. Interactive demo — lazy-loaded */}
+          <div style={{ position: "relative" }}>
+            <StoryDemoSection />
+            <DecorLayer preset="demo" />
+          </div>
+
+          {/* 4. Pricing */}
+          <div id="pricing" style={{ position: "relative" }}>
+            <PricingSection />
+            <DecorLayer preset="pricing" />
+          </div>
+
+          {/* 4.5 Reviews */}
+          <div id="reviews" style={{ position: "relative" }}>
+            <ReviewsSection />
+          </div>
+
+          {/* 5. Frequently Asked Questions */}
+          <div id="faq" style={{ position: "relative" }}>
+            <FaqSection />
+            <DecorLayer preset="faq" />
+          </div>
+
+          {/* 6. Final CTA */}
+          <div style={{ position: "relative" }}>
+            <FinalCta />
+            <DecorLayer preset="finalCta" />
+          </div>
+
+          {/* 7. Slim horizontal CTA reminder card */}
+          <SlimCtaCard />
+        </main>
+
+        {/* 6. Footer */}
+        <div style={{ position: "relative" }}>
+          <LandingFooter />
+          <DecorLayer preset="footer" />
         </div>
-
-        {/* 3. Interactive demo — lazy-loaded */}
-        <DemoSection />
-
-        {/* 4. Pricing */}
-        <div id="pricing">
-          <PricingSection />
-        </div>
-
-        {/* 5. Frequently Asked Questions */}
-        <FaqSection />
-
-        {/* 6. Final CTA */}
-        <FinalCta />
-      </main>
-
-      {/* 6. Footer */}
-      <LandingFooter />
+      </div>
     </>
   );
 }
