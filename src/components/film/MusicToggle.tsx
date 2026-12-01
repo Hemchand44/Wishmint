@@ -7,6 +7,7 @@ interface MusicToggleProps {
   src?: string;
   defaultMuted?: boolean;
   paused?: boolean;
+  placement?: "fixed" | "stage";
 }
 
 const SESSION_KEY = "music-enabled";
@@ -20,7 +21,13 @@ const SESSION_KEY = "music-enabled";
  * Remembers user choice for the visit via sessionStorage.
  * prefers-reduced-motion: pulse disabled; icon is static.
  */
-export function MusicToggle({ src, defaultMuted = true, paused = false }: MusicToggleProps) {
+export function MusicToggle({
+  src,
+  defaultMuted = true,
+  paused = false,
+  placement = "fixed",
+}: MusicToggleProps) {
+  const isStage = placement === "stage";
   const [enabled, setEnabled] = useState(() => {
     if (typeof window === "undefined") return false;
     const saved = sessionStorage.getItem(SESSION_KEY);
@@ -46,6 +53,15 @@ export function MusicToggle({ src, defaultMuted = true, paused = false }: MusicT
     }
   }, [enabled, paused, src]);
 
+  // Audio courtesy: pause background audio when song or voice note starts
+  useEffect(() => {
+    const handleAudioStart = () => {
+      audioRef.current?.pause();
+    };
+    window.addEventListener("wishmint:audio-start", handleAudioStart);
+    return () => window.removeEventListener("wishmint:audio-start", handleAudioStart);
+  }, []);
+
   const toggle = () => {
     setEnabled((prev) => {
       const next = !prev;
@@ -60,17 +76,24 @@ export function MusicToggle({ src, defaultMuted = true, paused = false }: MusicT
         onClick={toggle}
         aria-label={enabled ? "Mute background music" : "Play background music"}
         aria-pressed={enabled}
-        className="fixed bottom-6 right-5 sm:bottom-8 sm:right-8 w-11 h-11 rounded-full flex items-center justify-center border transition-all duration-200"
+        className={`${
+          isStage
+            ? "absolute top-3 right-3"
+            : "fixed bottom-6 right-5 sm:bottom-8 sm:right-8"
+        } w-11 h-11 rounded-full flex items-center justify-center border transition-all duration-200`}
         style={{
-          zIndex: 50, // above confetti canvas
-          background: "rgba(14,14,16,0.75)",
+          position: isStage ? "absolute" : "fixed",
+          top: isStage ? "12px" : undefined,
+          right: isStage ? "12px" : undefined,
+          zIndex: isStage ? 25 : 50, // above scenes (1-2) and below dock (30) when on stage
+          background: "color-mix(in srgb, var(--color-surface) 88%, transparent)",
           backdropFilter: "blur(12px)",
-          borderColor: enabled
-            ? "var(--theme-accent, var(--color-accent))"
-            : "rgba(255,255,255,0.15)",
+          WebkitBackdropFilter: "blur(12px)",
+          border: "1px solid var(--color-line)",
+          boxShadow: "var(--shadow-card)",
           color: enabled
-            ? "var(--theme-accent, var(--color-accent))"
-            : "rgba(255,255,255,0.45)",
+            ? "var(--color-accent-strong)"
+            : "var(--color-text-dark)",
           transitionTimingFunction: "var(--ease-default)",
           // Pulse animation only when playing and not reduced motion
           animation: enabled && !prefersReduced
@@ -88,10 +111,13 @@ export function MusicToggle({ src, defaultMuted = true, paused = false }: MusicT
 
       <style>{`
         @keyframes musicPulse {
-          0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 var(--theme-accent, #B76E79); }
+          0%, 100% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 40%, transparent);
+          }
           50% {
             transform: scale(1.08);
-            box-shadow: 0 0 0 6px rgba(183,110,121,0);
+            box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent) 0%, transparent);
           }
         }
         @media (prefers-reduced-motion: reduce) {

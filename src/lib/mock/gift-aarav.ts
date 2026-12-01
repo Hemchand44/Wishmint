@@ -29,9 +29,11 @@ export interface MockGift {
   photos: MockPhoto[];
   hasVoiceNote: boolean;
   voiceSrc?: string;
+  voiceDurationSeconds?: number;
   letter: string;
   lang: "en" | "hi";
   finaleMessage: string;
+  memories?: string[];
 }
 
 export const giftAarav: MockGift = {
@@ -40,39 +42,40 @@ export const giftAarav: MockGift = {
   relationship: "Best friend",
   tone: "best-friend",
   theme: "playful-polaroid",
-  coverPhoto: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1200&q=80",
-  coverPhotoDesktop: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1600&q=85",
-  coverPhotoMobile: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900&q=85",
+  coverPhoto: "/demo/aarav-1.jpg",
+  coverPhotoDesktop: "/demo/aarav-1.jpg",
+  coverPhotoMobile: "/demo/aarav-1.jpg",
   song: {
     url: "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
     provider: "spotify",
     title: "Yellow - Acoustic Soundtrack",
     artist: "Spotify Edition",
-    thumbnailUrl: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&q=80",
+    thumbnailUrl: "/demo/aarav-1.jpg",
     spotifyId: "4cOdK2wGLETKBW3PvgPWqT",
   },
   photos: [
     {
       id: "aarav-p1",
-      src: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=80",
+      src: "/demo/aarav-1.jpg",
       caption: "That trip to Coorg, 2022",
       tiltSeed: 3.2,
     },
     {
       id: "aarav-p2",
-      src: "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=800&q=80",
+      src: "/demo/aarav-2.jpg",
       caption: "Last day of college",
       tiltSeed: -4.7,
     },
     {
       id: "aarav-p3",
-      src: "https://images.unsplash.com/photo-1606788075761-0babe0c34ca0?w=800&q=80",
+      src: "/demo/aarav-3.jpg",
       caption: "Your first half-marathon",
       tiltSeed: 2.1,
     },
   ],
   hasVoiceNote: true,
   voiceSrc: undefined, // placeholder in Phase 1
+  voiceDurationSeconds: 8,
   letter: `Aarav,
 
 I was trying to write something clever, but honestly — you know me too well for that.
@@ -84,4 +87,9 @@ Here's to another year of you being completely, unapologetically yourself.
 Happy birthday, you absolute legend.`,
   lang: "en",
   finaleMessage: "Happy Birthday, Aarav",
+  memories: [
+    "That midnight road trip when the GPS sent us into a tea estate.",
+    "How you never hesitate to show up whenever anyone needs you.",
+    "You are stronger and kinder than you give yourself credit for.",
+  ],
 };

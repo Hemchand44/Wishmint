@@ -73,7 +73,7 @@ export async function payForGift(slug: string, editToken: string): Promise<PayOu
                 name: "WishMint",
                 description: order.description,
                 // Razorpay cannot read CSS variables, so this is the Rose Gold accent as a literal colour
-                theme: { color: "#B76E79" },
+                theme: { color: "#A85A64" },
                 handler: async (response) => {
                     confirming = true; // the modal closes by itself after success, so ignore that close
                     try {

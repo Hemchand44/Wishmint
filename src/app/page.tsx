@@ -5,10 +5,13 @@ import { LandingNav } from "@/components/landing/LandingNav";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { PhotoTrail } from "@/components/landing/PhotoTrail";
 import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
-import { DemoSection } from "@/components/landing/DemoSection";
+import { StoryDemoSection } from "@/components/landing/StoryDemoSection";
 import { PricingSection } from "@/components/landing/PricingSection";
+import { ReviewsSection } from "@/components/landing/ReviewsSection";
+import { DecorLayer } from "@/components/decor/DecorLayer";
 import { FaqSection } from "@/components/landing/FaqSection";
 import { FinalCta } from "@/components/landing/FinalCta";
+import { SlimCtaCard } from "@/components/landing/SlimCtaCard";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
 /* ── Page Metadata ──────────────────────────────────────────────────── */
@@ -126,22 +129,43 @@ export default function LandingPage() {
           </div>
 
           {/* 3. Interactive demo — lazy-loaded */}
-          <DemoSection />
+          <div style={{ position: "relative" }}>
+            <StoryDemoSection />
+            <DecorLayer preset="demo" />
+          </div>
 
           {/* 4. Pricing */}
-          <div id="pricing">
+          <div id="pricing" style={{ position: "relative" }}>
             <PricingSection />
+            <DecorLayer preset="pricing" />
+          </div>
+
+          {/* 4.5 Reviews */}
+          <div id="reviews" style={{ position: "relative" }}>
+            <ReviewsSection />
           </div>
 
           {/* 5. Frequently Asked Questions */}
-          <FaqSection />
+          <div id="faq" style={{ position: "relative" }}>
+            <FaqSection />
+            <DecorLayer preset="faq" />
+          </div>
 
           {/* 6. Final CTA */}
-          <FinalCta />
+          <div style={{ position: "relative" }}>
+            <FinalCta />
+            <DecorLayer preset="finalCta" />
+          </div>
+
+          {/* 7. Slim horizontal CTA reminder card */}
+          <SlimCtaCard />
         </main>
 
         {/* 6. Footer */}
-        <LandingFooter />
+        <div style={{ position: "relative" }}>
+          <LandingFooter />
+          <DecorLayer preset="footer" />
+        </div>
       </div>
     </>
   );

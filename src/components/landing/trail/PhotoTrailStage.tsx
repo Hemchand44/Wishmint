@@ -298,9 +298,23 @@ export function PhotoTrailStage({ photos }: Props) {
     };
   }, []);
 
-  // ── SSR initial poses (deterministic, 1440×820 desktop) ───────────────────
+  // ── Fixed SSR / initial card base style (constant on server and client) ──
   const ssrMetrics = getMetrics(SSR_W, SSR_H, SSR_VP);
-  const { cardW: ssrCardW, cardH: ssrCardH } = ssrMetrics;
+  const { cardW: ssrCardW } = ssrMetrics;
+
+  const cardBaseStyle: React.CSSProperties = {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    width: `${ssrCardW}px`,
+    willChange: "transform",
+    backfaceVisibility: "hidden",
+    borderRadius: "6px",
+    boxShadow:
+      "0 16px 32px rgba(214,120,130,0.28), 0 2px 8px rgba(168,90,100,0.12)",
+    transformOrigin: "center center",
+    opacity: 0,
+  };
 
   // ── Card inner dimensions ──────────────────────────────────────────────────
   const photoBoxStyle: React.CSSProperties = {
@@ -331,33 +345,14 @@ export function PhotoTrailStage({ photos }: Props) {
       aria-hidden="true"
     >
       {Array.from({ length: maxCards }, (_, i) => {
-        const ssrPose = getPose(i, 0, ssrMetrics);
         const hasPhoto = photos.length > 0;
         const photoSrc = hasPhoto ? photos[i % photos.length] : "";
-
-        // SSR inline style
-        const ssrStyle: React.CSSProperties = {
-          position: "absolute",
-          left: 0,
-          top: 0,
-          willChange: "transform",
-          backfaceVisibility: "hidden",
-          width: `${ssrCardW}px`,
-          transform: `translate3d(${ssrPose.x - ssrCardW / 2}px,${ssrPose.y - ssrCardH / 2}px,0) rotate(${ssrPose.rotate}deg) scale(${ssrPose.scaleX},${ssrPose.scaleY})`,
-          zIndex: ssrPose.zIndex,
-          display: ssrPose.visible ? undefined : "none",
-          opacity: ssrPose.opacity,
-          borderRadius: "6px",
-          boxShadow:
-            "0 16px 32px rgba(214,120,130,0.28), 0 2px 8px rgba(168,90,100,0.12)",
-          transformOrigin: "center center",
-        };
 
         // Rose tape strip: every 4th card (i % 4 === 0)
         const hasTape = i % 4 === 0;
 
         return (
-          <div key={i} ref={setCardRef(i)} style={ssrStyle}>
+          <div key={i} ref={setCardRef(i)} style={cardBaseStyle}>
             {/* Tape strip */}
             {hasTape && (
               <div

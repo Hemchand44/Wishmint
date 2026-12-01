@@ -2,7 +2,9 @@
 
 // ============================================================
 // Birthday Film — Gift Studio: Plan Chip
-// Displays the active launch offer (non-interactive pill).
+// Non-interactive badge pill showing the active launch offer.
+// Redesigned for blush theme: warm ivory glass, rose-gold pulse dot,
+// struck list price, and crisp typography.
 // ============================================================
 
 import { OFFER_LABEL, OFFER_PRICE, LIST_PRICE } from "@/lib/config/offer";
@@ -14,57 +16,103 @@ export function PlanChip() {
     .replace("{offerPrice}", String(OFFER_PRICE))
     .replace("{listPrice}", String(LIST_PRICE));
 
+  const unlockText = en.studio.planChip.unlock.replace(
+    "{price}",
+    String(OFFER_PRICE)
+  );
+
   return (
     <div
       role="status"
       aria-label={ariaLabel}
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: "var(--space-2)",
-        padding: "6px var(--space-3)",
-        borderRadius: "var(--radius-lg)",
-        border: "1px solid var(--theme-accent, var(--color-accent))",
-        background: "rgba(255,255,255,0.04)",
-        fontFamily: "var(--font-ui)",
-        fontSize: "var(--type-ui-xs)",
-        color: "var(--color-text-dark)",
-        minHeight: "44px",
-        whiteSpace: "nowrap",
-        userSelect: "none",
-      }}
+      className="pc-root"
     >
-      {/* Accent dot */}
-      <span
-        style={{
-          display: "inline-block",
-          width: "8px",
-          height: "8px",
-          borderRadius: "50%",
-          background: "var(--theme-accent, var(--color-accent))",
-          flexShrink: 0,
-        }}
-        aria-hidden="true"
-      />
-      <span style={{ opacity: 0.65 }}>{OFFER_LABEL}</span>
-      <span
-        style={{
-          color: "var(--theme-accent, var(--color-accent))",
-          fontWeight: 600,
-        }}
-      >
-        ₹{OFFER_PRICE}
+      {/* Accent pulse dot */}
+      <span className="pc-dot-wrap" aria-hidden="true">
+        <span className="pc-dot-ping" />
+        <span className="pc-dot" />
       </span>
-      <span
-        style={{
-          textDecoration: "line-through",
-          opacity: 0.45,
-          fontSize: "11px",
-        }}
-        aria-hidden="true"
-      >
+
+      {/* Price */}
+      <span className="pc-price">{unlockText}</span>
+
+      {/* Struck list price — hidden below 480px */}
+      <span className="pc-list" aria-hidden="true">
         ₹{LIST_PRICE}
       </span>
+
+      <style>{`
+        .pc-root {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          height: 40px;
+          padding: 0 14px;
+          border-radius: 999px;
+          border: 1px solid rgba(183, 110, 121, 0.28);
+          background: linear-gradient(135deg, rgba(255, 253, 251, 0.95) 0%, rgba(253, 238, 231, 0.9) 100%);
+          box-shadow: 0 2px 8px rgba(168, 90, 100, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+          font-family: var(--font-ui);
+          font-size: var(--type-ui-xs, 0.75rem);
+          color: var(--color-ink-strong);
+          white-space: nowrap;
+          user-select: none;
+        }
+        .pc-dot-wrap {
+          position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 8px;
+          height: 8px;
+          flex-shrink: 0;
+        }
+        .pc-dot {
+          position: relative;
+          display: block;
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: var(--color-accent);
+          box-shadow: 0 0 6px rgba(183, 110, 121, 0.6);
+        }
+        .pc-dot-ping {
+          position: absolute;
+          width: 100%;
+          height: 100%;
+          border-radius: 50%;
+          background: var(--color-accent);
+          opacity: 0.6;
+          animation: pcPing 2.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+        @keyframes pcPing {
+          75%, 100% {
+            transform: scale(2.2);
+            opacity: 0;
+          }
+        }
+        .pc-price {
+          font-weight: 600;
+          color: var(--color-ink-strong);
+          letter-spacing: 0.01em;
+        }
+        .pc-list {
+          text-decoration: line-through;
+          color: var(--color-muted);
+          opacity: 0.65;
+          font-size: 0.72rem;
+        }
+        @media (max-width: 479px) {
+          .pc-list {
+            display: none;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .pc-dot-ping {
+            animation: none;
+          }
+        }
+      `}</style>
     </div>
   );
 }

@@ -39,8 +39,10 @@ async function FilmLoader({ params }: Props) {
 
 export default function FilmPage({ params }: Props) {
     return (
-        <Suspense fallback={<div style={{ minHeight: "100dvh", background: "var(--color-bg)" }} />}>
-            <FilmLoader params={params} />
-        </Suspense>
+        <div data-surface="blush">
+            <Suspense fallback={<div style={{ minHeight: "100dvh", background: "var(--color-bg)" }} />}>
+                <FilmLoader params={params} />
+            </Suspense>
+        </div>
     );
 }

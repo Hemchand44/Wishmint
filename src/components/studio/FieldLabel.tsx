@@ -51,7 +51,7 @@ export function FieldLabel({
           <span
             aria-hidden="true"
             style={{
-              color: "var(--color-error, #E55353)",
+              color: "var(--color-accent-strong)",
               marginLeft: "4px",
               fontWeight: 700,
             }}

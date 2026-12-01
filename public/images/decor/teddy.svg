@@ -1,0 +1,49 @@
+<svg width="56" height="62" viewBox="0 0 56 62" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="tbHead" cx="45%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#EBD7C5" />
+      <stop offset="70%" stop-color="#DFBF9E" />
+      <stop offset="100%" stop-color="#CEAA86" />
+    </radialGradient>
+    <radialGradient id="tbBody" cx="45%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#EBD7C5" />
+      <stop offset="75%" stop-color="#DBB793" />
+      <stop offset="100%" stop-color="#CA9F76" />
+    </radialGradient>
+    <linearGradient id="tbMuzzle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF9F2" />
+      <stop offset="100%" stop-color="#F5E8D8" />
+    </linearGradient>
+    <linearGradient id="tbBow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#B76E79" />
+      <stop offset="100%" stop-color="#8F4650" />
+    </linearGradient>
+  </defs>
+  <circle cx="28" cy="4" r="3" stroke="#D4AF37" stroke-width="1.5" fill="none" />
+  <circle cx="15" cy="18" r="8" fill="url(#tbHead)" />
+  <circle cx="15" cy="18" r="4.5" fill="#F4CBC6" opacity="0.85" />
+  <circle cx="41" cy="18" r="8" fill="url(#tbHead)" />
+  <circle cx="41" cy="18" r="4.5" fill="#F4CBC6" opacity="0.85" />
+  <ellipse cx="28" cy="44" rx="15" ry="14" fill="url(#tbBody)" />
+  <ellipse cx="28" cy="45" rx="9" ry="8" fill="#F9EFE6" opacity="0.6" />
+  <circle cx="14" cy="48" r="5" fill="url(#tbHead)" />
+  <circle cx="14" cy="48" r="2.5" fill="#F4CBC6" opacity="0.8" />
+  <circle cx="42" cy="48" r="5" fill="url(#tbHead)" />
+  <circle cx="42" cy="48" r="2.5" fill="#F4CBC6" opacity="0.8" />
+  <ellipse cx="14" cy="38" rx="4" ry="7" transform="rotate(20 14 38)" fill="url(#tbHead)" />
+  <ellipse cx="42" cy="38" rx="4" ry="7" transform="rotate(-20 42 38)" fill="url(#tbHead)" />
+  <circle cx="28" cy="25" r="14" fill="url(#tbHead)" />
+  <ellipse cx="28" cy="28.5" rx="6.5" ry="5" fill="url(#tbMuzzle)" />
+  <path d="M26 26.5 Q28 25.5 30 26.5 Q28 29 26 26.5 Z" fill="#422920" />
+  <path d="M28 28.5 V30.5 M26.5 30.5 Q28 32 29.5 30.5" stroke="#422920" stroke-width="1" stroke-linecap="round" />
+  <circle cx="23" cy="22.5" r="2" fill="#2E1B14" />
+  <circle cx="22.3" cy="21.8" r="0.7" fill="#FFF" />
+  <circle cx="33" cy="22.5" r="2" fill="#2E1B14" />
+  <circle cx="32.3" cy="21.8" r="0.7" fill="#FFF" />
+  <circle cx="20" cy="27" r="2.5" fill="#E8969A" opacity="0.45" />
+  <circle cx="36" cy="27" r="2.5" fill="#E8969A" opacity="0.45" />
+  <path d="M28 35.5 L23 33 V38 Z" fill="url(#tbBow)" />
+  <path d="M28 35.5 L33 33 V38 Z" fill="url(#tbBow)" />
+  <circle cx="28" cy="35.5" r="2" fill="#D4AF37" />
+</svg>
+

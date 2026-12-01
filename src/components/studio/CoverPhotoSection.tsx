@@ -72,12 +72,12 @@ export function CoverPhotoSection({
   return (
     <div
       style={{
-        marginBottom: "var(--space-8)",
-        padding: "var(--space-6)",
-        borderRadius: "var(--radius-lg, 16px)",
-        background: "rgba(255, 255, 255, 0.025)",
-        border: "1px solid rgba(255, 255, 255, 0.08)",
-        boxShadow: "0 8px 24px rgba(0, 0, 0, 0.2)",
+        marginBottom: "32px",
+        padding: "24px",
+        borderRadius: "24px",
+        background: "#FFFDFB",
+        border: "1.5px solid rgba(183, 110, 121, 0.22)",
+        boxShadow: "0 2px 10px rgba(168, 90, 100, 0.04)",
       }}
     >
       {/* Section Header */}
@@ -87,7 +87,7 @@ export function CoverPhotoSection({
           alignItems: "flex-start",
           justifyContent: "space-between",
           gap: "12px",
-          marginBottom: "var(--space-4)",
+          marginBottom: "16px",
         }}
       >
         <div>
@@ -100,19 +100,20 @@ export function CoverPhotoSection({
                 fontFamily: "var(--font-ui)",
                 fontSize: "1rem",
                 fontWeight: 600,
-                color: "var(--color-text-dark, #fff)",
+                color: "var(--color-ink-strong)",
                 margin: 0,
               }}
             />
             <span
               style={{
-                fontSize: "10px",
+                fontSize: "0.6875rem",
                 textTransform: "uppercase",
-                letterSpacing: "0.06em",
-                padding: "2px 8px",
+                letterSpacing: "0.1em",
+                padding: "3px 10px",
                 borderRadius: "999px",
-                background: "rgba(184, 137, 79, 0.18)",
-                color: "var(--theme-accent, var(--color-accent))",
+                background: "linear-gradient(135deg, rgba(168, 90, 100, 0.12) 0%, rgba(143, 70, 80, 0.08) 100%)",
+                border: "1px solid rgba(183, 110, 121, 0.22)",
+                color: "var(--color-accent-strong)",
                 fontWeight: 600,
               }}
             >
@@ -122,9 +123,9 @@ export function CoverPhotoSection({
           <p
             style={{
               fontFamily: "var(--font-ui)",
-              fontSize: "var(--type-ui-xs)",
+              fontSize: "0.8125rem",
               color: "var(--color-text-dark)",
-              opacity: 0.55,
+              opacity: 0.72,
               margin: "4px 0 0 0",
             }}
           >
@@ -182,19 +183,19 @@ export function CoverPhotoSection({
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              gap: "var(--space-2)",
-              padding: "var(--space-8) var(--space-4)",
+              gap: "8px",
+              padding: "32px 16px",
               border: error
-                ? "2px dashed var(--color-error, #E55353)"
+                ? "2px dashed var(--color-accent-strong)"
                 : isDragging
-                ? "2px dashed var(--theme-accent, var(--color-accent))"
-                : "2px dashed rgba(255, 255, 255, 0.16)",
-              borderRadius: "var(--radius-md, 12px)",
+                ? "2px solid var(--color-accent)"
+                : "2px dashed rgba(183, 110, 121, 0.35)",
+              borderRadius: "18px",
               background: isDragging
-                ? "rgba(184, 137, 79, 0.08)"
-                : "rgba(255, 255, 255, 0.015)",
+                ? "linear-gradient(135deg, #FFF9F6 0%, #FDF1EB 100%)"
+                : "#FAF3EE",
               cursor: "pointer",
-              transition: "all 200ms var(--ease-default)",
+              transition: "all 200ms ease",
             }}
           >
             <div
@@ -202,12 +203,14 @@ export function CoverPhotoSection({
                 width: "48px",
                 height: "48px",
                 borderRadius: "50%",
-                background: "rgba(255, 255, 255, 0.06)",
+                background: "#FFFFFF",
+                border: "1px solid rgba(183, 110, 121, 0.2)",
+                boxShadow: "0 2px 8px rgba(168, 90, 100, 0.08)",
                 display: "grid",
                 placeItems: "center",
                 color: error
-                  ? "var(--color-error, #E55353)"
-                  : "var(--theme-accent, var(--color-accent))",
+                  ? "var(--color-accent-strong)"
+                  : "var(--color-accent-strong)",
               }}
             >
               <svg
@@ -228,9 +231,9 @@ export function CoverPhotoSection({
             <span
               style={{
                 fontFamily: "var(--font-ui)",
-                fontSize: "var(--type-ui-sm)",
+                fontSize: "0.875rem",
                 fontWeight: 500,
-                color: "var(--color-text-dark)",
+                color: "var(--color-ink-strong)",
               }}
             >
               Choose image for cover photo
@@ -238,9 +241,8 @@ export function CoverPhotoSection({
             <small
               style={{
                 fontFamily: "var(--font-ui)",
-                fontSize: "var(--type-ui-xs)",
-                color: "var(--color-text-dark)",
-                opacity: 0.5,
+                fontSize: "0.75rem",
+                color: "var(--color-muted)",
               }}
             >
               Click or drag & drop • Supports desktop (16:9 / 9:16) & mobile crops
@@ -250,12 +252,7 @@ export function CoverPhotoSection({
             <p
               id="cover-photo-error"
               role={isFirstError ? "alert" : undefined}
-              style={{
-                color: "var(--color-error, #E55353)",
-                fontSize: "var(--type-ui-xs)",
-                marginTop: "var(--space-2)",
-                marginBottom: 0,
-              }}
+              className="step-error"
             >
               {error}
             </p>
@@ -280,66 +277,115 @@ export function CoverPhotoSection({
               gap: "8px",
             }}
           >
-            <div style={{ display: "flex", gap: "6px" }}>
+            <div style={{ display: "flex", gap: "8px" }}>
               <button
                 type="button"
                 onClick={() => setPreviewTab("desktop")}
+                aria-pressed={previewTab === "desktop"}
                 style={{
-                  padding: "5px 12px",
-                  borderRadius: "6px",
-                  border: "1px solid",
-                  borderColor:
+                  padding: "6px 14px",
+                  borderRadius: "999px",
+                  border: `1.5px solid ${
                     previewTab === "desktop"
-                      ? "var(--theme-accent, var(--color-accent))"
-                      : "rgba(255,255,255,0.1)",
+                      ? "var(--color-accent)"
+                      : "color-mix(in srgb, var(--color-accent) 28%, transparent)"
+                  }`,
                   background:
                     previewTab === "desktop"
-                      ? "rgba(184, 137, 79, 0.15)"
-                      : "transparent",
+                      ? "var(--color-fill)"
+                      : "var(--color-surface)",
+                  boxShadow:
+                    previewTab === "desktop"
+                      ? "0 0 0 3px var(--color-fill-strong)"
+                      : "none",
                   color:
                     previewTab === "desktop"
-                      ? "var(--theme-accent, var(--color-accent))"
+                      ? "var(--color-ink-strong)"
                       : "var(--color-text-dark)",
-                  fontSize: "var(--type-ui-xs)",
+                  fontFamily: "var(--font-ui)",
+                  fontSize: "0.8125rem",
                   cursor: "pointer",
                   fontWeight: previewTab === "desktop" ? 600 : 400,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  transition: "all 150ms ease",
                 }}
               >
-                💻 Desktop View
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="var(--color-accent-strong)"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                  <line x1="1" y1="20" x2="23" y2="20" />
+                </svg>
+                <span>Desktop View</span>
               </button>
               <button
                 type="button"
                 onClick={() => setPreviewTab("mobile")}
+                aria-pressed={previewTab === "mobile"}
                 style={{
-                  padding: "5px 12px",
-                  borderRadius: "6px",
-                  border: "1px solid",
-                  borderColor:
+                  padding: "6px 14px",
+                  borderRadius: "999px",
+                  border: `1.5px solid ${
                     previewTab === "mobile"
-                      ? "var(--theme-accent, var(--color-accent))"
-                      : "rgba(255,255,255,0.1)",
+                      ? "var(--color-accent)"
+                      : "color-mix(in srgb, var(--color-accent) 28%, transparent)"
+                  }`,
                   background:
                     previewTab === "mobile"
-                      ? "rgba(184, 137, 79, 0.15)"
-                      : "transparent",
+                      ? "var(--color-fill)"
+                      : "var(--color-surface)",
+                  boxShadow:
+                    previewTab === "mobile"
+                      ? "0 0 0 3px var(--color-fill-strong)"
+                      : "none",
                   color:
                     previewTab === "mobile"
-                      ? "var(--theme-accent, var(--color-accent))"
+                      ? "var(--color-ink-strong)"
                       : "var(--color-text-dark)",
-                  fontSize: "var(--type-ui-xs)",
+                  fontFamily: "var(--font-ui)",
+                  fontSize: "0.8125rem",
                   cursor: "pointer",
                   fontWeight: previewTab === "mobile" ? 600 : 400,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  transition: "all 150ms ease",
                 }}
               >
-                📱 Mobile View
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="var(--color-accent-strong)"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+                  <line x1="12" y1="18" x2="12.01" y2="18" />
+                </svg>
+                <span>Mobile View</span>
               </button>
             </div>
 
             <span
               style={{
-                fontSize: "11px",
+                fontFamily: "var(--font-ui)",
+                fontSize: "0.8125rem",
                 color: "var(--color-text-dark)",
-                opacity: 0.6,
+                opacity: 0.82,
               }}
             >
               {previewTab === "desktop"
@@ -358,10 +404,10 @@ export function CoverPhotoSection({
               position: "relative",
               width: "100%",
               height: "180px",
-              borderRadius: "12px",
+              borderRadius: "16px",
               overflow: "hidden",
-              border: "1px solid rgba(255, 255, 255, 0.15)",
-              boxShadow: "0 6px 20px rgba(0,0,0,0.4)",
+              border: "1px solid var(--color-line)",
+              boxShadow: "var(--shadow-card)",
             }}
           >
             {/* Background Cover Image */}
@@ -402,9 +448,11 @@ export function CoverPhotoSection({
             >
               <span
                 style={{
-                  fontFamily: "var(--font-display), serif",
-                  fontSize: "0.85rem",
-                  color: "var(--theme-accent, var(--color-accent))",
+                  fontFamily: "var(--font-heading)",
+                  fontStyle: "italic",
+                  fontSize: "0.9375rem",
+                  color: "#FFF8F2",
+                  textShadow: "0 1px 8px rgba(0,0,0,0.6)",
                   letterSpacing: "0.04em",
                 }}
               >
@@ -416,10 +464,10 @@ export function CoverPhotoSection({
                 style={{
                   width: "72px",
                   height: "48px",
-                  borderRadius: "4px",
-                  background: "#f4ede2",
-                  border: "1px solid rgba(184, 137, 79, 0.4)",
-                  boxShadow: "0 4px 12px rgba(0,0,0,0.5)",
+                  borderRadius: "6px",
+                  background: "var(--color-surface)",
+                  border: "1px solid var(--color-accent)",
+                  boxShadow: "var(--shadow-card)",
                   display: "grid",
                   placeItems: "center",
                 }}
@@ -429,16 +477,17 @@ export function CoverPhotoSection({
                     width: "14px",
                     height: "14px",
                     borderRadius: "50%",
-                    background: "#b8894f",
+                    background: "var(--color-accent)",
                   }}
                 />
               </div>
 
               <span
                 style={{
-                  fontSize: "8px",
+                  fontSize: "9px",
                   letterSpacing: "0.1em",
-                  color: "rgba(255, 255, 255, 0.65)",
+                  color: "#FFF8F2",
+                  textShadow: "0 1px 6px rgba(0,0,0,0.6)",
                   textTransform: "uppercase",
                   marginTop: "2px",
                 }}
@@ -463,14 +512,14 @@ export function CoverPhotoSection({
               style={{
                 flex: "1 1 auto",
                 minHeight: "44px",
-                padding: "0 16px",
-                borderRadius: "8px",
-                border: "1.5px solid var(--theme-accent, var(--color-accent))",
-                background: "rgba(184, 137, 79, 0.15)",
-                color: "var(--theme-accent, var(--color-accent))",
+                padding: "0 18px",
+                borderRadius: "999px",
+                border: "1.5px solid var(--color-accent)",
+                background: "var(--color-fill)",
+                color: "var(--color-ink-strong)",
                 fontFamily: "var(--font-ui)",
-                fontSize: "var(--type-ui-sm)",
-                fontWeight: 600,
+                fontSize: "0.875rem",
+                fontWeight: 500,
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center",
@@ -478,7 +527,7 @@ export function CoverPhotoSection({
                 gap: "6px",
               }}
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M6 2v14a2 2 0 0 0 2 2h14" />
                 <path d="M18 22V8a2 2 0 0 0-2-2H2" />
               </svg>
@@ -491,8 +540,8 @@ export function CoverPhotoSection({
               className="studio-ghost-btn"
               style={{
                 minHeight: "44px",
-                padding: "0 12px",
-                fontSize: "var(--type-ui-xs)",
+                padding: "0 16px",
+                fontSize: "0.8125rem",
               }}
             >
               Change
@@ -511,10 +560,8 @@ export function CoverPhotoSection({
               className="studio-ghost-btn"
               style={{
                 minHeight: "44px",
-                padding: "0 12px",
-                fontSize: "var(--type-ui-xs)",
-                color: "rgba(240, 100, 100, 0.85)",
-                borderColor: "rgba(240, 100, 100, 0.25)",
+                padding: "0 16px",
+                fontSize: "0.8125rem",
               }}
             >
               Remove

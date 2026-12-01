@@ -55,6 +55,7 @@ model Gift {
 
   photos               Photo[]
   payments             Payment[]
+  reviews              Review[]
 
   @@index([status])
 }
@@ -97,4 +98,24 @@ model LetterRequest {
 
   @@index([visitor, createdAt])
   @@index([createdAt])
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  giftId      String?
+  gift        Gift?    @relation(fields: [giftId], references: [id], onDelete: SetNull)
+  rating      Int      // 1 to 5
+  authorName  String
+  role        String?  // e.g. "Recipient", "Sender"
+  comment     String?  @db.Text
+  status      String   @default("pending") // "pending" | "approved" | "rejected"
+  isVerified  Boolean  @default(false)
+  visitorHash String?  // sha256 of IP/client fingerprint for rate-limiting and duplicate prevention
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([rating])
+  @@index([giftId])
+  @@index([visitorHash, createdAt])
 }

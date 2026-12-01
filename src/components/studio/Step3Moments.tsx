@@ -15,7 +15,6 @@ import {
 import { THEMES } from "@/lib/config/themes";
 import { CoverPhotoSection } from "./CoverPhotoSection";
 import { SongSection } from "./SongSection";
-import { FieldLabel, FormRequiredNotice } from "./FieldLabel";
 import { validateStep3 } from "@/lib/studio/giftValidation";
 
 interface Step3Props {
@@ -50,37 +49,180 @@ function formatTime(total: number): string {
 }
 
 const CSS = `
-.s3-drop{width:100%;display:flex;flex-direction:column;align-items:center;gap:var(--space-2);
-  padding:var(--space-8);border:2px dashed rgba(255,255,255,0.18);border-radius:var(--radius-lg);
-  background:transparent;color:var(--color-text-dark);cursor:pointer;min-height:44px;
-  font-family:var(--font-ui);transition:border-color 200ms var(--ease-default),background 200ms var(--ease-default)}
-.s3-drop:hover,.s3-drop-on{border-color:var(--color-accent);background:var(--color-overlay)}
-.s3-drop small{opacity:.55;font-size:var(--type-ui-xs)}
-.s3-note{margin-top:var(--space-3);font-family:var(--font-ui);font-size:var(--type-ui-sm);color:var(--color-text-dark);opacity:.75;
-  display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center}
-.s3-desk{list-style:none;margin:var(--space-6) 0 0;padding:var(--space-6);display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--space-6);
-  background:var(--color-overlay);border-radius:var(--radius-lg)}
-.s3-item{display:flex;flex-direction:column;gap:var(--space-2);cursor:grab}
-.s3-pol{padding:8px 8px 10px;border-radius:4px}
-.s3-img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
-.s3-develop{animation:s3dev 2000ms var(--ease-default) both}
-@keyframes s3dev{from{filter:sepia(.85) brightness(.5)}to{filter:none}}
-.s3-cap{margin:8px 0 0;min-height:1.2em;text-align:center;font-style:italic;font-size:var(--type-ui-sm);
-  color:var(--color-text-light);font-family:var(--font-display),var(--font-display-deva),serif}
-.s3-input{width:100%;min-height:44px;padding:0 var(--space-3);border-radius:var(--radius-md,8px);
-  border:1px solid rgba(255,255,255,0.18);background:transparent;color:var(--color-text-dark);
-  font-family:var(--font-ui);font-size:var(--type-ui-sm)}
-.s3-row{display:flex;gap:var(--space-2);flex-wrap:wrap}
-.s3-mini{flex:1;min-height:44px;padding:0 var(--space-3);border-radius:999px;border:1px solid rgba(255,255,255,0.18);
-  background:transparent;color:var(--color-text-dark);font-family:var(--font-ui);font-size:var(--type-ui-xs);cursor:pointer}
-.s3-mini:disabled{opacity:.35;cursor:default}
-.s3-voice{margin-top:var(--space-12);padding:var(--space-6);border-radius:var(--radius-lg);border:1px solid var(--color-border)}
-.s3-ring{width:72px;height:72px;border-radius:50%;border:2px solid var(--color-accent);background:transparent;
-  color:var(--color-accent);cursor:pointer;display:grid;place-items:center}
-.s3-ring-on{animation:s3pulse 1600ms var(--ease-default) infinite}
-@keyframes s3pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--color-accent) 45%,transparent)}100%{box-shadow:0 0 0 20px transparent}}
-@media (prefers-reduced-motion:reduce){.s3-develop,.s3-ring-on{animation:none}}
+.s3-drop {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 32px;
+  border: 2px dashed rgba(183, 110, 121, 0.35);
+  border-radius: 24px;
+  background: #FFFDFB;
+  color: var(--color-text-dark);
+  cursor: pointer;
+  min-height: 160px;
+  font-family: var(--font-ui);
+  box-shadow: 0 2px 10px rgba(168, 90, 100, 0.04);
+  transition: border-color 200ms var(--ease-default), background 200ms var(--ease-default), box-shadow 200ms var(--ease-default);
+}
+.s3-drop svg {
+  color: var(--color-accent-strong);
+}
+.s3-drop:hover, .s3-drop-on {
+  background: linear-gradient(135deg, #FFF9F6 0%, #FDF1EB 100%);
+  border-style: solid;
+  border-color: var(--color-accent);
+  box-shadow: 0 4px 14px rgba(168, 90, 100, 0.08);
+}
+.s3-drop small {
+  color: var(--color-muted);
+  font-size: var(--type-ui-xs);
+}
+.s3-note {
+  margin-top: var(--space-3);
+  font-family: var(--font-ui);
+  font-size: var(--type-ui-sm);
+  color: var(--color-text-dark);
+  opacity: 0.82;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+.s3-desk {
+  list-style: none;
+  margin: var(--space-6) 0 0;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 24px;
+  background: #FAF3EE;
+  border: 1.5px dashed rgba(183, 110, 121, 0.25);
+  border-radius: 24px;
+}
+.s3-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  cursor: grab;
+}
+.s3-pol {
+  padding: 8px 8px 10px;
+  border-radius: 6px;
+  background: #FFFFFF;
+  border: 1px solid rgba(183, 110, 121, 0.16);
+  box-shadow: 0 6px 18px rgba(168, 90, 100, 0.1);
+}
+.s3-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  border-radius: 3px;
+}
+.s3-develop {
+  animation: s3dev 2000ms var(--ease-default) both;
+}
+@keyframes s3dev {
+  from { filter: sepia(0.85) brightness(0.5); }
+  to { filter: none; }
+}
+.s3-cap {
+  margin: 8px 0 0;
+  min-height: 1.2em;
+  text-align: center;
+  font-style: italic;
+  font-size: var(--type-ui-sm);
+  color: var(--color-ink-strong);
+  font-family: var(--font-display), var(--font-display-deva), serif;
+}
+.s3-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: 14px;
+  border: 1.5px solid rgba(183, 110, 121, 0.24);
+  background: #FFFDFB;
+  color: var(--color-ink-strong);
+  font-family: var(--font-ui);
+  font-size: var(--type-ui-sm);
+  outline: none;
+  transition: border-color 200ms var(--ease-default), box-shadow 200ms var(--ease-default);
+}
+.s3-input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(183, 110, 121, 0.15);
+}
+.s3-row {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.s3-mini {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  border: 1px solid rgba(183, 110, 121, 0.22);
+  background: #FFFDFB;
+  color: var(--color-ink-strong);
+  font-family: var(--font-ui);
+  font-size: var(--type-ui-xs);
+  cursor: pointer;
+  transition: all 150ms var(--ease-default);
+}
+@media (hover: hover) {
+  .s3-mini:not(:disabled):hover {
+    background: #FFF3EC;
+    border-color: rgba(183, 110, 121, 0.4);
+    color: var(--color-accent-strong);
+  }
+}
+.s3-mini:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.s3-voice {
+  margin-top: var(--space-12);
+  padding: 24px;
+  border-radius: 24px;
+  border: 1.5px solid rgba(183, 110, 121, 0.22);
+  background: #FFFDFB;
+  box-shadow: 0 2px 10px rgba(168, 90, 100, 0.04);
+}
+.s3-voice-title {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 1.375rem;
+  color: var(--color-ink-strong);
+  margin: 0;
+}
+.s3-ring {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 2.5px solid var(--color-accent);
+  background: #FFFDFB;
+  color: var(--color-accent-strong);
+  box-shadow: 0 4px 14px rgba(168, 90, 100, 0.15);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 150ms var(--ease-default), box-shadow 150ms var(--ease-default);
+}
+.s3-ring-on {
+  animation: s3pulse 1600ms var(--ease-default) infinite;
+}
+@keyframes s3pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 40%, transparent); }
+  100% { box-shadow: 0 0 0 20px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s3-develop, .s3-ring-on { animation: none; }
+  .s3-mini { transition: none; }
+}
 `;
 
 export function Step3Moments({ onNext, onBack }: Step3Props) {
@@ -244,18 +386,22 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
     fontFamily: "var(--font-ui)",
     fontSize: "var(--type-ui-sm)",
     color: "var(--color-text-dark)",
-    opacity: 0.55,
+    opacity: 0.82,
     marginBottom: "var(--space-8)",
   } as const;
 
   return (
     <section aria-labelledby="step3-heading" className="step-section">
       <style>{CSS}</style>
-      <h2 id="step3-heading" className="step-heading">
-        {s.title}
-      </h2>
-      <FormRequiredNotice text={(en.studio as Record<string, unknown>).requiredNotice as string || "Fields marked * are required."} />
-      <p style={introStyle}>{m.intro}</p>
+      <div className="step-body">
+        <h2 id="step3-heading" className="step-heading">
+          {s.title}
+        </h2>
+      <p className="step-sub" style={{ marginBottom: "16px" }}>
+        {((en.studio as Record<string, unknown>).requiredNotice as string) ||
+          "Fields marked * are required."}
+      </p>
+      <p className="step-sub">{m.intro}</p>
 
       {/* Dedicated Cover Photo / Letter Box Background column */}
       <CoverPhotoSection
@@ -297,28 +443,38 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
         aria-describedby={touched && errors.photos ? "photos-error" : undefined}
         style={
           touched && errors.photos
-            ? { borderColor: "var(--color-error, #E55353)" }
+            ? { borderColor: "var(--color-accent-strong)" }
             : undefined
         }
       >
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg
+          width="28"
+          height="28"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
           <rect x="3" y="3" width="18" height="18" rx="3" />
           <circle cx="8.5" cy="8.5" r="1.5" />
           <path d="M21 15l-5-5L5 21" />
         </svg>
-        <FieldLabel
-          as="span"
-          label={m.dropLabel}
-          required={true}
+        <span
           style={{
             display: "inline-flex",
             alignItems: "center",
-            marginBottom: 0,
+            gap: "4px",
             fontSize: "inherit",
             color: "inherit",
+            fontWeight: 500,
           }}
-        />
+        >
+          {m.dropLabel} <span className="required-mark" aria-hidden="true">*</span>
+          <span className="sr-only"> (required)</span>
+        </span>
         <small>{m.dropHint.replace("{count}", String(tier.photos))}</small>
       </button>
 
@@ -326,13 +482,7 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
         <p
           id="photos-error"
           role={!errors.coverPhoto ? "alert" : undefined}
-          style={{
-            color: "var(--color-error, #E55353)",
-            fontFamily: "var(--font-ui)",
-            fontSize: "var(--type-ui-xs)",
-            marginTop: "var(--space-2)",
-            marginBottom: 0,
-          }}
+          className="step-error"
         >
           {errors.photos}
         </p>
@@ -382,8 +532,9 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
               <div
                 className="s3-pol"
                 style={{
-                  background: theme.surface,
-                  boxShadow: theme.shadow,
+                  background: "var(--color-surface)",
+                  border: "1px solid var(--color-line)",
+                  boxShadow: "var(--shadow-card)",
                   transform: `rotate(${p.tilt}deg)`,
                 }}
               >
@@ -432,18 +583,7 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
 
       {/* Voice note */}
       <div className="s3-voice">
-        <FieldLabel
-          label={m.voiceTitle}
-          required={false}
-          as="h3"
-          style={{
-            fontFamily: "var(--font-display), var(--font-display-deva), serif",
-            fontSize: "var(--type-display-md)",
-            fontWeight: 400,
-            color: "var(--color-text-dark)",
-            margin: 0,
-          }}
-        />
+        <h3 className="s3-voice-title">{m.voiceTitle}</h3>
 
         {!tier.voice ? (
           <div style={{ marginTop: "var(--space-4)" }}>
@@ -464,7 +604,11 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
 
             {draft.voiceNote ? (
               <>
-                <audio controls src={draft.voiceNote.objectUrl} style={{ width: "100%" }} />
+                <audio
+                  controls
+                  src={draft.voiceNote.objectUrl}
+                  style={{ width: "100%", accentColor: "var(--color-accent)" }}
+                />
                 <button type="button" className="studio-ghost-btn" onClick={retake}>
                   {m.voiceRetake} ({formatTime(draft.voiceNote.durationSeconds)})
                 </button>
@@ -503,11 +647,13 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
         )}
       </div>
 
-      <div style={{ marginTop: "var(--space-8)", display: "flex", gap: "var(--space-3)", alignItems: "center" }}>
+      </div>
+
+      <div className="step-actions">
         <button id="step3-back" onClick={onBack} className="studio-ghost-btn" aria-label="Back to step 2">
           Back
         </button>
-        <button id="step3-next" onClick={handleContinue} className="studio-primary-btn" style={{ flex: 1, minHeight: "44px" }}>
+        <button id="step3-next" onClick={handleContinue} className="studio-primary-btn">
           Continue
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"
             style={{ marginLeft: "var(--space-2)" }}>

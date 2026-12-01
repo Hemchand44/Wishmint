@@ -63,11 +63,21 @@ export function PolaroidPhoto({
   );
 
   useEffect(() => {
-    // Slide in immediately
-    const t = setTimeout(() => setSlideIn(true), 20);
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Already developed: nothing more to animate (devProgress starts at 1)
-    if (developed) {
+    // Slide in immediately
+    const t = setTimeout(() => {
+      setSlideIn(true);
+      if (prefersReduced && !developed) {
+        setDevProgress(1);
+        onDeveloped?.();
+      }
+    }, 20);
+
+    // Already developed or reduced motion: skip 2s rAF develop loop
+    if (developed || prefersReduced) {
       return () => clearTimeout(t);
     }
 

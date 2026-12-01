@@ -28,9 +28,9 @@ const CSS = `
 .song-skeleton {
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.04) 25%,
-    rgba(255, 255, 255, 0.12) 50%,
-    rgba(255, 255, 255, 0.04) 75%
+    rgba(183, 110, 121, 0.06) 25%,
+    rgba(183, 110, 121, 0.16) 50%,
+    rgba(183, 110, 121, 0.06) 75%
   );
   background-size: 200% 100%;
   animation: songShimmer 1.4s ease-in-out infinite;
@@ -39,7 +39,7 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) {
   .song-skeleton {
     animation: none;
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(183, 110, 121, 0.08);
   }
 }
 `;
@@ -203,10 +203,11 @@ export function SongSection() {
       className="s3-song-section"
       style={{
         marginTop: "var(--space-8)",
-        padding: "var(--space-6)",
-        borderRadius: "var(--radius-lg)",
-        border: "1px solid var(--color-border)",
-        background: "transparent",
+        padding: "24px",
+        borderRadius: "24px",
+        border: "1.5px solid rgba(183, 110, 121, 0.22)",
+        background: "#FFFDFB",
+        boxShadow: "0 2px 10px rgba(168, 90, 100, 0.04)",
       }}
     >
       <style>{CSS}</style>
@@ -247,10 +248,10 @@ export function SongSection() {
             display: "flex",
             alignItems: "center",
             gap: "var(--space-4)",
-            padding: "var(--space-5)",
-            borderRadius: "var(--radius-lg)",
-            background: "rgba(255, 255, 255, 0.02)",
-            border: "1px solid rgba(255, 255, 255, 0.08)",
+            padding: "20px",
+            borderRadius: "18px",
+            background: "#FAF3EE",
+            border: "1px solid rgba(183, 110, 121, 0.16)",
           }}
         >
           <div
@@ -258,7 +259,7 @@ export function SongSection() {
             style={{
               width: "110px",
               height: "110px",
-              borderRadius: "8px",
+              borderRadius: "12px",
               flexShrink: 0,
             }}
           />
@@ -308,16 +309,16 @@ export function SongSection() {
                 className="studio-input"
                 style={{
                   width: "100%",
-                  minHeight: "44px",
-                  padding: "0 14px",
+                  minHeight: "48px",
+                  padding: "0 16px",
                   fontFamily: "var(--font-ui)",
                   fontSize: "var(--type-ui-sm)",
-                  borderRadius: "var(--radius-md, 12px)",
+                  borderRadius: "14px",
                   border: inlineError
-                    ? "1px solid var(--color-error, #E55353)"
-                    : "1px solid rgba(255, 255, 255, 0.18)",
-                  background: "transparent",
-                  color: "var(--color-text-dark)",
+                    ? "1.5px solid var(--color-accent-strong)"
+                    : "1.5px solid rgba(183, 110, 121, 0.28)",
+                  background: "#FFFDFB",
+                  color: "var(--color-ink-strong)",
                 }}
               />
             </div>

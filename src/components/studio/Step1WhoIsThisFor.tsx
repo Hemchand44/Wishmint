@@ -7,7 +7,6 @@
 import { useRef, useState } from "react";
 import { useDraft } from "@/lib/studio/DraftContext";
 import { TONES, ToneId } from "@/lib/config/themes";
-import { FieldLabel, FormRequiredNotice } from "./FieldLabel";
 import { validateStep1 } from "@/lib/studio/giftValidation";
 import en from "@/lib/messages/en.json";
 
@@ -20,7 +19,9 @@ interface Step1Props {
 export function Step1WhoIsThisFor({ onNext }: Step1Props) {
   const { draft, dispatch } = useDraft();
   const s = (en.studio.steps as Record<string, Record<string, string>>)["1"];
-  const noticeText = (en.studio as Record<string, unknown>).requiredNotice as string || "Fields marked * are required.";
+  const noticeText =
+    ((en.studio as Record<string, unknown>).requiredNotice as string) ||
+    "Fields marked * are required.";
 
   const nameInputRef = useRef<HTMLInputElement>(null);
   const relInputRef = useRef<HTMLInputElement>(null);
@@ -28,6 +29,7 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
   const toneGroupRef = useRef<HTMLDivElement>(null);
 
   const [touched, setTouched] = useState(false);
+  const [shakeCount, setShakeCount] = useState(0);
 
   const errors = validateStep1({
     recipientName: draft.recipientName,
@@ -36,8 +38,21 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
     tone: draft.tone,
   });
 
+  const hasAnyError = Boolean(
+    errors.recipientName ||
+      errors.relationship ||
+      errors.birthdayDate ||
+      errors.tone
+  );
+
+  const shakeClass =
+    shakeCount > 0 ? (shakeCount % 2 === 1 ? " shake-1" : " shake-2") : "";
+
   const handleContinue = () => {
     setTouched(true);
+    if (hasAnyError) {
+      setShakeCount((c) => c + 1);
+    }
     if (errors.recipientName) {
       nameInputRef.current?.focus();
       return;
@@ -59,15 +74,19 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
 
   return (
     <section aria-labelledby="step1-heading" className="step-section">
-      <h2 id="step1-heading" className="step-heading">
-        {s.title}
-      </h2>
+      <div className="step-body">
+        <h2 id="step1-heading" className="step-heading">
+          {s.title}
+        </h2>
 
-      <FormRequiredNotice text={noticeText} />
+      <p className="step-sub">{noticeText}</p>
 
       {/* Recipient name */}
       <div className="field-group">
-        <FieldLabel htmlFor="recipient-name" label="Their name" required />
+        <label htmlFor="recipient-name" className="field-label">
+          Their name <span className="required-mark" aria-hidden="true">*</span>
+          <span className="sr-only"> (required)</span>
+        </label>
         <input
           ref={nameInputRef}
           id="recipient-name"
@@ -79,22 +98,15 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
           }
           maxLength={60}
           autoComplete="off"
-          className="studio-input"
+          className={`studio-input${touched && errors.recipientName ? shakeClass : ""}`}
           aria-required="true"
           aria-invalid={touched && !!errors.recipientName ? "true" : undefined}
-          aria-describedby={touched && errors.recipientName ? "recipient-name-error" : undefined}
+          aria-describedby={
+            touched && errors.recipientName ? "recipient-name-error" : undefined
+          }
         />
         {touched && errors.recipientName && (
-          <p
-            id="recipient-name-error"
-            role="alert"
-            style={{
-              color: "var(--color-error, #E55353)",
-              fontSize: "var(--type-ui-xs)",
-              marginTop: "var(--space-1)",
-              marginBottom: 0,
-            }}
-          >
+          <p id="recipient-name-error" role="alert" className="step-error">
             {errors.recipientName}
           </p>
         )}
@@ -102,7 +114,11 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
 
       {/* Relationship */}
       <div className="field-group">
-        <FieldLabel htmlFor="relationship" label="How do you know them?" required />
+        <label htmlFor="relationship" className="field-label">
+          How do you know them?{" "}
+          <span className="required-mark" aria-hidden="true">*</span>
+          <span className="sr-only"> (required)</span>
+        </label>
         <input
           ref={relInputRef}
           id="relationship"
@@ -114,21 +130,18 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
           }
           maxLength={40}
           autoComplete="off"
-          className="studio-input"
+          className={`studio-input${touched && errors.relationship ? shakeClass : ""}`}
           aria-required="true"
           aria-invalid={touched && !!errors.relationship ? "true" : undefined}
-          aria-describedby={touched && errors.relationship ? "relationship-error" : undefined}
+          aria-describedby={
+            touched && errors.relationship ? "relationship-error" : undefined
+          }
         />
         {touched && errors.relationship && (
           <p
             id="relationship-error"
             role={!errors.recipientName ? "alert" : undefined}
-            style={{
-              color: "var(--color-error, #E55353)",
-              fontSize: "var(--type-ui-xs)",
-              marginTop: "var(--space-1)",
-              marginBottom: 0,
-            }}
+            className="step-error"
           >
             {errors.relationship}
           </p>
@@ -137,7 +150,11 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
 
       {/* Birthday date */}
       <div className="field-group">
-        <FieldLabel htmlFor="birthday-date" label="When is their birthday?" required />
+        <label htmlFor="birthday-date" className="field-label">
+          When is their birthday?{" "}
+          <span className="required-mark" aria-hidden="true">*</span>
+          <span className="sr-only"> (required)</span>
+        </label>
         <input
           ref={birthdayInputRef}
           id="birthday-date"
@@ -146,22 +163,22 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
           onChange={(e) =>
             dispatch({ type: "SET_BIRTHDAY_DATE", date: e.target.value })
           }
-          className="studio-input"
-          style={{ colorScheme: "dark" }}
+          className={`studio-input${touched && errors.birthdayDate ? shakeClass : ""}`}
           aria-required="true"
           aria-invalid={touched && !!errors.birthdayDate ? "true" : undefined}
-          aria-describedby={touched && errors.birthdayDate ? "birthday-date-error" : undefined}
+          aria-describedby={
+            touched && errors.birthdayDate ? "birthday-date-error" : undefined
+          }
         />
         {touched && errors.birthdayDate && (
           <p
             id="birthday-date-error"
-            role={!errors.recipientName && !errors.relationship ? "alert" : undefined}
-            style={{
-              color: "var(--color-error, #E55353)",
-              fontSize: "var(--type-ui-xs)",
-              marginTop: "var(--space-1)",
-              marginBottom: 0,
-            }}
+            role={
+              !errors.recipientName && !errors.relationship
+                ? "alert"
+                : undefined
+            }
+            className="step-error"
           >
             {errors.birthdayDate}
           </p>
@@ -179,14 +196,12 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
         aria-describedby={touched && errors.tone ? "tone-error" : undefined}
         style={{ outline: "none" }}
       >
-        <FieldLabel id="tone-group-label" label={s.toneSectionLabel} required as="p" />
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: "var(--space-3)",
-          }}
-        >
+        <p id="tone-group-label" className="field-label">
+          {s.toneSectionLabel}{" "}
+          <span className="required-mark" aria-hidden="true">*</span>
+          <span className="sr-only"> (required)</span>
+        </p>
+        <div className={`choice-grid${touched && errors.tone ? shakeClass : ""}`}>
           {TONE_ORDER.map((toneId) => {
             const tone = TONES[toneId];
             const isSelected = draft.tone === toneId;
@@ -201,47 +216,10 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
                 role="radio"
                 aria-checked={isSelected}
                 onClick={() => dispatch({ type: "SET_TONE", tone: toneId })}
-                style={{
-                  minHeight: "44px",
-                  padding: "var(--space-3) var(--space-4)",
-                  borderRadius: "var(--radius-md)",
-                  border: isSelected
-                    ? "2px solid var(--theme-accent, var(--color-accent))"
-                    : "1px solid var(--color-border)",
-                  background: isSelected
-                    ? "rgba(183, 110, 121, 0.12)"
-                    : "transparent",
-                  color: "var(--color-text-dark)",
-                  cursor: "pointer",
-                  textAlign: "left",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "2px",
-                  transitionProperty: "border-color, background, transform",
-                  transitionDuration: "150ms",
-                  transitionTimingFunction: "var(--ease-default)",
-                  outline: "none",
-                }}
+                className={`choice-card${isSelected ? " is-selected" : ""}`}
               >
-                <span
-                  style={{
-                    fontFamily: "var(--font-ui)",
-                    fontSize: "var(--type-ui-sm)",
-                    fontWeight: isSelected ? 600 : 400,
-                  }}
-                >
-                  {tone.label}
-                </span>
-                <span
-                  style={{
-                    fontFamily: "var(--font-ui)",
-                    fontSize: "var(--type-ui-xs)",
-                    color: "var(--color-text-dark)",
-                    opacity: 0.5,
-                  }}
-                >
-                  {hint}
-                </span>
+                <span className="choice-card-title">{tone.label}</span>
+                <span className="choice-card-hint">{hint}</span>
               </button>
             );
           })}
@@ -249,27 +227,29 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
         {touched && errors.tone && (
           <p
             id="tone-error"
-            role={!errors.recipientName && !errors.relationship && !errors.birthdayDate ? "alert" : undefined}
-            style={{
-              color: "var(--color-error, #E55353)",
-              fontSize: "var(--type-ui-xs)",
-              marginTop: "var(--space-2)",
-              marginBottom: 0,
-            }}
+            role={
+              !errors.recipientName &&
+              !errors.relationship &&
+              !errors.birthdayDate
+                ? "alert"
+                : undefined
+            }
+            className="step-error"
           >
             {errors.tone}
           </p>
         )}
       </div>
 
-      {/* Next button */}
-      <div style={{ marginTop: "var(--space-8)" }}>
+      </div>
+
+      {/* Next button row */}
+      <div className="step-actions">
         <button
           id="step1-next"
           type="button"
           onClick={handleContinue}
           className="studio-primary-btn"
-          style={{ width: "100%", minHeight: "44px" }}
         >
           Continue
           <svg

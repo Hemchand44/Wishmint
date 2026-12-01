@@ -1,47 +1,66 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, DM_Sans, Noto_Serif_Devanagari, Noto_Sans_Devanagari, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AnalyticsGate } from "@/components/seo/AnalyticsGate";
 
-/* ── Marketing heading font: Playfair Display ── */
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+/* ── Marketing heading font: Playfair Display (Local font for Turbopack stability) ── */
+const playfair = localFont({
+  src: [
+    {
+      path: "../fonts/PlayfairDisplay-latin.woff2",
+      style: "normal",
+    },
+    {
+      path: "../fonts/PlayfairDisplay-Italic-latin.woff2",
+      style: "italic",
+    },
+  ],
   variable: "--font-marketing",
   display: "swap",
 });
 
 /* ── Display font: Cormorant Garamond ── */
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  style: ["normal", "italic"],
+const cormorant = localFont({
+  src: [
+    {
+      path: "../fonts/CormorantGaramond-latin.woff2",
+      weight: "300 700",
+      style: "normal",
+    },
+    {
+      path: "../fonts/CormorantGaramond-Italic-latin.woff2",
+      weight: "300 700",
+      style: "italic",
+    },
+  ],
   variable: "--font-display",
   display: "swap",
 });
 
 /* ── UI font: DM Sans ── */
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const dmSans = localFont({
+  src: "../fonts/DMSans-latin.woff2",
+  weight: "400 600",
+  style: "normal",
   variable: "--font-ui",
   display: "swap",
 });
 
 /* ── Devanagari display fallback ── */
-const notoSerifDevanagari = Noto_Serif_Devanagari({
-  subsets: ["devanagari"],
-  weight: ["300", "400", "500"],
+const notoSerifDevanagari = localFont({
+  src: "../fonts/NotoSerifDevanagari-devanagari.woff2",
+  weight: "300 500",
+  style: "normal",
   variable: "--font-display-deva",
   display: "swap",
   preload: false,
 });
 
 /* ── Devanagari UI fallback ── */
-const notoSansDevanagari = Noto_Sans_Devanagari({
-  subsets: ["devanagari"],
-  weight: ["400", "500"],
+const notoSansDevanagari = localFont({
+  src: "../fonts/NotoSansDevanagari-devanagari.woff2",
+  weight: "400 500",
+  style: "normal",
   variable: "--font-ui-deva",
   display: "swap",
   preload: false,
@@ -103,6 +122,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${cormorant.variable} ${dmSans.variable} ${notoSerifDevanagari.variable} ${notoSansDevanagari.variable} ${playfair.variable}`}
     >

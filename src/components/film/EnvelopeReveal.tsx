@@ -22,6 +22,10 @@ interface EnvelopeRevealProps {
   onOpen: () => void;
   onFlapOpened?: (mouthPos: { x: number; y: number }) => void;
   onTap?: () => void;
+  /** Additive (P3): delay in ms before opening flap to allow seal-crack animation */
+  openDelay?: number;
+  /** Additive (P3): whether the wax seal is cracking into two halves */
+  isCracking?: boolean;
 }
 
 const CSS = `
@@ -74,7 +78,7 @@ const CSS = `
 @media (hover: hover) and (pointer: fine) {
   .envelope-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 28px 64px -10px rgba(0, 0, 0, 0.72), 0 10px 24px -4px rgba(0, 0, 0, 0.5) !important;
+    box-shadow: 0 28px 64px -10px rgba(168, 90, 100, 0.32), 0 10px 24px -4px rgba(168, 90, 100, 0.2) !important;
   }
   .envelope-card:hover .envelope-pulsing {
     animation-play-state: paused;
@@ -120,6 +124,37 @@ const CSS = `
   }
 }
 
+/* Wax seal splitting animation */
+@keyframes sealCrackLeft {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% - 32px), -50%) rotate(-8deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sealCrackRight {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + 32px), -50%) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+.seal-half-left {
+  animation: sealCrackLeft 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.seal-half-right {
+  animation: sealCrackRight 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 /* Reduced motion overrides */
 @media (prefers-reduced-motion: reduce) {
   .envelope-pulsing {
@@ -135,6 +170,11 @@ const CSS = `
   .envelope-card:hover {
     transform: none !important;
   }
+  .seal-half-left,
+  .seal-half-right {
+    animation: none !important;
+    opacity: 0 !important;
+  }
 }
 `;
 
@@ -146,8 +186,11 @@ export function EnvelopeReveal({
   onOpen,
   onFlapOpened,
   onTap,
+  openDelay = 0,
+  isCracking = false,
 }: EnvelopeRevealProps) {
   const t = en.publicFilm;
+  const hasCover = Boolean(coverPhoto || coverPhotoDesktop || coverPhotoMobile);
   const [state, setState] = useState<"sealed" | "opening" | "opened">("sealed");
   const containerRef = useRef<HTMLDivElement>(null);
   const envelopeRef = useRef<HTMLDivElement>(null);
@@ -156,20 +199,28 @@ export function EnvelopeReveal({
     if (state !== "sealed") return;
     onTap?.();
 
-    // Re-measure opening mouth coordinates for the photo burst origin
-    const rect = envelopeRef.current?.getBoundingClientRect();
-    const mouthPos = rect
-      ? { x: rect.left + rect.width / 2, y: rect.top + rect.height * 0.45 }
-      : { x: window.innerWidth / 2, y: window.innerHeight * 0.58 };
+    const triggerFlap = () => {
+      // Re-measure opening mouth coordinates for the photo burst origin
+      const rect = envelopeRef.current?.getBoundingClientRect();
+      const mouthPos = rect
+        ? { x: rect.left + rect.width / 2, y: rect.top + rect.height * 0.45 }
+        : { x: window.innerWidth / 2, y: window.innerHeight * 0.58 };
 
-    onFlapOpened?.(mouthPos);
-    setState("opening");
+      onFlapOpened?.(mouthPos);
+      setState("opening");
 
-    // 700ms cinematic transition matching flap completion
-    setTimeout(() => {
-      setState("opened");
-      onOpen();
-    }, 700);
+      // 700ms cinematic transition matching flap completion
+      setTimeout(() => {
+        setState("opened");
+        onOpen();
+      }, 700);
+    };
+
+    if (openDelay > 0) {
+      setTimeout(triggerFlap, openDelay);
+    } else {
+      triggerFlap();
+    }
   };
 
   // Keyboard accessibility (Enter or Space to open)
@@ -248,6 +299,14 @@ export function EnvelopeReveal({
                 "radial-gradient(circle at center, rgba(14,14,14,0.38) 0%, rgba(10,10,10,0.78) 70%, rgba(6,6,6,0.92) 100%)",
             }}
           />
+          {/* Subtle scrim behind labels */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(to bottom, rgba(31,22,18,0.35) 0%, transparent 35%, transparent 65%, rgba(31,22,18,0.35) 100%)",
+            }}
+          />
         </div>
       )}
 
@@ -278,8 +337,8 @@ export function EnvelopeReveal({
               fontWeight: 600,
               letterSpacing: "0.24em",
               textTransform: "uppercase",
-              color: "var(--theme-accent, var(--color-accent, #ECC86C))",
-              textShadow: "0 1px 8px rgba(0, 0, 0, 0.75)",
+              color: hasCover ? "#FFF8F2" : "var(--theme-accent-text, var(--color-accent-strong))",
+              textShadow: hasCover ? "0 1px 10px rgba(0, 0, 0, 0.5)" : "none",
             }}
           >
             {t.envelopeEyebrow || "A birthday film"}
@@ -293,8 +352,8 @@ export function EnvelopeReveal({
               fontSize: "clamp(30px, 7.8cqw, 50px)",
               fontWeight: 300,
               lineHeight: 1.16,
-              color: "var(--color-text-dark, #F5F1E8)",
-              textShadow: "0 2px 18px rgba(0, 0, 0, 0.8)",
+              color: hasCover ? "#FFF8F2" : "var(--color-text-dark)",
+              textShadow: hasCover ? "0 1px 10px rgba(0, 0, 0, 0.5)" : "none",
               textWrap: "balance",
               display: "-webkit-box",
               WebkitLineClamp: 2,
@@ -328,7 +387,7 @@ export function EnvelopeReveal({
             <div
               className="envelope-card relative w-full h-full rounded-[clamp(8px,2cqw,14px)] transition-all duration-300"
               style={{
-                boxShadow: "0 20px 48px -10px rgba(0, 0, 0, 0.65), 0 8px 20px -4px rgba(0, 0, 0, 0.45)",
+                boxShadow: "0 20px 48px -10px rgba(168, 90, 100, 0.22), 0 8px 20px -4px rgba(168, 90, 100, 0.14)",
                 background: "var(--env-paper-dark, #343B25)",
               }}
             >
@@ -431,19 +490,48 @@ export function EnvelopeReveal({
               </div>
 
               {/* Gold Wax Seal (at flap tip, ~19% envelope width) */}
-              <div
-                className="absolute z-10 pointer-events-none"
-                style={{
-                  top: "55%",
-                  left: "50%",
-                  width: "19%",
-                  transform: "translate(-50%, -50%)",
-                  opacity: isOpening ? 0 : 1,
-                  transition: "opacity 320ms var(--ease-default), transform 320ms var(--ease-default)",
-                }}
-              >
-                <WaxSeal />
-              </div>
+              {isCracking ? (
+                <>
+                  {/* Left half splits and fades out */}
+                  <div
+                    className="seal-half-left absolute z-10 pointer-events-none"
+                    style={{
+                      top: "55%",
+                      left: "50%",
+                      width: "19%",
+                      clipPath: "polygon(0 0, 52% 0, 48% 100%, 0 100%)",
+                    }}
+                  >
+                    <WaxSeal />
+                  </div>
+                  {/* Right half splits and fades out */}
+                  <div
+                    className="seal-half-right absolute z-10 pointer-events-none"
+                    style={{
+                      top: "55%",
+                      left: "50%",
+                      width: "19%",
+                      clipPath: "polygon(52% 0, 100% 0, 100% 100%, 48% 100%)",
+                    }}
+                  >
+                    <WaxSeal />
+                  </div>
+                </>
+              ) : (
+                <div
+                  className="absolute z-10 pointer-events-none"
+                  style={{
+                    top: "55%",
+                    left: "50%",
+                    width: "19%",
+                    transform: "translate(-50%, -50%)",
+                    opacity: isOpening ? 0 : 1,
+                    transition: "opacity 320ms var(--ease-default), transform 320ms var(--ease-default)",
+                  }}
+                >
+                  <WaxSeal />
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -457,8 +545,8 @@ export function EnvelopeReveal({
             fontWeight: 600,
             letterSpacing: "0.14em",
             textTransform: "uppercase",
-            color: "var(--color-text-dark, #F5F1E8)",
-            textShadow: "0 2px 14px rgba(0, 0, 0, 0.8)",
+            color: hasCover ? "#FFF8F2" : "var(--color-text-dark)",
+            textShadow: hasCover ? "0 1px 10px rgba(0, 0, 0, 0.5)" : "none",
             opacity: isOpening ? 0 : 0.95,
             transition: "opacity 300ms var(--ease-default)",
           }}

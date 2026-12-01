@@ -111,6 +111,11 @@ export async function getGiftBySlug(slug: string): Promise<GiftStatusResult | nu
     const theme = asTheme(row.theme);
     const tiltMax = THEMES[theme].tiltMax;
 
+    const rawMemories = [row.memory1, row.memory2, row.memory3];
+    const memories = rawMemories
+        .map((m) => (typeof m === "string" ? m.trim() : ""))
+        .filter((m) => m.length > 0);
+
     return {
         status: "ready",
         gift: {
@@ -119,6 +124,7 @@ export async function getGiftBySlug(slug: string): Promise<GiftStatusResult | nu
             relationship: row.relationship,
             tone: asTone(row.tone),
             theme,
+            memories: memories.length > 0 ? memories : undefined,
             photos: row.photos
                 .map((p) => ({
                     id: p.id,
@@ -141,6 +147,7 @@ export async function getGiftBySlug(slug: string): Promise<GiftStatusResult | nu
                 spotifyId: row.songProvider === "spotify" ? row.songId : undefined,
             } : null,
             hasVoiceNote: row.voicePublicId !== null,
+            voiceDurationSeconds: row.voiceDurationSeconds ?? undefined,
             voiceSrc: voiceUrl(row.voicePublicId), // real audio URL arrives with the Cloudinary step
             letter: row.letter,
             lang: row.lang === "hi" ? "hi" : "en",

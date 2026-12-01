@@ -153,6 +153,33 @@ const CSS = `
     transform: scaleY(0.5) !important;
   }
 }
+
+.song-action-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--color-ink-strong) 28%, transparent);
+  color: var(--color-text-dark);
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+@media (hover: hover) {
+  .song-action-btn:hover {
+    background: var(--color-fill);
+  }
+}
+.song-action-btn:focus-visible {
+  outline: 2px solid var(--color-ink-strong);
+  outline-offset: 2px;
+}
 `;
 
 export function SongSleeve({
@@ -217,13 +244,12 @@ export function SongSleeve({
         position: "relative",
         display: "flex",
         flexDirection: "column",
-        gap: "var(--space-3, 12px)",
-        padding: isLarge ? "var(--space-6, 24px)" : "var(--space-5, 20px)",
-        borderRadius: "var(--radius-lg, 24px)",
-        background: "rgba(18, 18, 22, 0.72)",
-        border: "1px solid rgba(255, 255, 255, 0.08)",
-        backdropFilter: "blur(16px)",
-        boxShadow: "0 14px 40px rgba(0, 0, 0, 0.45)",
+        gap: "12px",
+        padding: isLarge ? "24px" : "20px",
+        borderRadius: "24px",
+        background: "var(--color-surface)",
+        border: "1px solid var(--color-line)",
+        boxShadow: "var(--shadow-card)",
         overflow: "hidden",
         ...style,
       }}
@@ -244,7 +270,7 @@ export function SongSleeve({
             backgroundSize: "cover",
             backgroundPosition: "center",
             filter: "blur(40px) saturate(1.4)",
-            opacity: 0.18,
+            opacity: 0.08,
             pointerEvents: "none",
             zIndex: 0,
           }}
@@ -269,12 +295,13 @@ export function SongSleeve({
               display: "inline-flex",
               alignItems: "center",
               gap: "6px",
-              padding: "3px 10px",
+              padding: "4px 12px",
               borderRadius: "999px",
-              background: isSpotify ? "rgba(29, 185, 84, 0.14)" : "rgba(255, 0, 0, 0.14)",
+              background: "var(--color-surface)",
               border: `1px solid ${isSpotify ? "rgba(29, 185, 84, 0.35)" : "rgba(255, 0, 0, 0.35)"}`,
-              color: isSpotify ? "#1ed760" : "#ff4b4b",
-              fontSize: "var(--type-ui-xs, 11px)",
+              color: isSpotify ? "#1DB954" : "#E52D27",
+              fontFamily: "var(--font-ui)",
+              fontSize: "0.75rem",
               fontWeight: 600,
               letterSpacing: "0.03em",
             }}
@@ -352,20 +379,10 @@ export function SongSleeve({
                 href={song.canonicalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="studio-ghost-btn"
-                style={{
-                  minHeight: "44px",
-                  padding: "0 12px",
-                  fontSize: "var(--type-ui-xs, 11px)",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "5px",
-                  textDecoration: "none",
-                  borderRadius: "var(--radius-sm, 8px)",
-                }}
+                className="song-action-btn"
                 title="Open track in new tab"
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <polygon points="5 3 19 12 5 21 5 3" />
                 </svg>
                 {testLabel}
@@ -376,15 +393,7 @@ export function SongSleeve({
               <button
                 type="button"
                 onClick={onRemove}
-                className="studio-ghost-btn"
-                style={{
-                  minHeight: "44px",
-                  padding: "0 12px",
-                  fontSize: "var(--type-ui-xs, 11px)",
-                  color: "var(--color-error, #E55353)",
-                  borderColor: "rgba(229, 83, 83, 0.28)",
-                  borderRadius: "var(--radius-sm, 8px)",
-                }}
+                className="song-action-btn"
                 aria-label={removeLabel}
               >
                 {removeLabel}
@@ -637,11 +646,11 @@ export function SongSleeve({
             <h4
               style={{
                 margin: 0,
-                fontFamily: "var(--font-display), var(--font-display-deva), Georgia, serif",
+                fontFamily: "var(--font-heading)",
                 fontSize: "clamp(1.15rem, 2.5vw, 1.35rem)",
                 fontWeight: 500,
                 lineHeight: 1.25,
-                color: "var(--color-text-dark, #F5F1E8)",
+                color: "var(--color-ink-strong)",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
@@ -655,10 +664,9 @@ export function SongSleeve({
             <p
               style={{
                 margin: 0,
-                fontFamily: "var(--font-ui), var(--font-ui-deva), sans-serif",
-                fontSize: "var(--type-ui-sm, 13px)",
-                color: "var(--color-text-dark, #F5F1E8)",
-                opacity: 0.7,
+                fontFamily: "var(--font-ui)",
+                fontSize: "0.875rem",
+                color: "var(--color-muted)",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
@@ -671,13 +679,13 @@ export function SongSleeve({
             <span
               style={{
                 marginTop: "4px",
-                fontFamily: "var(--font-ui, sans-serif)",
-                fontSize: "var(--type-ui-xs, 11px)",
-                color: brandColor,
-                opacity: 0.9,
+                fontFamily: "var(--font-ui)",
+                fontSize: "0.8125rem",
+                color: "var(--color-accent-strong)",
                 display: "inline-flex",
                 alignItems: "center",
-                gap: "4px",
+                gap: "6px",
+                fontWeight: 500,
               }}
             >
               <span>●</span>

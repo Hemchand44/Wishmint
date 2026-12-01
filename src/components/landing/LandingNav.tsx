@@ -230,26 +230,45 @@ export function LandingNav() {
           </Link>
 
           <div className="lnav-right">
-            <a
-              href="#how-it-works"
+            <Link
+              href="/#how-it-works"
               className="lnav-link"
               onClick={(e) => {
-                e.preventDefault();
-                scrollToId("how-it-works");
+                if (document.getElementById("how-it-works")) {
+                  e.preventDefault();
+                  scrollToId("how-it-works");
+                }
               }}
             >
               {en.nav.howItWorks}
-            </a>
-            <a
-              href="#pricing"
+            </Link>
+            <Link
+              href="/#pricing"
               className="lnav-link"
               onClick={(e) => {
-                e.preventDefault();
-                scrollToId("pricing");
+                if (document.getElementById("pricing")) {
+                  e.preventDefault();
+                  scrollToId("pricing");
+                }
               }}
             >
               {en.nav.pricing}
-            </a>
+            </Link>
+            <Link
+              href="/#faq"
+              className="lnav-link"
+              onClick={(e) => {
+                if (document.getElementById("faq")) {
+                  e.preventDefault();
+                  scrollToId("faq");
+                }
+              }}
+            >
+              {en.nav.faq}
+            </Link>
+            <Link href="/blog" className="lnav-link">
+              {en.nav.blog}
+            </Link>
             <Link href="/studio" className="lnav-cta">
               {en.nav.createGift}
             </Link>

@@ -132,7 +132,7 @@ export function VoiceNotePlayer({ src, duration = 0, onSkip }: VoiceNotePlayerPr
                 height: `${Math.max(8, h * 48)}px`,
                 background: isActive
                   ? "var(--theme-accent, var(--color-accent))"
-                  : "rgba(255,255,255,0.2)",
+                  : "color-mix(in srgb, var(--color-accent) 25%, transparent)",
                 transitionDuration: "80ms",
                 transitionTimingFunction: "var(--ease-default)",
               }}
@@ -170,7 +170,7 @@ export function VoiceNotePlayer({ src, duration = 0, onSkip }: VoiceNotePlayerPr
         <div className="flex-1 flex flex-col gap-1">
           <div
             className="relative h-1 rounded-full overflow-hidden cursor-pointer"
-            style={{ background: "rgba(255,255,255,0.15)" }}
+            style={{ background: "var(--color-fill-strong)" }}
             role="slider"
             aria-label="Playback position"
             aria-valuenow={Math.round(currentTime)}
@@ -199,8 +199,7 @@ export function VoiceNotePlayer({ src, duration = 0, onSkip }: VoiceNotePlayerPr
             style={{
               fontFamily: "var(--font-ui)",
               fontSize: "var(--type-ui-xs)",
-              color: "var(--color-text-dark)",
-              opacity: 0.5,
+              color: "var(--color-muted)",
             }}
           >
             <span>{formatTime(currentTime)}</span>
