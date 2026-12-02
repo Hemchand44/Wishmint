@@ -15,7 +15,13 @@ const ALLOWED_PATHS = new Set([
 function AnalyticsGateInner() {
   const pathname = usePathname();
 
-  if (!pathname || !ALLOWED_PATHS.has(pathname)) {
+  const isAllowed =
+    pathname !== null &&
+    (ALLOWED_PATHS.has(pathname) ||
+      pathname === "/blog" ||
+      pathname.startsWith("/blog/"));
+
+  if (!isAllowed) {
     return null;
   }
 
