@@ -3,7 +3,7 @@ import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
 export const metadata: Metadata = {
-  title: "Contact Us | WishMint",
+  title: "Contact Us",
   description:
     "Get in touch with the WishMint support team. Reach out for gift assistance, technical help, or feedback.",
   alternates: {

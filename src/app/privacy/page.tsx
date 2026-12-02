@@ -3,7 +3,7 @@ import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | WishMint",
+  title: "Privacy Policy",
   description:
     "Learn how WishMint protects your privacy, manages uploaded photos and voice notes, and handles private surprise gift links.",
   alternates: {

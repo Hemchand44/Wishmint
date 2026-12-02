@@ -3,7 +3,7 @@ import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
 export const metadata: Metadata = {
-  title: "Cancellation & Refund Policy | WishMint",
+  title: "Cancellation & Refund Policy",
   description:
     "Learn about WishMint's refund policy, resolution timelines, and digital surprise satisfaction commitments.",
   alternates: {
