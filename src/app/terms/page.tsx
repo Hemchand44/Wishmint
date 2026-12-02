@@ -4,14 +4,14 @@ import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
 export const metadata: Metadata = {
-  title: "Terms of Service",
+  title: "Terms of Service & Usage Agreement",
   description:
     "Review the terms of service, acceptable use, and service commitments for creating digital surprise gifts on WishMint.",
   alternates: {
     canonical: "/terms",
   },
   openGraph: {
-    title: "Terms of Service | WishMint",
+    title: "Terms of Service & Usage Agreement | WishMint",
     description:
       "Review the terms of service, acceptable use, and service commitments for creating digital surprise gifts on WishMint.",
     url: "/terms",

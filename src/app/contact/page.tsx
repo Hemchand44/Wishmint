@@ -3,14 +3,14 @@ import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
 export const metadata: Metadata = {
-  title: "Contact Us",
+  title: "Contact WishMint Support & Gift Help",
   description:
     "Get in touch with the WishMint support team. Reach out for gift assistance, technical help, or feedback.",
   alternates: {
     canonical: "/contact",
   },
   openGraph: {
-    title: "Contact Us | WishMint",
+    title: "Contact WishMint Support & Gift Help | WishMint",
     description:
       "Get in touch with the WishMint support team. Reach out for gift assistance, technical help, or feedback.",
     url: "/contact",
