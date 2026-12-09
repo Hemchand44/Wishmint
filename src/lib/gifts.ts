@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
-import type { MockGift } from "@/lib/mock/gift-aarav";
+import { giftAarav, type MockGift } from "@/lib/mock/gift-aarav";
 import type { DraftSong } from "@/lib/studio/draftTypes";
 import { THEMES, type ThemeId } from "@/lib/config/themes";
 
@@ -23,8 +23,23 @@ export type FilmGift = Omit<MockGift, "song"> & {
 };
 
 export type GiftStatusResult =
-    | { status: "ready"; gift: FilmGift }
+    | { status: "ready"; gift: FilmGift | MockGift }
     | { status: "locked"; firstName: string; opensOn: string };
+
+/** Explicit allowlist of static fallback demos served without DB records. */
+const STATIC_DEMO_GIFTS: Record<string, MockGift> = {
+    aarav: giftAarav,
+};
+
+function getStaticDemoGift(slug: string): MockGift | null {
+    return Object.hasOwn(STATIC_DEMO_GIFTS, slug) ? STATIC_DEMO_GIFTS[slug] : null;
+}
+
+function formatSafePreviewName(recipientName: string, showNameInPreview: boolean): string | null {
+    const first = recipientName.trim().split(/\s+/)[0] ?? "";
+    const safe = showNameInPreview && /^[\p{Script=Latin}'’.-]+$/u.test(first);
+    return safe ? first : null;
+}
 
 const THEME_IDS = Object.keys(THEMES) as string[];
 const TONES = ["romantic", "best-friend", "family", "funny"] as const;
@@ -68,13 +83,26 @@ function isLive(row: { status: string; expiresAt: Date | null }): boolean {
     return !row.expiresAt || row.expiresAt.getTime() > Date.now();
 }
 
+/** Lightweight existence and liveness check for 404 routing before streaming. */
+export async function isGiftAccessibleBySlug(slug: string): Promise<boolean> {
+    if (getStaticDemoGift(slug) !== null) return true;
+    const row = await prisma.gift.findUnique({
+        where: { slug },
+        select: { status: true, expiresAt: true },
+    });
+    return row !== null && isLive(row);
+}
+
 /** Full gift for the recipient page. Returns null if missing, unsealed or expired. */
 export async function getGiftBySlug(slug: string): Promise<GiftStatusResult | null> {
     const row = await prisma.gift.findUnique({
         where: { slug },
         include: { photos: { orderBy: { position: "asc" } } },
     });
-    if (!row || !isLive(row)) return null;
+    if (!row || !isLive(row)) {
+        const demo = getStaticDemoGift(slug);
+        return demo ? { status: "ready", gift: demo } : null;
+    }
 
     // A gift is locked while today's date in India (Asia/Kolkata) is before scheduledFor
     if (row.scheduledFor) {
@@ -174,9 +202,17 @@ export async function getGiftPreview(
             expiresAt: true,
         },
     });
-    if (!row || !isLive(row)) return null;
+    if (!row || !isLive(row)) {
+        const demo = getStaticDemoGift(slug);
+        if (!demo) return null;
+        return {
+            name: formatSafePreviewName(demo.recipientName, true),
+            themeId: demo.theme,
+        };
+    }
 
-    const first = row.recipientName.trim().split(/\s+/)[0] ?? "";
-    const safe = row.showNameInPreview && /^[\p{Script=Latin}'’.-]+$/u.test(first);
-    return { name: safe ? first : null, themeId: asTheme(row.theme) };
+    return {
+        name: formatSafePreviewName(row.recipientName, row.showNameInPreview),
+        themeId: asTheme(row.theme),
+    };
 }
