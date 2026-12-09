@@ -1,5 +1,5 @@
 // Browser side of the upload flow: shrink photos, upload straight to Cloudinary
-// with a signature from our server, then tell our server what to save.
+// with a signature from our server, then save verified assets to our server.
 
 import type { DraftPhoto, DraftVoiceNote } from "./draftTypes";
 import {
@@ -19,29 +19,48 @@ interface SignResponse {
     uploadUrl: string;
 }
 
-interface Uploaded {
+export interface UploadedPhotoAsset {
     publicId: string;
     width: number;
     height: number;
     bytes: number;
 }
 
+export interface UploadedVoiceAsset {
+    objectUrl: string;
+    publicId: string;
+    durationSeconds: number;
+}
+
 export interface UploadResult {
     savedPhotos: number;
+    totalPhotos: number;
     failedPhotos: number;
     voiceSaved: boolean;
     voiceFailed: boolean;
+    serverSaveFailed: boolean;
+    uploadedPhotosById: Record<string, UploadedPhotoAsset>;
+    uploadedVoice: UploadedVoiceAsset | null;
 }
 
 async function signUpload(
     slug: string,
     editToken: string,
-    kind: "photo" | "voice"
+    kind: "photo" | "voice",
+    meta: { bytes: number; mimeType: string; replaceVoice?: boolean },
+    fetchFn: typeof fetch
 ): Promise<SignResponse> {
-    const res = await fetch("/api/uploads/sign", {
+    const res = await fetchFn("/api/uploads/sign", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug, editToken, kind }),
+        body: JSON.stringify({
+            slug,
+            editToken,
+            kind,
+            bytes: meta.bytes,
+            mimeType: meta.mimeType,
+            replaceVoice: meta.replaceVoice,
+        }),
     });
     if (!res.ok) throw new Error("sign failed");
     return (await res.json()) as SignResponse;
@@ -71,17 +90,21 @@ async function toPhotoBlob(objectUrl: string): Promise<Blob | null> {
     } catch {
         /* some formats (for example HEIC on desktop Chrome) cannot be decoded here */
     }
-    return original.size <= PHOTO_MAX_BYTES ? original : null;
+    return original.size > 0 && original.size <= PHOTO_MAX_BYTES ? original : null;
 }
 
-async function uploadToCloudinary(sign: SignResponse, blob: Blob): Promise<Uploaded> {
+async function uploadToCloudinary(
+    sign: SignResponse,
+    blob: Blob,
+    fetchFn: typeof fetch
+): Promise<UploadedPhotoAsset> {
     const form = new FormData();
     form.append("file", blob);
     form.append("api_key", sign.apiKey);
     form.append("timestamp", String(sign.timestamp));
     form.append("public_id", sign.publicId);
     form.append("signature", sign.signature);
-    const res = await fetch(sign.uploadUrl, { method: "POST", body: form });
+    const res = await fetchFn(sign.uploadUrl, { method: "POST", body: form });
     if (!res.ok) throw new Error("upload failed");
     const data = (await res.json()) as {
         public_id?: string;
@@ -117,14 +140,39 @@ export async function uploadGiftMedia(opts: {
     editToken: string;
     photos: DraftPhoto[];
     voice: DraftVoiceNote | null;
+    existingPhotosById?: Record<string, UploadedPhotoAsset>;
+    existingVoice?: UploadedVoiceAsset | null;
+    sync?: boolean;
     onProgress?: (done: number, total: number) => void;
+    fetchFn?: typeof fetch;
+    preparePhotoFn?: (objectUrl: string) => Promise<Blob | null>;
+    prepareVoiceFn?: (objectUrl: string) => Promise<Blob | null>;
 }): Promise<UploadResult> {
     const { slug, editToken, photos, voice, onProgress } = opts;
-    const total = photos.length + (voice ? 1 : 0);
-    if (total === 0) {
-        return { savedPhotos: 0, failedPhotos: 0, voiceSaved: false, voiceFailed: false };
+    const fetchFn = opts.fetchFn ?? fetch;
+    const preparePhoto = opts.preparePhotoFn ?? toPhotoBlob;
+    const prepareVoice =
+        opts.prepareVoiceFn ?? (async (url: string) => (await fetchFn(url)).blob());
+
+    const nextPhotosById: Record<string, UploadedPhotoAsset> = {
+        ...(opts.existingPhotosById ?? {}),
+    };
+    let nextVoice: UploadedVoiceAsset | null = opts.existingVoice ?? null;
+
+    if (photos.length === 0) {
+        return {
+            savedPhotos: 0,
+            totalPhotos: 0,
+            failedPhotos: 0,
+            voiceSaved: false,
+            voiceFailed: false,
+            serverSaveFailed: false,
+            uploadedPhotosById: nextPhotosById,
+            uploadedVoice: null,
+        };
     }
 
+    const total = photos.length + (voice ? 1 : 0);
     let done = 0;
     const tick = () => {
         done++;
@@ -132,14 +180,28 @@ export async function uploadGiftMedia(opts: {
     };
     onProgress?.(0, total);
 
-    // Photos (3 at a time), keeping the sender's order
-    const uploaded: Array<(Uploaded & { caption: string }) | null> = photos.map(() => null);
+    // Photos (3 at a time), keeping the sender's order and skipping already-uploaded items
+    const uploaded: Array<(UploadedPhotoAsset & { caption: string }) | null> = photos.map(() => null);
     await runPool(photos, PHOTO_PARALLEL_UPLOADS, async (photo, i) => {
         try {
-            const blob = await toPhotoBlob(photo.objectUrl);
-            if (!blob) throw new Error("unreadable photo");
-            const sign = await signUpload(slug, editToken, "photo");
-            const result = await uploadToCloudinary(sign, blob);
+            const cached = nextPhotosById[photo.id];
+            if (cached) {
+                uploaded[i] = { ...cached, caption: photo.caption };
+                return;
+            }
+            const blob = await preparePhoto(photo.objectUrl);
+            if (!blob || blob.size < 1 || blob.size > PHOTO_MAX_BYTES) {
+                throw new Error("unreadable or oversized photo");
+            }
+            const sign = await signUpload(
+                slug,
+                editToken,
+                "photo",
+                { bytes: blob.size, mimeType: blob.type || "image/jpeg" },
+                fetchFn
+            );
+            const result = await uploadToCloudinary(sign, blob, fetchFn);
+            nextPhotosById[photo.id] = result;
             uploaded[i] = { ...result, caption: photo.caption };
         } catch {
             uploaded[i] = null;
@@ -148,52 +210,109 @@ export async function uploadGiftMedia(opts: {
         }
     });
 
-    // Voice note
+    // Voice note (skip re-upload if identical objectUrl already succeeded)
     let voiceUpload: { publicId: string; durationSeconds: number } | null = null;
     let voiceFailed = false;
     if (voice) {
         try {
-            const blob = await (await fetch(voice.objectUrl)).blob();
-            if (blob.size > VOICE_MAX_BYTES) throw new Error("voice note too large");
-            const sign = await signUpload(slug, editToken, "voice");
-            const result = await uploadToCloudinary(sign, blob);
-            voiceUpload = { publicId: result.publicId, durationSeconds: voice.durationSeconds };
+            if (nextVoice && nextVoice.objectUrl === voice.objectUrl) {
+                voiceUpload = {
+                    publicId: nextVoice.publicId,
+                    durationSeconds: voice.durationSeconds,
+                };
+            } else {
+                const blob = await prepareVoice(voice.objectUrl);
+                if (!blob || blob.size < 1 || blob.size > VOICE_MAX_BYTES) {
+                    throw new Error("voice note missing or too large");
+                }
+                const sign = await signUpload(
+                    slug,
+                    editToken,
+                    "voice",
+                    {
+                        bytes: blob.size,
+                        mimeType: blob.type || "audio/webm",
+                        replaceVoice: Boolean(nextVoice || opts.sync),
+                    },
+                    fetchFn
+                );
+                const result = await uploadToCloudinary(sign, blob, fetchFn);
+                nextVoice = {
+                    objectUrl: voice.objectUrl,
+                    publicId: result.publicId,
+                    durationSeconds: voice.durationSeconds,
+                };
+                voiceUpload = {
+                    publicId: result.publicId,
+                    durationSeconds: voice.durationSeconds,
+                };
+            }
         } catch {
             voiceFailed = true;
         } finally {
             tick();
         }
+    } else {
+        nextVoice = null;
     }
 
     const good = uploaded.filter(
-        (u): u is Uploaded & { caption: string } => u !== null
+        (u): u is UploadedPhotoAsset & { caption: string } => u !== null
     );
     const failedPhotos = photos.length - good.length;
 
-    if (good.length === 0 && !voiceUpload) {
-        return { savedPhotos: 0, failedPhotos, voiceSaved: false, voiceFailed };
+    // Never commit partial/broken media sets or empty photo sets when any upload failed.
+    if (failedPhotos > 0 || voiceFailed || good.length === 0) {
+        return {
+            savedPhotos: 0,
+            totalPhotos: 0,
+            failedPhotos,
+            voiceSaved: false,
+            voiceFailed,
+            serverSaveFailed: false,
+            uploadedPhotosById: nextPhotosById,
+            uploadedVoice: nextVoice,
+        };
     }
 
-    // Tell our server what to save
+    // Persist verified uploads on our server before allowing payment.
     try {
-        const res = await fetch(`/api/gifts/${encodeURIComponent(slug)}/media`, {
+        const res = await fetchFn(`/api/gifts/${encodeURIComponent(slug)}/media`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ editToken, photos: good, voice: voiceUpload }),
+            body: JSON.stringify({
+                editToken,
+                sync: Boolean(opts.sync),
+                photos: good,
+                voice: voiceUpload,
+            }),
         });
         if (!res.ok) throw new Error("save failed");
+        const saved = (await res.json().catch(() => null)) as {
+            savedPhotos?: number;
+            totalPhotos?: number;
+            savedVoice?: boolean;
+        } | null;
         return {
-            savedPhotos: good.length,
-            failedPhotos,
+            savedPhotos: saved?.savedPhotos ?? good.length,
+            totalPhotos: saved?.totalPhotos ?? good.length,
+            failedPhotos: 0,
             voiceSaved: voiceUpload !== null,
-            voiceFailed,
+            voiceFailed: false,
+            serverSaveFailed: false,
+            uploadedPhotosById: nextPhotosById,
+            uploadedVoice: nextVoice,
         };
     } catch {
         return {
             savedPhotos: 0,
-            failedPhotos: photos.length,
+            totalPhotos: 0,
+            failedPhotos: 0,
             voiceSaved: false,
-            voiceFailed: voice !== null,
+            voiceFailed: false,
+            serverSaveFailed: true,
+            uploadedPhotosById: nextPhotosById,
+            uploadedVoice: nextVoice,
         };
     }
 }

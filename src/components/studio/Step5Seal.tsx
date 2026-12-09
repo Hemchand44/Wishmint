@@ -2,16 +2,35 @@
 
 // Birthday Film — Gift Studio Step 5: Seal your gift
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import en from "@/lib/messages/en.json";
 import { useDraft } from "@/lib/studio/DraftContext";
-import { uploadGiftMedia } from "@/lib/studio/uploadMedia";
-import { payForGift } from "@/lib/studio/payment";
+import {
+  uploadGiftMedia,
+  type UploadedPhotoAsset,
+  type UploadedVoiceAsset,
+} from "@/lib/studio/uploadMedia";
+import {
+  payForGift,
+  checkPaymentStatus,
+  recoverPaymentStatus,
+  type PayPhase,
+} from "@/lib/studio/payment";
+import {
+  savePendingGift,
+  loadPendingGift,
+  clearPendingGift,
+} from "@/lib/studio/pendingGift";
 import { TIERS, AI_MAX_REGENERATIONS, LETTER_MAX_CHARS } from "@/lib/config/pricing";
 import { OFFER_LABEL, OFFER_PRICE, LIST_PRICE } from "@/lib/config/offer";
 import { THEMES } from "@/lib/config/themes";
 import { FieldLabel } from "./FieldLabel";
-import { validateStep5 } from "@/lib/studio/giftValidation";
+import {
+  validateStep1,
+  validateStep2,
+  validatePhotos,
+  validateStep5,
+} from "@/lib/studio/giftValidation";
 
 interface Step5Props {
   onBack: () => void;
@@ -265,12 +284,72 @@ export function Step5Seal({ onBack }: Step5Props) {
   const [progress, setProgress] = useState<string | null>(null);
   const [sealError, setSealError] = useState(false);
   const [sealErrorMessage, setSealErrorMessage] = useState<string | null>(null);
+  const [uploadFailed, setUploadFailed] = useState(false);
   const [sealed, setSealed] = useState<SealedState | null>(null);
   const [paying, setPaying] = useState(false);
+  const [payPhase, setPayPhase] = useState<PayPhase | null>(null);
+  const [checkingStatus, setCheckingStatus] = useState(false);
   const [payError, setPayError] = useState(false);
+  const [payUnconfirmed, setPayUnconfirmed] = useState(false);
+  const [payMessage, setPayMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [helpError, setHelpError] = useState<"memory" | "failed" | null>(null);
+
+  const activeDraftRef = useRef<{ slug: string; editToken: string } | null>(null);
+  const uploadedPhotosRef = useRef<Record<string, UploadedPhotoAsset>>({});
+  const uploadedVoiceRef = useRef<UploadedVoiceAsset | null>(null);
+
+  useEffect(() => {
+    const pending = loadPendingGift();
+    if (!pending) return;
+
+    activeDraftRef.current = { slug: pending.slug, editToken: pending.editToken };
+    if (pending.editing) {
+      // User returned to edit an unpaid draft; keep form visible while retaining draft credentials.
+      return;
+    }
+
+    let cancelled = false;
+    void Promise.resolve()
+      .then(() => {
+        if (cancelled) return null;
+        setSealed({
+          url: `${window.location.origin}/p/${pending.slug}`,
+          live: false,
+          warn: pending.warn,
+          slug: pending.slug,
+          editToken: pending.editToken,
+        });
+        setCheckingStatus(true);
+        return checkPaymentStatus(pending.slug, pending.editToken);
+      })
+      .then((status) => {
+        if (cancelled || !status) return;
+        if (status.live) {
+          clearPendingGift();
+          activeDraftRef.current = null;
+          setSealed((prev) => (prev ? { ...prev, live: true } : prev));
+          setPayError(false);
+          setPayUnconfirmed(false);
+          setPayMessage(null);
+        } else if (status.status === "invalid") {
+          clearPendingGift();
+          activeDraftRef.current = null;
+          setSealed(null);
+          setPayUnconfirmed(false);
+        } else if (status.status === "unconfirmed" || status.status === "error") {
+          setPayUnconfirmed(true);
+        } else {
+          setPayUnconfirmed(false);
+        }
+        setCheckingStatus(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const letterRef = useRef<HTMLTextAreaElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
@@ -334,10 +413,41 @@ export function Step5Seal({ onBack }: Step5Props) {
 
   async function seal() {
     setTouched(true);
-    if (!hasName) {
+    const step1Errors = validateStep1({
+      recipientName: draft.recipientName,
+      relationship: draft.relationship,
+      birthdayDate: draft.birthdayDate,
+      tone: draft.tone,
+    });
+    const firstStep1Error =
+      step1Errors.recipientName ||
+      step1Errors.relationship ||
+      step1Errors.birthdayDate ||
+      step1Errors.tone;
+    if (firstStep1Error) {
       setSealError(true);
+      setSealErrorMessage(firstStep1Error);
       return;
     }
+
+    const step2Errors = validateStep2({
+      memory1: draft.memory1,
+      memory2: draft.memory2,
+    });
+    const firstStep2Error = step2Errors.memory1 || step2Errors.memory2;
+    if (firstStep2Error) {
+      setSealError(true);
+      setSealErrorMessage(firstStep2Error);
+      return;
+    }
+
+    const photosErr = validatePhotos(draft.photos);
+    if (photosErr) {
+      setSealError(true);
+      setSealErrorMessage(photosErr);
+      return;
+    }
+
     if (errors.letter) {
       letterRef.current?.focus();
       return;
@@ -350,77 +460,178 @@ export function Step5Seal({ onBack }: Step5Props) {
     setSealing(true);
     setSealError(false);
     setSealErrorMessage(null);
+    setUploadFailed(false);
     setPayError(false);
+    setPayUnconfirmed(false);
+    setPayMessage(null);
     setProgress(null);
 
     // If the plan was switched after choosing, never send what the plan does not include
     const themeId =
       tier.themes === 1 && theme.minTier === "premium" ? "warm-letters" : draft.themeId;
 
-    try {
-      const res = await fetch("/api/gifts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tier: draft.tierId,
-          recipientName: draft.recipientName,
-          relationship: draft.relationship,
-          birthdayDate: draft.birthdayDate || null,
-          tone: draft.tone,
-          memory1: draft.memory1,
-          memory2: draft.memory2,
-          memory3: draft.memory3,
-          theme: themeId,
-          letter: draft.letter,
-          aiRegenerationsUsed: draft.aiRegenerationsUsed,
-          scheduledDate: tier.scheduled ? draft.scheduledDate : null,
-          showNameInPreview: draft.showNameInPreview,
-          songUrl: draft.songUrl ? draft.songUrl : null,
-        }),
-      });
-      if (!res.ok) {
-        const errData = (await res.json().catch(() => null)) as { error?: string } | null;
-        setSealErrorMessage(errData?.error || t.sealError);
-        setSealError(true);
-        return;
-      }
-      const data = (await res.json()) as { slug: string; live: boolean; editToken: string };
+    const payload = {
+      tier: draft.tierId,
+      recipientName: draft.recipientName,
+      relationship: draft.relationship,
+      birthdayDate: draft.birthdayDate || null,
+      tone: draft.tone,
+      memory1: draft.memory1,
+      memory2: draft.memory2,
+      memory3: draft.memory3,
+      theme: themeId,
+      letter: draft.letter,
+      aiRegenerationsUsed: draft.aiRegenerationsUsed,
+      scheduledDate: tier.scheduled ? draft.scheduledDate : null,
+      showNameInPreview: draft.showNameInPreview,
+      songUrl: draft.songUrl ? draft.songUrl : null,
+    };
 
-      // The gift exists now. Add its photos and voice note.
-      let warn = false;
-      try {
-        const result = await uploadGiftMedia({
-          slug: data.slug,
-          editToken: data.editToken,
-          photos: draft.photos.slice(0, tier.photos),
-          voice: tier.voice ? draft.voiceNote : null,
-          onProgress: (done, total) =>
-            setProgress(
-              t.uploadingMedia
-                .replace("{current}", String(Math.min(done + 1, total)))
-                .replace("{total}", String(total))
-            ),
+    try {
+      let existingDraft = activeDraftRef.current ?? loadPendingGift();
+      let slug: string;
+      let editToken: string;
+      let live = false;
+      let usedExistingDraft = false;
+
+      if (existingDraft) {
+        const patchRes = await fetch(`/api/gifts/${encodeURIComponent(existingDraft.slug)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ editToken: existingDraft.editToken, ...payload }),
         });
-        warn = result.failedPhotos > 0 || result.voiceFailed;
-      } catch {
-        warn = true;
+
+        if (patchRes.status === 409) {
+          // Existing draft was already sealed/paid — never charge or duplicate it.
+          const status = await checkPaymentStatus(existingDraft.slug, existingDraft.editToken);
+          if (status.live) {
+            clearPendingGift();
+            activeDraftRef.current = null;
+            setSealed({
+              url: `${window.location.origin}/p/${existingDraft.slug}`,
+              live: true,
+              warn: false,
+              slug: existingDraft.slug,
+              editToken: existingDraft.editToken,
+            });
+            return;
+          }
+          const errData = (await patchRes.json().catch(() => null)) as { error?: string } | null;
+          setSealErrorMessage(errData?.error || t.sealError);
+          setSealError(true);
+          return;
+        }
+
+        if (patchRes.status === 403 || patchRes.status === 404) {
+          // Stored draft is gone or unauthorized; clear stale local credentials and create fresh.
+          clearPendingGift();
+          activeDraftRef.current = null;
+          uploadedPhotosRef.current = {};
+          uploadedVoiceRef.current = null;
+          existingDraft = null;
+        } else if (!patchRes.ok) {
+          const errData = (await patchRes.json().catch(() => null)) as { error?: string } | null;
+          setSealErrorMessage(errData?.error || t.sealError);
+          setSealError(true);
+          return;
+        } else {
+          slug = existingDraft.slug;
+          editToken = existingDraft.editToken;
+          usedExistingDraft = true;
+        }
+      }
+
+      if (!usedExistingDraft) {
+        const res = await fetch("/api/gifts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          const errData = (await res.json().catch(() => null)) as { error?: string } | null;
+          setSealErrorMessage(errData?.error || t.sealError);
+          setSealError(true);
+          return;
+        }
+        const data = (await res.json()) as { slug: string; live: boolean; editToken: string };
+        slug = data.slug;
+        editToken = data.editToken;
+        live = data.live;
+        activeDraftRef.current = { slug, editToken };
+        if (!live) {
+          savePendingGift({ slug, editToken, warn: false, editing: true });
+        }
+      }
+
+      // Upload and verify all required media BEFORE opening Razorpay Checkout.
+      const uploadResult = await uploadGiftMedia({
+        slug: slug!,
+        editToken: editToken!,
+        photos: draft.photos.slice(0, tier.photos),
+        voice: tier.voice ? draft.voiceNote : null,
+        existingPhotosById: uploadedPhotosRef.current,
+        existingVoice: uploadedVoiceRef.current,
+        sync: usedExistingDraft,
+        onProgress: (done, total) =>
+          setProgress(
+            t.uploadingMedia
+              .replace("{current}", String(Math.min(done + 1, total)))
+              .replace("{total}", String(total))
+          ),
+      });
+      uploadedPhotosRef.current = uploadResult.uploadedPhotosById;
+      uploadedVoiceRef.current = uploadResult.uploadedVoice;
+
+      const mediaIncomplete =
+        uploadResult.failedPhotos > 0 ||
+        uploadResult.voiceFailed ||
+        uploadResult.serverSaveFailed ||
+        uploadResult.totalPhotos < 1;
+
+      if (mediaIncomplete) {
+        setUploadFailed(true);
+        setSealError(true);
+        setSealErrorMessage(t.uploadFailed);
+        return;
       }
 
       // Not live yet means payment is still due (the dev flag skips this step)
-      let live = data.live;
       if (!live) {
+        savePendingGift({ slug: slug!, editToken: editToken!, warn: false, editing: false });
         setProgress(t.openingPayment);
-        const outcome = await payForGift(data.slug, data.editToken);
-        live = outcome === "paid";
-        setPayError(outcome === "error");
+        const outcome = await payForGift(slug!, editToken!, {
+          onPhase: (phase) => {
+            setProgress(
+              phase === "checking"
+                ? t.payChecking
+                : phase === "confirming"
+                  ? t.payConfirming
+                  : t.openingPayment
+            );
+          },
+        });
+        if (outcome.status === "paid") {
+          live = true;
+          clearPendingGift();
+          activeDraftRef.current = null;
+        } else if (outcome.status === "unconfirmed") {
+          setPayUnconfirmed(true);
+          setPayMessage(outcome.message ?? null);
+        } else if (outcome.status === "error") {
+          setPayError(true);
+          setPayMessage(outcome.message ?? null);
+        }
+      } else {
+        clearPendingGift();
+        activeDraftRef.current = null;
       }
 
       setSealed({
-        url: `${window.location.origin}/p/${data.slug}`,
+        url: `${window.location.origin}/p/${slug!}`,
         live,
-        warn,
-        slug: data.slug,
-        editToken: data.editToken,
+        warn: false,
+        slug: slug!,
+        editToken: editToken!,
       });
     } catch {
       setSealError(true);
@@ -431,13 +642,52 @@ export function Step5Seal({ onBack }: Step5Props) {
   }
 
   async function payNow() {
-    if (!sealed || paying) return;
+    if (!sealed || paying || checkingStatus) return;
     setPaying(true);
+    setPayPhase("opening");
     setPayError(false);
-    const outcome = await payForGift(sealed.slug, sealed.editToken);
-    if (outcome === "paid") setSealed({ ...sealed, live: true });
-    setPayError(outcome === "error");
+    setPayUnconfirmed(false);
+    setPayMessage(null);
+    const outcome = await payForGift(sealed.slug, sealed.editToken, {
+      onPhase: setPayPhase,
+    });
+    if (outcome.status === "paid") {
+      clearPendingGift();
+      activeDraftRef.current = null;
+      setSealed({ ...sealed, live: true });
+    } else if (outcome.status === "unconfirmed") {
+      setPayUnconfirmed(true);
+      setPayMessage(outcome.message ?? null);
+    } else if (outcome.status === "error") {
+      setPayError(true);
+      setPayMessage(outcome.message ?? null);
+    }
+    setPayPhase(null);
     setPaying(false);
+  }
+
+  async function checkStatusNow() {
+    if (!sealed || checkingStatus || paying) return;
+    setCheckingStatus(true);
+    setPayError(false);
+    setPayMessage(null);
+    const status = await recoverPaymentStatus(sealed.slug, sealed.editToken);
+    if (status.live) {
+      clearPendingGift();
+      activeDraftRef.current = null;
+      setSealed({ ...sealed, live: true });
+      setPayUnconfirmed(false);
+    } else if (status.status === "invalid") {
+      clearPendingGift();
+      activeDraftRef.current = null;
+      setSealed(null);
+      setPayUnconfirmed(false);
+    } else if (status.status === "failed" || status.status === "unpaid") {
+      setPayUnconfirmed(false);
+    } else {
+      setPayUnconfirmed(true);
+    }
+    setCheckingStatus(false);
   }
 
   async function copyLink() {
@@ -460,61 +710,106 @@ export function Step5Seal({ onBack }: Step5Props) {
           <h2 id="step5-sealed" className="step-heading">
             {sealed.live ? t.sealedLiveTitle : t.sealedTitle}
           </h2>
-        <p className="s5-note" style={{ marginTop: 0, opacity: 0.82 }}>
-          {sealed.live ? t.liveNote : t.pendingNote}
-        </p>
-        {sealed.warn && (
-          <p role="alert" className="s5-note" style={{ opacity: 0.82 }}>
-            {t.mediaWarning}
+          <p className="s5-note" style={{ marginTop: 0, opacity: 0.82 }}>
+            {sealed.live ? t.liveNote : t.pendingNote}
           </p>
-        )}
-        {payError && (
-          <p role="alert" className="step-error">
-            {t.payError}
-          </p>
-        )}
+          {sealed.warn && (
+            <p role="alert" className="s5-note" style={{ opacity: 0.82 }}>
+              {t.mediaWarning}
+            </p>
+          )}
+          {payUnconfirmed && !sealed.live && (
+            <p role="alert" className="step-error">
+              {payMessage || t.payUnconfirmed}
+            </p>
+          )}
+          {payError && !payUnconfirmed && !sealed.live && (
+            <p role="alert" className="step-error">
+              {payMessage || t.payError}
+            </p>
+          )}
 
-        {!sealed.live && (
+          {!sealed.live && (
+            <div className="s5-block">
+              {checkingStatus ? (
+                <button
+                  type="button"
+                  className="studio-primary-btn"
+                  disabled
+                  style={{ width: "100%" }}
+                >
+                  {t.payChecking}
+                </button>
+              ) : payUnconfirmed ? (
+                <button
+                  type="button"
+                  className="studio-primary-btn"
+                  onClick={checkStatusNow}
+                  disabled={paying}
+                  style={{ width: "100%" }}
+                >
+                  {t.checkPaymentStatus}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="studio-primary-btn"
+                  onClick={payNow}
+                  disabled={paying}
+                  style={{ width: "100%" }}
+                >
+                  {paying
+                    ? payPhase === "checking"
+                      ? t.payChecking
+                      : payPhase === "confirming"
+                        ? t.payConfirming
+                        : t.openingPayment
+                    : t.payNow.replace("{amount}", String(tier.price))}
+                </button>
+              )}
+            </div>
+          )}
+
           <div className="s5-block">
-            <button
-              type="button"
-              className="studio-primary-btn"
-              onClick={payNow}
-              disabled={paying}
-              style={{ width: "100%" }}
-            >
-              {paying ? t.payConfirming : t.payNow.replace("{amount}", String(tier.price))}
-            </button>
+            <p className="s5-label">{t.linkLabel}</p>
+            <div className="s5-link">{sealed.url}</div>
+            <div className="s5-row" style={{ marginTop: "16px" }}>
+              <button type="button" className="studio-ghost-btn" onClick={copyLink}>
+                {copied ? t.copied : t.copyLink}
+              </button>
+              {sealed.live && (
+                <a
+                  className="studio-primary-btn"
+                  href={sealed.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ textDecoration: "none" }}
+                >
+                  {t.openFilm}
+                </a>
+              )}
+            </div>
           </div>
-        )}
-
-        <div className="s5-block">
-          <p className="s5-label">{t.linkLabel}</p>
-          <div className="s5-link">{sealed.url}</div>
-          <div className="s5-row" style={{ marginTop: "16px" }}>
-            <button type="button" className="studio-ghost-btn" onClick={copyLink}>
-              {copied ? t.copied : t.copyLink}
-            </button>
-            {sealed.live && (
-              <a
-                className="studio-primary-btn"
-                href={sealed.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ textDecoration: "none" }}
+          {!sealed.live && !checkingStatus && !payUnconfirmed && (
+            <div className="s5-block">
+              <button
+                type="button"
+                className="studio-ghost-btn"
+                onClick={() => {
+                  activeDraftRef.current = { slug: sealed.slug, editToken: sealed.editToken };
+                  savePendingGift({
+                    slug: sealed.slug,
+                    editToken: sealed.editToken,
+                    warn: false,
+                    editing: true,
+                  });
+                  setSealed(null);
+                }}
               >
-                {t.openFilm}
-              </a>
-            )}
-          </div>
-        </div>
-        {sealed.live && (
-          <div className="s5-block">
-            <button type="button" className="studio-ghost-btn" onClick={() => setSealed(null)}>
-              {t.editGift}
-            </button>
-          </div>
-        )}
+                {t.editGift}
+              </button>
+            </div>
+          )}
         </div>
       </section>
     );
@@ -529,216 +824,216 @@ export function Step5Seal({ onBack }: Step5Props) {
         <h2 id="step5-heading" className="step-heading">
           {s.title}
         </h2>
-      <p className="step-sub">{noticeText}</p>
+        <p className="step-sub">{noticeText}</p>
 
-      {/* Letter */}
-      <FieldLabel htmlFor="s5-letter" label={t.letterLabel} required={true} className="s5-label" />
-      <div className="s5-paper">
-        <textarea
-          ref={letterRef}
-          id="s5-letter"
-          className="s5-text"
-          value={draft.letter}
-          maxLength={LETTER_MAX_CHARS}
-          placeholder={t.letterPlaceholder}
-          onChange={(e) => dispatch({ type: "SET_LETTER", text: e.target.value })}
-          aria-required="true"
-          aria-invalid={touched && !!errors.letter ? "true" : undefined}
-          aria-describedby={touched && errors.letter ? "s5-letter-error" : undefined}
-        />
-        <p className="s5-count">{t.charsLeft.replace("{count}", String(charsLeft))}</p>
-      </div>
-      {touched && errors.letter && (
-        <p id="s5-letter-error" role="alert" className="step-error">
-          {errors.letter}
-        </p>
-      )}
+        {/* Letter */}
+        <FieldLabel htmlFor="s5-letter" label={t.letterLabel} required={true} className="s5-label" />
+        <div className="s5-paper">
+          <textarea
+            ref={letterRef}
+            id="s5-letter"
+            className="s5-text"
+            value={draft.letter}
+            maxLength={LETTER_MAX_CHARS}
+            placeholder={t.letterPlaceholder}
+            onChange={(e) => dispatch({ type: "SET_LETTER", text: e.target.value })}
+            aria-required="true"
+            aria-invalid={touched && !!errors.letter ? "true" : undefined}
+            aria-describedby={touched && errors.letter ? "s5-letter-error" : undefined}
+          />
+          <p className="s5-count">{t.charsLeft.replace("{count}", String(charsLeft))}</p>
+        </div>
+        {touched && errors.letter && (
+          <p id="s5-letter-error" role="alert" className="step-error">
+            {errors.letter}
+          </p>
+        )}
 
-      {/* Help me find the words */}
-      <div className="s5-block">
-        {tier.ai ? (
-          <>
-            <div className="s5-row">
-              <button
-                type="button"
-                className="studio-ghost-btn"
-                onClick={generate}
-                disabled={draftsLeft <= 0 || generating}
-                style={
-                  draftsLeft <= 0 || generating ? { opacity: 0.45, cursor: "not-allowed" } : undefined
-                }
-              >
-                {generating
-                  ? t.helpWriting
-                  : draft.aiRegenerationsUsed === 0
-                    ? t.helpButton
-                    : t.helpAgain}
-              </button>
-              <span className="s5-note" style={{ margin: 0 }}>
-                {t.helpLeft.replace("{count}", String(Math.max(0, draftsLeft)))}
+        {/* Help me find the words */}
+        <div className="s5-block">
+          {tier.ai ? (
+            <>
+              <div className="s5-row">
+                <button
+                  type="button"
+                  className="studio-ghost-btn"
+                  onClick={generate}
+                  disabled={draftsLeft <= 0 || generating}
+                  style={
+                    draftsLeft <= 0 || generating ? { opacity: 0.45, cursor: "not-allowed" } : undefined
+                  }
+                >
+                  {generating
+                    ? t.helpWriting
+                    : draft.aiRegenerationsUsed === 0
+                      ? t.helpButton
+                      : t.helpAgain}
+                </button>
+                <span className="s5-note" style={{ margin: 0 }}>
+                  {t.helpLeft.replace("{count}", String(Math.max(0, draftsLeft)))}
+                </span>
+              </div>
+              <p className="s5-note">{draftsLeft <= 0 ? t.helpUsedUp : t.helpNote}</p>
+              {helpError === "memory" && (
+                <p role="alert" className="step-error">
+                  {t.helpNeedMemory}
+                </p>
+              )}
+              {helpError === "failed" && (
+                <p role="alert" className="step-error">
+                  {t.helpError}
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <p className="s5-note" style={{ marginTop: 0, opacity: 0.82 }}>
+                <strong>{t.helpLocked}.</strong> {t.helpLockedHint}
+              </p>
+              <div style={{ marginTop: "12px" }}>
+                <button
+                  type="button"
+                  className="studio-ghost-btn"
+                  onClick={() => dispatch({ type: "SET_TIER", tierId: "premium" })}
+                >
+                  {t.switchToPremium}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Scheduled delivery */}
+        <div className="s5-block">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={scheduleOn}
+            aria-disabled={!tier.scheduled}
+            className="s5-switch"
+            onClick={toggleSchedule}
+          >
+            <span>
+              <span className="s5-switch-label">{t.scheduleLabel}</span>
+              <span className="s5-switch-hint">
+                {tier.scheduled ? t.scheduleHint : t.scheduleLocked}
               </span>
+            </span>
+            <span className="s5-track" data-on={scheduleOn} aria-hidden="true">
+              <span className="s5-knob" />
+            </span>
+          </button>
+
+          {tier.scheduled && scheduleOn && (
+            <div style={{ marginTop: "12px" }}>
+              <FieldLabel htmlFor="s5-date" label={t.scheduleDate} required={true} className="s5-label" />
+              <input
+                ref={dateRef}
+                id="s5-date"
+                type="date"
+                className="studio-input"
+                value={draft.scheduledDate ?? ""}
+                onChange={(e) =>
+                  dispatch({ type: "SET_SCHEDULED_DATE", date: e.target.value || null })
+                }
+                aria-required="true"
+                aria-invalid={touched && !!errors.scheduledDate ? "true" : undefined}
+                aria-describedby={touched && errors.scheduledDate ? "s5-date-error" : undefined}
+              />
+              {touched && errors.scheduledDate && (
+                <p
+                  id="s5-date-error"
+                  role={!errors.letter ? "alert" : undefined}
+                  className="step-error"
+                >
+                  {errors.scheduledDate}
+                </p>
+              )}
             </div>
-            <p className="s5-note">{draftsLeft <= 0 ? t.helpUsedUp : t.helpNote}</p>
-            {helpError === "memory" && (
-              <p role="alert" className="step-error">
-                {t.helpNeedMemory}
-              </p>
-            )}
-            {helpError === "failed" && (
-              <p role="alert" className="step-error">
-                {t.helpError}
-              </p>
-            )}
-          </>
-        ) : (
-          <>
-            <p className="s5-note" style={{ marginTop: 0, opacity: 0.82 }}>
-              <strong>{t.helpLocked}.</strong> {t.helpLockedHint}
-            </p>
+          )}
+
+          {!tier.scheduled && (
             <div style={{ marginTop: "12px" }}>
               <button
                 type="button"
                 className="studio-ghost-btn"
-                onClick={() => dispatch({ type: "SET_TIER", tierId: "premium" })}
+                onClick={() => dispatch({ type: "SET_TIER", tierId: "deluxe" })}
               >
-                {t.switchToPremium}
+                {t.switchToDeluxe}
               </button>
             </div>
-          </>
-        )}
-      </div>
+          )}
+        </div>
 
-      {/* Scheduled delivery */}
-      <div className="s5-block">
-        <button
-          type="button"
-          role="switch"
-          aria-checked={scheduleOn}
-          aria-disabled={!tier.scheduled}
-          className="s5-switch"
-          onClick={toggleSchedule}
-        >
-          <span>
-            <span className="s5-switch-label">{t.scheduleLabel}</span>
-            <span className="s5-switch-hint">
-              {tier.scheduled ? t.scheduleHint : t.scheduleLocked}
+        {/* Name in link preview */}
+        <div className="s5-block">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={draft.showNameInPreview}
+            className="s5-switch"
+            onClick={() =>
+              dispatch({ type: "SET_SHOW_NAME_IN_PREVIEW", show: !draft.showNameInPreview })
+            }
+          >
+            <span>
+              <span className="s5-switch-label">{t.previewNameLabel}</span>
+              <span className="s5-switch-hint">
+                {t.previewNameHint}
+              </span>
             </span>
-          </span>
-          <span className="s5-track" data-on={scheduleOn} aria-hidden="true">
-            <span className="s5-knob" />
-          </span>
-        </button>
+            <span className="s5-track" data-on={draft.showNameInPreview} aria-hidden="true">
+              <span className="s5-knob" />
+            </span>
+          </button>
+        </div>
 
-        {tier.scheduled && scheduleOn && (
-          <div style={{ marginTop: "12px" }}>
-            <FieldLabel htmlFor="s5-date" label={t.scheduleDate} required={true} className="s5-label" />
-            <input
-              ref={dateRef}
-              id="s5-date"
-              type="date"
-              className="studio-input"
-              value={draft.scheduledDate ?? ""}
-              onChange={(e) =>
-                dispatch({ type: "SET_SCHEDULED_DATE", date: e.target.value || null })
-              }
-              aria-required="true"
-              aria-invalid={touched && !!errors.scheduledDate ? "true" : undefined}
-              aria-describedby={touched && errors.scheduledDate ? "s5-date-error" : undefined}
-            />
-            {touched && errors.scheduledDate && (
-              <p
-                id="s5-date-error"
-                role={!errors.letter ? "alert" : undefined}
-                className="step-error"
+        {/* Summary */}
+        <div className="s5-block">
+          <p className="s5-label">{t.summaryTitle}</p>
+          <dl className="s5-summary">
+            <dt>{t.summaryFor}</dt>
+            <dd>{draft.recipientName.trim() || "—"}</dd>
+            <dt>{t.summaryPlan}</dt>
+            <dd>
+              <span>{t.summaryPlanOffer || OFFER_LABEL} · ₹{OFFER_PRICE}</span>{" "}
+              <span
+                style={{
+                  textDecoration: "line-through",
+                  opacity: 0.45,
+                  fontSize: "11px",
+                  marginLeft: "4px",
+                }}
+                aria-hidden="true"
               >
-                {errors.scheduledDate}
-              </p>
-            )}
-          </div>
+                ₹{LIST_PRICE}
+              </span>
+              <span className="sr-only">
+                {t.summaryPlanAria
+                  .replace("{offerLabel}", t.summaryPlanOffer || OFFER_LABEL)
+                  .replace("{offerPrice}", String(OFFER_PRICE))
+                  .replace("{listPrice}", String(LIST_PRICE))}
+              </span>
+            </dd>
+            <dt>{t.summaryPhotos}</dt>
+            <dd>{`${draft.photos.length} / ${tier.photos}`}</dd>
+            <dt>{t.summaryVoice}</dt>
+            <dd>{voiceText}</dd>
+            <dt>{t.summaryMood}</dt>
+            <dd>{theme.label}</dd>
+          </dl>
+        </div>
+
+        {!hasName && (
+          <p role="status" className="s5-note" style={{ marginTop: "24px", opacity: 0.82 }}>
+            {t.needName}
+          </p>
         )}
-
-        {!tier.scheduled && (
-          <div style={{ marginTop: "12px" }}>
-            <button
-              type="button"
-              className="studio-ghost-btn"
-              onClick={() => dispatch({ type: "SET_TIER", tierId: "deluxe" })}
-            >
-              {t.switchToDeluxe}
-            </button>
-          </div>
+        {sealError && (
+          <p role="alert" className="step-error" style={{ marginTop: "24px" }}>
+            {sealErrorMessage || t.sealError}
+          </p>
         )}
-      </div>
-
-      {/* Name in link preview */}
-      <div className="s5-block">
-        <button
-          type="button"
-          role="switch"
-          aria-checked={draft.showNameInPreview}
-          className="s5-switch"
-          onClick={() =>
-            dispatch({ type: "SET_SHOW_NAME_IN_PREVIEW", show: !draft.showNameInPreview })
-          }
-        >
-          <span>
-            <span className="s5-switch-label">{t.previewNameLabel}</span>
-            <span className="s5-switch-hint">
-              {t.previewNameHint}
-            </span>
-          </span>
-          <span className="s5-track" data-on={draft.showNameInPreview} aria-hidden="true">
-            <span className="s5-knob" />
-          </span>
-        </button>
-      </div>
-
-      {/* Summary */}
-      <div className="s5-block">
-        <p className="s5-label">{t.summaryTitle}</p>
-        <dl className="s5-summary">
-          <dt>{t.summaryFor}</dt>
-          <dd>{draft.recipientName.trim() || "—"}</dd>
-          <dt>{t.summaryPlan}</dt>
-          <dd>
-            <span>{t.summaryPlanOffer || OFFER_LABEL} · ₹{OFFER_PRICE}</span>{" "}
-            <span
-              style={{
-                textDecoration: "line-through",
-                opacity: 0.45,
-                fontSize: "11px",
-                marginLeft: "4px",
-              }}
-              aria-hidden="true"
-            >
-              ₹{LIST_PRICE}
-            </span>
-            <span className="sr-only">
-              {t.summaryPlanAria
-                .replace("{offerLabel}", t.summaryPlanOffer || OFFER_LABEL)
-                .replace("{offerPrice}", String(OFFER_PRICE))
-                .replace("{listPrice}", String(LIST_PRICE))}
-            </span>
-          </dd>
-          <dt>{t.summaryPhotos}</dt>
-          <dd>{`${draft.photos.length} / ${tier.photos}`}</dd>
-          <dt>{t.summaryVoice}</dt>
-          <dd>{voiceText}</dd>
-          <dt>{t.summaryMood}</dt>
-          <dd>{theme.label}</dd>
-        </dl>
-      </div>
-
-      {!hasName && (
-        <p role="status" className="s5-note" style={{ marginTop: "24px", opacity: 0.82 }}>
-          {t.needName}
-        </p>
-      )}
-      {sealError && (
-        <p role="alert" className="step-error" style={{ marginTop: "24px" }}>
-          {sealErrorMessage || t.sealError}
-        </p>
-      )}
       </div>
 
       <div className="step-actions">
@@ -752,7 +1047,7 @@ export function Step5Seal({ onBack }: Step5Props) {
           disabled={sealing}
           className="studio-primary-btn"
         >
-          {sealing ? progress ?? t.sealing : t.sealButton}
+          {sealing ? (progress ?? t.sealing) : uploadFailed ? t.retryUpload : t.sealButton}
         </button>
       </div>
     </section>
