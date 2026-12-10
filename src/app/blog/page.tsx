@@ -4,6 +4,7 @@ import Link from "next/link";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { getAllArticles } from "@/lib/blog/articles";
+import en from "@/lib/messages/en.json";
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_BASE_URL ?? "https://wishmint.in";
@@ -358,6 +359,13 @@ export default function BlogIndexPage() {
         url: `${BASE_URL}/blog`,
         description:
           "Thoughtful ideas on birthdays, long-distance celebrations, meaningful digital surprises, and keeping memories alive.",
+        publisher: {
+          "@type": "Organization",
+          "@id": `${BASE_URL}/#organization`,
+          name: "WishMint",
+          url: BASE_URL,
+          sameAs: [en.landing.footer.instagramUrl],
+        },
       },
       {
         "@type": "BreadcrumbList",

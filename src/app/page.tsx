@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { OFFER_PRICE, OFFER_ENDS_AT } from "@/lib/config/offer";
 import { getFaqItems } from "@/lib/faq";
+import en from "@/lib/messages/en.json";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { PhotoTrail } from "@/components/landing/PhotoTrail";
@@ -58,6 +59,7 @@ const jsonLd = {
       "@id": "https://wishmint.in/#organization",
       name: "WishMint",
       url: "https://wishmint.in",
+      sameAs: [en.landing.footer.instagramUrl],
       contactPoint: {
         "@type": "ContactPoint",
         email: "support@wishmint.in",

@@ -301,7 +301,7 @@ export function LandingFooter() {
               </p>
               <div className="footer-social-row" aria-label="Social media links">
                 <a
-                  href="https://instagram.com"
+                  href={en.landing.footer.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="WishMint on Instagram"

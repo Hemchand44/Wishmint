@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
+import en from "@/lib/messages/en.json";
 
 export const metadata: Metadata = {
   title: "Contact WishMint Support & Gift Help",
@@ -266,9 +267,9 @@ export default function ContactPage() {
               <p className="contact-support-text">
                 Whether you need help retrieving a link, have a question about custom letter generation, or want to report an issue, write to us directly:
               </p>
-              <div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
                 <a
-                  href="mailto:support@wishmint.in"
+                  href={`mailto:${en.landing.footer.contact}`}
                   className="contact-mail-pill"
                 >
                   <svg
@@ -285,7 +286,31 @@ export default function ContactPage() {
                     <rect width="20" height="16" x="2" y="4" rx="2" />
                     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                   </svg>
-                  support@wishmint.in
+                  {en.landing.footer.contact}
+                </a>
+                <a
+                  href={en.landing.footer.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="WishMint on Instagram (@wishmint_official)"
+                  className="contact-mail-pill"
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                  </svg>
+                  @wishmint_official
                 </a>
               </div>
               <p className="contact-response-note">

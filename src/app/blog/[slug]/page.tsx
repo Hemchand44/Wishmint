@@ -11,6 +11,7 @@ import {
   getRelatedArticles,
 } from "@/lib/blog/articles";
 import type { BlogTextSegment } from "@/lib/blog/types";
+import en from "@/lib/messages/en.json";
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_BASE_URL ?? "https://wishmint.in";
@@ -496,13 +497,17 @@ export default async function BlogArticlePage({ params }: Props) {
         dateModified: `${article.updatedAt || article.publishedAt}T00:00:00.000Z`,
         author: {
           "@type": "Organization",
+          "@id": `${BASE_URL}/#organization`,
           name: "WishMint",
           url: BASE_URL,
+          sameAs: [en.landing.footer.instagramUrl],
         },
         publisher: {
           "@type": "Organization",
+          "@id": `${BASE_URL}/#organization`,
           name: "WishMint",
           url: BASE_URL,
+          sameAs: [en.landing.footer.instagramUrl],
         },
         mainEntityOfPage: {
           "@type": "WebPage",
