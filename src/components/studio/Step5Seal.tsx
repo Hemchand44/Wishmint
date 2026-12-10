@@ -295,10 +295,19 @@ export function Step5Seal({ onBack }: Step5Props) {
   const [copied, setCopied] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [helpError, setHelpError] = useState<"memory" | "failed" | null>(null);
+  const [helpErrorMessage, setHelpErrorMessage] = useState<string | null>(null);
 
   const activeDraftRef = useRef<{ slug: string; editToken: string } | null>(null);
   const uploadedPhotosRef = useRef<Record<string, UploadedPhotoAsset>>({});
   const uploadedVoiceRef = useRef<UploadedVoiceAsset | null>(null);
+  const generatingRef = useRef(false);
+  const letterAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      letterAbortRef.current?.abort();
+    };
+  }, []);
 
   useEffect(() => {
     const pending = loadPendingGift();
@@ -368,17 +377,23 @@ export function Step5Seal({ onBack }: Step5Props) {
   });
 
   async function generate() {
-    if (!tier.ai || draftsLeft <= 0 || generating) return;
+    if (!tier.ai || draftsLeft <= 0 || generating || generatingRef.current) return;
     if (!hasMemory) {
       setHelpError("memory");
+      setHelpErrorMessage(null);
       return;
     }
+    generatingRef.current = true;
     setGenerating(true);
     setHelpError(null);
+    setHelpErrorMessage(null);
+    const controller = new AbortController();
+    letterAbortRef.current = controller;
     try {
       const res = await fetch("/api/letter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           recipientName: draft.recipientName,
           relationship: draft.relationship,
@@ -389,14 +404,28 @@ export function Step5Seal({ onBack }: Step5Props) {
           variant: draft.aiRegenerationsUsed,
         }),
       });
-      if (!res.ok) throw new Error("letter failed");
+      if (!res.ok) {
+        const errData = (await res.json().catch(() => null)) as {
+          error?: string;
+          code?: string;
+        } | null;
+        if (errData?.code === "AI_SAFETY_BLOCKED" && errData.error) {
+          setHelpErrorMessage(errData.error);
+        }
+        throw new Error("letter failed");
+      }
       const data = (await res.json()) as { letter?: string };
       if (!data.letter) throw new Error("empty letter");
       dispatch({ type: "SET_LETTER", text: data.letter.slice(0, LETTER_MAX_CHARS) });
       dispatch({ type: "INCREMENT_AI_REGEN" }); // only a real draft uses up one of the three
-    } catch {
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") {
+        return;
+      }
       setHelpError("failed");
     } finally {
+      letterAbortRef.current = null;
+      generatingRef.current = false;
       setGenerating(false);
     }
   }
@@ -879,9 +908,19 @@ export function Step5Seal({ onBack }: Step5Props) {
                 </p>
               )}
               {helpError === "failed" && (
-                <p role="alert" className="step-error">
-                  {t.helpError}
-                </p>
+                <div role="alert" className="s5-row" style={{ marginTop: "8px" }}>
+                  <p className="step-error" style={{ margin: 0 }}>
+                    {helpErrorMessage ?? t.helpError}
+                  </p>
+                  <button
+                    type="button"
+                    className="studio-ghost-btn"
+                    onClick={generate}
+                    disabled={draftsLeft <= 0 || generating}
+                  >
+                    {t.helpRetry}
+                  </button>
+                </div>
               )}
             </>
           ) : (

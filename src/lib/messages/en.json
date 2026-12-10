@@ -296,6 +296,7 @@
       "payUnconfirmed": "We are still confirming your payment with Razorpay. Check the status again before retrying so you are not charged twice.",
       "helpWriting": "Writing a first draft...",
       "helpError": "We could not write a draft just now. Please try again in a moment.",
+      "helpRetry": "Try again",
       "helpNeedMemory": "Add at least one memory in step 2, and we will write from it."
     },
     "steps": {
