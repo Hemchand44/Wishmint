@@ -232,7 +232,7 @@ export default function TermsPage() {
             <section className="legal-section">
               <h2 className="legal-section-title">6. Questions and Support</h2>
               <p className="legal-text">
-                For questions regarding these terms, contact us at: <a href="mailto:hello@wishmint.in" className="legal-link">hello@wishmint.in</a>.
+                For questions regarding these terms, contact us at: <a href="mailto:support@wishmint.in" className="legal-link">support@wishmint.in</a>.
               </p>
             </section>
           </div>

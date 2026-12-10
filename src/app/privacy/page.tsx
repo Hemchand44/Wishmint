@@ -241,14 +241,14 @@ export default function PrivacyPage() {
             <section className="legal-section">
               <h2 className="legal-section-title">5. Your Rights and Deletion Requests</h2>
               <p className="legal-text">
-                Whether you are the sender who created a gift or the recipient who received one, you have the right to request deletion of the gift and all associated media. Send an email with the gift URL to <a href="mailto:hello@wishmint.in" className="legal-link">hello@wishmint.in</a> and our team will remove it.
+                Whether you are the sender who created a gift or the recipient who received one, you have the right to request deletion of the gift and all associated media. Send an email with the gift URL to <a href="mailto:support@wishmint.in" className="legal-link">support@wishmint.in</a> and our team will remove it.
               </p>
             </section>
 
             <section className="legal-section">
               <h2 className="legal-section-title">6. Contact</h2>
               <p className="legal-text">
-                For questions regarding this policy or your personal data, contact us at: <a href="mailto:hello@wishmint.in" className="legal-link">hello@wishmint.in</a>.
+                For questions regarding this policy or your personal data, contact us at: <a href="mailto:support@wishmint.in" className="legal-link">support@wishmint.in</a>.
               </p>
             </section>
           </div>

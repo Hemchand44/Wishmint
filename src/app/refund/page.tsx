@@ -226,7 +226,7 @@ export default function RefundPage() {
                 To request a refund or report a technical issue:
               </p>
               <ol className="legal-ordered-list">
-                <li>Email us at <a href="mailto:hello@wishmint.in" className="legal-link">hello@wishmint.in</a> within 7 days of purchase.</li>
+                <li>Email us at <a href="mailto:support@wishmint.in" className="legal-link">support@wishmint.in</a> within 7 days of purchase.</li>
                 <li>Include your transaction reference ID, payment email, and the generated surprise link URL.</li>
                 <li>Briefly describe the technical issue encountered.</li>
               </ol>

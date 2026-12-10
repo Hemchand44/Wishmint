@@ -60,7 +60,7 @@ const jsonLd = {
       url: "https://wishmint.in",
       contactPoint: {
         "@type": "ContactPoint",
-        email: "hello@wishmint.in",
+        email: "support@wishmint.in",
         contactType: "customer support",
       },
     },
