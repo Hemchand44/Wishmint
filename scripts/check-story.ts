@@ -33,7 +33,6 @@ const full: AnyGift = {
   theme: "rose-gold",
   memories: ["First trip", "Late night chai", "Always kind"],
   photos: [{ id: "p1", src: "x.jpg", caption: "cap", tiltSeed: 0 }],
-  song: { url: "https://youtu.be/dQw4w9WgXcQ", provider: "youtube", id: "dQw4w9WgXcQ", title: "Song", artist: "Artist" },
   hasVoiceNote: true,
   voiceSrc: "v.mp3",
   letter: "Dear C",
@@ -58,12 +57,6 @@ const memoriesOnly: AnyGift = {
   ...minimal,
   id: "t5",
   memories: ["Road trip", "Midnight cake"],
-} as AnyGift;
-
-const songOnly: AnyGift = {
-  ...minimal,
-  id: "t6",
-  song: { url: "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT", provider: "spotify", id: "4cOdK2wGLETKBW3PvgPWqT", title: "Track", artist: "Artist" },
 } as AnyGift;
 
 const voiceOnly: AnyGift = {
@@ -99,7 +92,7 @@ console.log("=== check-story ===\n");
 
 const allIds = SCENE_REGISTRY.map((s) => s.id);
 const ORDER: SceneId[] = [
-  "envelope", "letter", "mints", "moments", "song", "voice", "candles", "finale",
+  "envelope", "letter", "mints", "moments", "voice", "candles", "finale",
 ];
 
 function checkOrder(label: string, g: AnyGift, expected: SceneId[]) {
@@ -127,7 +120,6 @@ check("full: moments", available(full).some((s) => s.id === "moments"));
 check("full: voice", available(full).some((s) => s.id === "voice"));
 check("full: letter", available(full).some((s) => s.id === "letter"));
 check("full: mints", available(full).some((s) => s.id === "mints"));
-check("full: song", available(full).some((s) => s.id === "song"));
 
 // hindi: moments + letter, no voice
 check("hindi: moments", available(hindi).some((s) => s.id === "moments"));
@@ -137,7 +129,6 @@ check("hindi: no voice", !available(hindi).some((s) => s.id === "voice"));
 // exact ordered scenes per gift shape
 checkOrder("minimal", minimal, ["envelope", "candles", "finale"]);
 checkOrder("memoriesOnly", memoriesOnly, ["envelope", "mints", "candles", "finale"]);
-checkOrder("songOnly", songOnly, ["envelope", "song", "candles", "finale"]);
 checkOrder("voiceOnly", voiceOnly, ["envelope", "voice", "candles", "finale"]);
 checkOrder("hindi", hindi, ["envelope", "letter", "moments", "candles", "finale"]);
 checkOrder("photos25", photos25, ["envelope", "moments", "candles", "finale"]);

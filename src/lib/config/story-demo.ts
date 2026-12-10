@@ -3,8 +3,8 @@ import type { AnyGift, SceneDef, SceneId } from "../../components/film/story/typ
 /**
  * Story-demo configuration for the landing page StoryDemoSection.
  *
- * Includes all 8 scenes of the film in registry order so every slot
- * shown on the landing page matches the SceneDock counter (1/8 .. 8/8)
+ * Includes all 7 scenes of the film in registry order so every slot
+ * shown on the landing page matches the SceneDock counter (1/7 .. 7/7)
  * inside the phone preview.
  */
 export const DEMO_SCENES: readonly SceneId[] = [
@@ -12,7 +12,6 @@ export const DEMO_SCENES: readonly SceneId[] = [
   "letter",
   "mints",
   "moments",
-  "song",
   "voice",
   "candles",
   "finale",
@@ -20,7 +19,7 @@ export const DEMO_SCENES: readonly SceneId[] = [
 
 export const DEMO_FALLBACKS: readonly SceneId[] = [] as const;
 
-/** Viewport height budget per moment on desktop sticky scroll (8 × 75vh = 600vh) */
+/** Viewport height budget per moment on desktop sticky scroll (7 × 75vh = 525vh) */
 export const DEMO_VH_PER_MOMENT = 75;
 
 /** Shallow-merged over giftAarav to customise demo appearance */

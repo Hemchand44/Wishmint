@@ -469,9 +469,9 @@ export default function BlogIndexPage() {
                 Ready to make someone&apos;s birthday unforgettable?
               </h2>
               <p className="blog-cta-desc">
-                Combine a wax-sealed letter, cherished photos, a voice note, and
-                their favorite song into a private digital film they can open
-                from anywhere.
+                Combine a wax-sealed letter, cherished photos, and a personal
+                voice note into a private digital film they can open from
+                anywhere.
               </p>
             </div>
             <Link href="/studio" className="blog-cta-btn">

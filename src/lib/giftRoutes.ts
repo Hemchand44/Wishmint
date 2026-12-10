@@ -27,8 +27,6 @@ import {
     validateLetter,
     validateScheduledDate,
 } from "@/lib/studio/giftValidation";
-import { parseSongUrl } from "@/lib/song/parseSongUrl";
-import { fetchSongMetadata, type SongMetadataSnapshot } from "@/lib/song/fetchSongMetadata";
 import {
     ALLOWED_PHOTO_FORMATS,
     ALLOWED_VOICE_FORMATS,
@@ -116,7 +114,6 @@ export interface GiftRouteDeps {
         publicId: string,
         resourceType: "image" | "video"
     ) => Promise<VerifiedCloudinaryAsset | null>;
-    fetchSongMetadata?: typeof fetchSongMetadata;
     allowUnpaidSeal?: () => boolean;
     rateLimiter?: RateLimiter;
     now?: () => Date;
@@ -166,20 +163,12 @@ interface ValidatedGiftFields {
     aiRegenerationsUsed: number;
     scheduledFor: Date | null;
     showNameInPreview: boolean;
-    songProvider: string | null;
-    songKind: string | null;
-    songId: string | null;
-    songUrl: string | null;
-    songTitle: string | null;
-    songArtist: string | null;
-    songThumbUrl: string | null;
 }
 
-async function parseAndValidateGiftFields(
+function parseAndValidateGiftFields(
     body: Body,
-    tier: (typeof TIERS)[TierId],
-    resolveSongMetadata: typeof fetchSongMetadata
-): Promise<{ ok: true; data: ValidatedGiftFields } | { ok: false; response: NextResponse }> {
+    tier: (typeof TIERS)[TierId]
+): { ok: true; data: ValidatedGiftFields } | { ok: false; response: NextResponse } {
     const nameError = validateRecipientName(body.recipientName);
     if (nameError) return { ok: false, response: bad(nameError) };
     const recipientName = text(body.recipientName, 60);
@@ -249,32 +238,6 @@ async function parseAndValidateGiftFields(
     const showNameInPreview = body.showNameInPreview !== false;
     const lang = /[\u0900-\u097F]/.test(`${recipientName}${letter}`) ? "hi" : "en";
 
-    let songProvider: string | null = null;
-    let songKind: string | null = null;
-    let songId: string | null = null;
-    let songUrl: string | null = null;
-    let songTitle: string | null = null;
-    let songArtist: string | null = null;
-    let songThumbUrl: string | null = null;
-
-    if (body.songUrl && typeof body.songUrl === "string" && body.songUrl.trim()) {
-        const parsedSong = parseSongUrl(body.songUrl);
-        if (!parsedSong) {
-            return {
-                ok: false,
-                response: bad("That doesn't look like a YouTube or Spotify link."),
-            };
-        }
-        const snapshot: SongMetadataSnapshot = await resolveSongMetadata(parsedSong);
-        songProvider = snapshot.provider;
-        songKind = snapshot.kind;
-        songId = snapshot.id;
-        songUrl = snapshot.canonicalUrl;
-        songTitle = snapshot.title;
-        songArtist = snapshot.artist;
-        songThumbUrl = snapshot.thumbUrl;
-    }
-
     return {
         ok: true,
         data: {
@@ -291,13 +254,6 @@ async function parseAndValidateGiftFields(
             aiRegenerationsUsed,
             scheduledFor: scheduledFor ?? null,
             showNameInPreview,
-            songProvider,
-            songKind,
-            songId,
-            songUrl,
-            songTitle,
-            songArtist,
-            songThumbUrl,
         },
     };
 }
@@ -323,11 +279,7 @@ export async function handleCreateGift(request: Request, deps?: GiftRouteDeps) {
 
         const tierId: TierId = DEFAULT_TIER_ID;
         const tier = TIERS[tierId];
-        const validated = await parseAndValidateGiftFields(
-            body,
-            tier,
-            deps?.fetchSongMetadata ?? fetchSongMetadata
-        );
+        const validated = parseAndValidateGiftFields(body, tier);
         if (!validated.ok) return validated.response;
 
         const goLive = deps?.allowUnpaidSeal
@@ -425,11 +377,7 @@ export async function handleUpdateGift(
         }
 
         const tier = TIERS[gift.tier as TierId];
-        const validated = await parseAndValidateGiftFields(
-            body,
-            tier,
-            deps?.fetchSongMetadata ?? fetchSongMetadata
-        );
+        const validated = parseAndValidateGiftFields(body, tier);
         if (!validated.ok) return validated.response;
 
         await db.gift.update({

@@ -19,7 +19,7 @@ import {
 import type { SceneId, AnyGift } from "@/components/film/story/types";
 import en from "@/lib/messages/en.json";
 
-// ── Moment copy: keyed on SceneId (all 8 film scenes) ────────────────────────
+// ── Moment copy: keyed on SceneId (all 7 film scenes) ────────────────────────
 const MOMENT_COPY: Record<SceneId, { title: string; body: string }> = {
   envelope: {
     title: en.landing.storyDemo.envelope.title,
@@ -36,10 +36,6 @@ const MOMENT_COPY: Record<SceneId, { title: string; body: string }> = {
   moments: {
     title: en.landing.storyDemo.moments.title,
     body: en.landing.storyDemo.moments.body,
-  },
-  song: {
-    title: en.landing.storyDemo.fallback_song.title,
-    body: en.landing.storyDemo.fallback_song.body,
   },
   voice: {
     title: en.landing.storyDemo.fallback_voice.title,
@@ -64,7 +60,7 @@ interface StoryDemoInnerProps {
 }
 
 export function StoryDemoInner({ prefersReduced }: StoryDemoInnerProps) {
-  // Resolve all available scenes from the film (all 8 slots for giftAarav)
+  // Resolve all available scenes from the film (all 7 slots for giftAarav)
   const sceneIds = useMemo(() => resolveDemoScenes(SCENE_REGISTRY, DEMO_GIFT), []);
   const MOMENTS = sceneIds.length;
 

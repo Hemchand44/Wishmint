@@ -14,7 +14,6 @@ import {
 } from "@/lib/config/pricing";
 import { THEMES } from "@/lib/config/themes";
 import { CoverPhotoSection } from "./CoverPhotoSection";
-import { SongSection } from "./SongSection";
 import { validateStep3 } from "@/lib/studio/giftValidation";
 
 interface Step3Props {
@@ -577,9 +576,6 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
           ))}
         </ul>
       )}
-
-      {/* Song Link (YouTube & Spotify) */}
-      <SongSection />
 
       {/* Voice note */}
       <div className="s3-voice">

@@ -17,13 +17,13 @@ import { LandingFooter } from "@/components/landing/LandingFooter";
 /* ── Page Metadata ──────────────────────────────────────────────────── */
 export const metadata: Metadata = {
   title: `WishMint: Personalised Birthday Surprise Online | ₹${OFFER_PRICE}`,
-  description: `Make a private birthday film for someone you love: photos, a voice note, a song and a letter that types itself out. Pay once, ₹${OFFER_PRICE} launch price.`,
+  description: `Make a private birthday film for someone you love: photos, a voice note and a letter that types itself out. Pay once, ₹${OFFER_PRICE} launch price.`,
   alternates: {
     canonical: "/",
   },
   openGraph: {
     title: `WishMint: Personalised Birthday Surprise Online | ₹${OFFER_PRICE}`,
-    description: `Make a private birthday film: photos, voice note, song and letter. Pay once, ₹${OFFER_PRICE} launch price.`,
+    description: `Make a private birthday film: photos, voice note and letter. Pay once, ₹${OFFER_PRICE} launch price.`,
     url: "/",
     siteName: "WishMint",
     type: "website",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: `WishMint: Personalised Birthday Surprise Online | ₹${OFFER_PRICE}`,
-    description: `Make a private birthday film: photos, voice note, song and letter. Pay once, ₹${OFFER_PRICE}.`,
+    description: `Make a private birthday film: photos, voice note and letter. Pay once, ₹${OFFER_PRICE}.`,
     images: ["/og-image.png"],
   },
   robots: {

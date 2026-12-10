@@ -19,41 +19,40 @@ function check(label: string, condition: boolean, detail?: string) {
 
 console.log("=== check-demo ===\n");
 
-// 1. Aarav mock: returns all 8 film scenes in order
+// 1. Aarav mock: returns all 7 film scenes in order
 const aaravScenes = resolveDemoScenes(SCENE_REGISTRY, giftAarav as AnyGift);
 const expectedOrder = [
   "envelope",
   "letter",
   "mints",
   "moments",
-  "song",
   "voice",
   "candles",
   "finale",
 ];
 check(
-  "Aarav mock: returns all 8 unique scenes in film order",
-  aaravScenes.length === 8 &&
-    new Set(aaravScenes).size === 8 &&
+  "Aarav mock: returns all 7 unique scenes in film order",
+  aaravScenes.length === 7 &&
+    new Set(aaravScenes).size === 7 &&
     JSON.stringify(aaravScenes) === JSON.stringify(expectedOrder),
   aaravScenes.join(", ")
 );
 
-// 2. Gift without photos: omits moments, keeps other 7 scenes in order
+// 2. Gift without photos: omits moments, keeps other 6 scenes in order
 const noPhotos: AnyGift = { ...(giftAarav as AnyGift), photos: [] };
 const noPhotosScenes = resolveDemoScenes(SCENE_REGISTRY, noPhotos);
 check(
   "Gift without photos: omits moments cleanly",
-  noPhotosScenes.length === 7 && !noPhotosScenes.includes("moments"),
+  noPhotosScenes.length === 6 && !noPhotosScenes.includes("moments"),
   noPhotosScenes.join(", ")
 );
 
-// 3. Gift without memories: omits mints, keeps other 7 scenes in order
+// 3. Gift without memories: omits mints, keeps other 6 scenes in order
 const noMemories: AnyGift = { ...(giftAarav as AnyGift), memories: [] };
 const noMemoriesScenes = resolveDemoScenes(SCENE_REGISTRY, noMemories);
 check(
   "Gift without memories: omits mints cleanly",
-  noMemoriesScenes.length === 7 && !noMemoriesScenes.includes("mints"),
+  noMemoriesScenes.length === 6 && !noMemoriesScenes.includes("mints"),
   noMemoriesScenes.join(", ")
 );
 

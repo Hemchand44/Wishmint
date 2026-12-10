@@ -6,7 +6,7 @@
 
 import { THEMES } from "@/lib/config/themes";
 import type { DraftState } from "@/lib/studio/draftTypes";
-import type { FilmGift, FilmSong } from "@/lib/gifts";
+import type { FilmGift } from "@/lib/gifts";
 
 const PLACEHOLDER_NAME = "Someone special";
 
@@ -21,49 +21,6 @@ function seededTilt(id: string, max: number): number {
 /** Detect Devanagari script — matches the seal route (/api/gifts) */
 function detectLang(recipientName: string, letter: string): "en" | "hi" {
   return /[\u0900-\u097F]/.test(`${recipientName}${letter}`) ? "hi" : "en";
-}
-
-/** Map draft song fields (songPreview, song, or songUrl) to FilmSong | null */
-function mapDraftSong(draft: DraftState): FilmSong | null {
-  if (draft.songPreview) {
-    const p = draft.songPreview;
-    return {
-      url: p.canonicalUrl,
-      canonicalUrl: p.canonicalUrl,
-      provider: p.provider,
-      kind: p.kind,
-      id: p.id,
-      title: p.title,
-      artist: p.artist,
-      thumbUrl: p.thumbUrl,
-      thumbnailUrl: p.thumbUrl || undefined,
-      videoId: p.provider === "youtube" ? p.id : undefined,
-      spotifyId: p.provider === "spotify" ? p.id : undefined,
-    };
-  }
-  if (draft.song) {
-    const s = draft.song;
-    return {
-      url: s.url,
-      provider: s.provider,
-      id: s.videoId ?? s.spotifyId,
-      title: s.title || "A song for you",
-      artist: s.artist || "",
-      thumbnailUrl: s.thumbnailUrl,
-      videoId: s.videoId,
-      spotifyId: s.spotifyId,
-    };
-  }
-  const rawUrl = draft.songUrl.trim();
-  if (rawUrl) {
-    return {
-      url: rawUrl,
-      provider: rawUrl.includes("spotify") ? "spotify" : "youtube",
-      title: "A song for you",
-      artist: "",
-    };
-  }
-  return null;
 }
 
 /**
@@ -115,7 +72,6 @@ export function draftToFilmGift(draft: DraftState): FilmGift {
     coverPhotoMobile,
     photos,
     memories: memories.length > 0 ? memories : undefined,
-    song: mapDraftSong(draft),
     hasVoiceNote,
     voiceSrc,
     voiceDurationSeconds,

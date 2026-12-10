@@ -6,7 +6,7 @@ import type { SceneDef, AnyGift } from "./types";
 /**
  * Ordered scene registry for the story engine.
  * The ORDER of this array is the ORDER scenes play.
- * Later steps will flip isAvailable for mints / song / candles without
+ * Later steps will flip isAvailable for mints / candles without
  * changing the array order.
  */
 export const SCENE_REGISTRY: SceneDef[] = [
@@ -58,25 +58,6 @@ export const SCENE_REGISTRY: SceneDef[] = [
       () =>
         import("./scenes/MomentsScene").then(
           (m) => m.MomentsScene
-        ),
-      { ssr: false }
-    ),
-  },
-  {
-    id: "song",
-    bg: "butter",
-    displayName: "Mixtape",
-    isAvailable: (gift: AnyGift) =>
-      Boolean(
-        gift.song &&
-          (gift.song.url ||
-            ("canonicalUrl" in gift.song && gift.song.canonicalUrl) ||
-            ("id" in gift.song && gift.song.id))
-      ),
-    Component: dynamic(
-      () =>
-        import("./scenes/SongScene").then(
-          (m) => m.SongScene
         ),
       { ssr: false }
     ),

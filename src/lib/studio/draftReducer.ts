@@ -2,7 +2,7 @@
 // Birthday Film — Gift Studio: Draft Reducer
 // ============================================================
 
-import { DraftState, DraftPhoto, DraftVoiceNote, DraftSong, SongPreview } from "./draftTypes";
+import { DraftState, DraftPhoto, DraftVoiceNote } from "./draftTypes";
 import { ThemeId, ToneId } from "@/lib/config/themes";
 import { TierId } from "@/lib/config/pricing";
 
@@ -32,9 +32,6 @@ export type DraftAction =
   | { type: "SET_PHOTO_CAPTION"; id: string; caption: string }
   | { type: "SET_PHOTO_DEVELOPED"; id: string }
   | { type: "REORDER_PHOTOS"; photos: DraftPhoto[] }
-  | { type: "SET_SONG_URL"; url: string }
-  | { type: "SET_SONG_PREVIEW"; preview: SongPreview | null }
-  | { type: "SET_SONG"; song: DraftSong | null }
   | { type: "SET_VOICE_NOTE"; voiceNote: DraftVoiceNote | null }
   | { type: "SET_THEME"; themeId: ThemeId }
   | { type: "SET_LETTER"; text: string }
@@ -115,33 +112,6 @@ export function draftReducer(state: DraftState, action: DraftAction): DraftState
       };
     case "REORDER_PHOTOS":
       return { ...state, photos: action.photos };
-    case "SET_SONG_URL":
-      return { ...state, songUrl: action.url };
-    case "SET_SONG_PREVIEW": {
-      const p = action.preview;
-      const legacySong = p
-        ? {
-            url: p.canonicalUrl,
-            provider: p.provider,
-            title: p.title,
-            artist: p.artist,
-            thumbnailUrl: p.thumbUrl || undefined,
-            videoId: p.provider === "youtube" ? p.id : undefined,
-            spotifyId: p.provider === "spotify" ? p.id : undefined,
-          }
-        : null;
-      return {
-        ...state,
-        songPreview: p,
-        song: legacySong,
-      };
-    }
-    case "SET_SONG":
-      return {
-        ...state,
-        song: action.song,
-        songUrl: action.song?.url ?? state.songUrl,
-      };
     case "SET_VOICE_NOTE":
       return { ...state, voiceNote: action.voiceNote };
     case "SET_THEME":

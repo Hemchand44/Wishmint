@@ -73,7 +73,6 @@ function validGiftPayload() {
         aiRegenerationsUsed: 0,
         scheduledDate: null,
         showNameInPreview: true,
-        songUrl: null,
     };
 }
 

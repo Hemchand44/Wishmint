@@ -211,7 +211,6 @@ export default function PrivacyPage() {
                 <li><strong>Memory Prompts &amp; Letter:</strong> Stories and memories you share. Letter help sends the sender&apos;s memories to an AI provider to write a draft.</li>
                 <li><strong>Photos and Voice Notes:</strong> Photos and voice notes are stored with Cloudinary.</li>
                 <li><strong>Microphone (Optional):</strong> The optional &quot;Make a wish&quot; scene may use the device microphone locally to detect blowing, and nothing is recorded or sent.</li>
-                <li><strong>Songs:</strong> If a song is added, YouTube or Spotify content loads when the viewer taps play.</li>
                 <li><strong>Payments:</strong> Payments are handled by Razorpay. We never store payment card details on our servers.</li>
               </ul>
             </section>

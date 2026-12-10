@@ -4,7 +4,6 @@
 // ============================================================
 
 import { ThemeId } from "@/lib/config/themes";
-import type { DraftSong } from "@/lib/studio/draftTypes";
 
 export interface MockPhoto {
   id: string;
@@ -25,7 +24,6 @@ export interface MockGift {
   coverPhoto?: string;
   coverPhotoDesktop?: string;
   coverPhotoMobile?: string;
-  song?: DraftSong | null;
   photos: MockPhoto[];
   hasVoiceNote: boolean;
   voiceSrc?: string;
@@ -45,14 +43,6 @@ export const giftAarav: MockGift = {
   coverPhoto: "/demo/aarav-1.jpg",
   coverPhotoDesktop: "/demo/aarav-1.jpg",
   coverPhotoMobile: "/demo/aarav-1.jpg",
-  song: {
-    url: "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT",
-    provider: "spotify",
-    title: "Yellow - Acoustic Soundtrack",
-    artist: "Spotify Edition",
-    thumbnailUrl: "/demo/aarav-1.jpg",
-    spotifyId: "4cOdK2wGLETKBW3PvgPWqT",
-  },
   photos: [
     {
       id: "aarav-p1",

@@ -484,7 +484,6 @@ export function Step5Seal({ onBack }: Step5Props) {
       aiRegenerationsUsed: draft.aiRegenerationsUsed,
       scheduledDate: tier.scheduled ? draft.scheduledDate : null,
       showNameInPreview: draft.showNameInPreview,
-      songUrl: draft.songUrl ? draft.songUrl : null,
     };
 
     try {

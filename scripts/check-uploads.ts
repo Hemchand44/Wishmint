@@ -128,7 +128,6 @@ function validGiftPayload(overrides?: Record<string, unknown>) {
         aiRegenerationsUsed: 0,
         scheduledDate: null,
         showNameInPreview: true,
-        songUrl: null,
         ...overrides,
     };
 }
@@ -388,9 +387,6 @@ test("1 & 2. Cloudinary upload failure blocks Checkout and retry reuses the same
         getCloudinaryConfig: () => CLOUDINARY_CFG,
         verifyCloudinaryAsset: async (_cfg, publicId) => cloudinaryAssets.get(publicId) ?? null,
         allowUnpaidSeal: () => false,
-        fetchSongMetadata: async () => {
-            throw new Error("Unused");
-        },
     };
 
     const paymentDeps: PaymentRouteDeps = {

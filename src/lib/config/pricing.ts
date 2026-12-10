@@ -15,7 +15,6 @@ const standardPlan = {
   photos: 25,
   linkDays: 365 as number | null,
   voice: true,
-  song: true,
   ai: true,
   themes: 4 as number,
   scheduled: true,

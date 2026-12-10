@@ -12,14 +12,6 @@
     "continue": "Continue",
     "keepsakeLine": "Happy Birthday",
     "gatheringMemories": "Gathering your memories...",
-    "songEyebrow": "A song for you",
-    "songPlayHere": "Play here",
-    "songPlaying": "Playing",
-    "songOpenInYouTube": "Open in YouTube",
-    "songOpenInSpotify": "Open in Spotify",
-    "songSpotifyNotice": "For Spotify, listeners who are not signed in may hear a preview.",
-    "songEmbedFallback": "If playback doesn't start, tap to listen directly.",
-    "songFrameLabel": "Song",
     "envelopeEyebrow": "A birthday film",
     "envelopeCtaClick": "Click to open",
     "envelopeCtaTap": "Tap to open",
@@ -55,7 +47,7 @@
       "step2": {
         "number": "02",
         "title": "Add photos and a voice note",
-        "body": "Choose your favourite photos together. Record a voice note if you want them to hear your voice, or add a song they love. A quiet nudge from the words you couldn't say."
+        "body": "Choose your favourite photos together. Record a voice note if you want them to hear your voice. A quiet nudge from the words you couldn't say."
       },
       "step3": {
         "number": "03",
@@ -99,10 +91,6 @@
         "title": "A moment to make a wish",
         "body": "Candles glow warmly, waiting for one breath."
       },
-      "fallback_song": {
-        "title": "A song just for them",
-        "body": "Music chosen for this person, playing only for them."
-      },
       "fallback_voice": {
         "title": "In your own voice",
         "body": "A message recorded especially for them."
@@ -141,7 +129,6 @@
       "allThemesFeature": "All {count} themes",
       "oneThemeFeature": "One theme",
       "voiceFeature": "A voice note from you",
-      "songFeature": "A song for them",
       "aiFeature": "Help finding the words",
       "scheduledFeature": "Scheduled delivery",
       "keepsakeFeature": "A keepsake to keep",
@@ -155,15 +142,15 @@
       "items": [
         {
           "q": "What is a WishMint birthday film?",
-          "a": "A WishMint birthday film is an interactive, cinematic celebration crafted entirely around someone you love. It begins with an elegant envelope sealed with a wax stamp, reveals your shared memories through Polaroid photo developing animations, plays their favorite song and an optional voice note, and finishes with a heartfelt personal letter that types itself on vintage stationery."
+          "a": "A WishMint birthday film is an interactive, cinematic celebration crafted entirely around someone you love. It begins with an elegant envelope sealed with a wax stamp, reveals your shared memories through Polaroid photo developing animations, plays an optional voice note from you, and finishes with a heartfelt personal letter that types itself on vintage stationery."
         },
         {
           "q": "How do I add photos and memories?",
           "a": "You can upload up to {photos} of your favorite photos in the studio. You can crop, reorder, and preview every moment before publishing. During the film, each photo develops slowly with a nostalgic Polaroid animation, giving every cherished memory its own special spotlight."
         },
         {
-          "q": "Can I include music and a personal voice note?",
-          "a": "Yes! You can paste a YouTube or Spotify link to their favorite song—it appears on a vintage vinyl record sleeve inside the film and plays seamlessly. You can also record a personal voice note of up to 2 minutes directly in your browser so they hear your voice before reading your letter."
+          "q": "Can I include a personal voice note?",
+          "a": "Yes! You can record a personal voice note of up to 2 minutes directly in your browser so they hear your voice before reading your letter."
         },
         {
           "q": "How do I personalize the letter? Can AI help me?",
@@ -179,7 +166,7 @@
         },
         {
           "q": "How much does WishMint cost?",
-          "a": "WishMint is available for a one-time launch price of ₹{price} (regularly ₹{listPrice}). There are no subscriptions, recurring fees, or hidden charges. Everything is included: {photos} photos, all themes, background music, AI letter drafting, and a downloadable keepsake."
+          "a": "WishMint is available for a one-time launch price of ₹{price} (regularly ₹{listPrice}). There are no subscriptions, recurring fees, or hidden charges. Everything is included: {photos} photos, all themes, AI letter drafting, and a downloadable keepsake."
         },
         {
           "q": "How long will the private link stay active?",
@@ -402,20 +389,6 @@
       "memory2Required": "Please share what you love most about them.",
       "coverPhotoRequired": "Please select a cover photo for your letter.",
       "photosRequired": "Please add at least one photo."
-    },
-    "song": {
-      "label": "A song for them",
-      "helperText": "Paste a YouTube or Spotify link. They will see it on a little record sleeve.",
-      "placeholder": "https://open.spotify.com/... or https://youtu.be/...",
-      "pasteButton": "Paste",
-      "removeButton": "Remove",
-      "listenButton": "Listen",
-      "checking": "Finding track…",
-      "invalidLink": "That doesn't look like a YouTube or Spotify link.",
-      "fetchError": "Could not load preview. You can still keep this link.",
-      "lockedTitle": "This is part of Premium",
-      "lockedHint": "Add a song they love to play on a little record sleeve.",
-      "switchTo": "Switch to {tier}"
     }
   },
   "film": {
@@ -449,7 +422,6 @@
     "letter": "Letter",
     "mints": "Wish mints",
     "moments": "Memory line",
-    "song": "Mixtape",
     "voice": "Voice",
     "candles": "Make a wish",
     "finale": "Happy birthday",
@@ -473,11 +445,6 @@
     "lightboxPrev": "Previous",
     "lightboxNext": "Next",
     "lightboxClose": "Close",
-    "songKicker": "Side A",
-    "songTitle": "Your mixtape",
-    "songPressPlay": "Press play",
-    "songOpenLink": "Open the song",
-    "songPreviewDisabled": "Playback is unavailable in preview mode",
     "voiceKicker": "Listen closely",
     "voiceTitle": "A voice note",
     "voiceSkip": "Skip",

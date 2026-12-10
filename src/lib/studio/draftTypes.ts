@@ -22,20 +22,6 @@ export interface DraftVoiceNote {
   durationSeconds: number;
 }
 
-import { SongMetadataSnapshot } from "@/lib/song/fetchSongMetadata";
-
-export type SongPreview = SongMetadataSnapshot;
-
-export interface DraftSong {
-  url: string;
-  provider: "youtube" | "spotify";
-  title?: string;
-  artist?: string;
-  thumbnailUrl?: string;
-  videoId?: string;
-  spotifyId?: string;
-}
-
 export interface DraftState {
   // Meta
   tierId: TierId;
@@ -56,9 +42,6 @@ export interface DraftState {
 
   // Step 3 — moments
   photos: DraftPhoto[];
-  songUrl: string;
-  songPreview: SongPreview | null;
-  song: DraftSong | null;
   voiceNote: DraftVoiceNote | null;
 
   // Step 4 — mood
@@ -84,9 +67,6 @@ export const EMPTY_DRAFT: DraftState = {
   memory2: "",
   memory3: "",
   photos: [],
-  songUrl: "",
-  songPreview: null,
-  song: null,
   voiceNote: null,
   themeId: "warm-letters",
   letter: "",
@@ -111,11 +91,14 @@ export function toPersistedDraft(draft: DraftState): PersistedDraft {
 
 export function fromPersistedDraft(p: PersistedDraft): DraftState {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { photoCount, ...rest } = p;
+  const { photoCount, songUrl: _songUrl, songPreview: _songPreview, song: _song, ...rest } =
+    p as PersistedDraft & {
+      songUrl?: unknown;
+      songPreview?: unknown;
+      song?: unknown;
+    };
   return {
     ...rest,
-    songUrl: p.songUrl ?? "",
-    songPreview: p.songPreview ?? null,
     photos: [],
     voiceNote: null,
     coverPhoto: null,

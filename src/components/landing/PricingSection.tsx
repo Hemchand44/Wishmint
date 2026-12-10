@@ -28,7 +28,6 @@ function buildFeatures(tier: (typeof TIERS)[keyof typeof TIERS]): string[] {
         )
   );
   if (tier.voice) lines.push(en.landing.pricing.voiceFeature);
-  if (tier.song) lines.push(en.landing.pricing.songFeature);
   if (tier.ai) lines.push(en.landing.pricing.aiFeature);
   if (tier.scheduled) lines.push(en.landing.pricing.scheduledFeature);
   if (tier.downloadKeepsake) lines.push(en.landing.pricing.keepsakeFeature);

@@ -8,7 +8,6 @@ export type SceneId =
   | "letter"
   | "mints"
   | "moments"
-  | "song"
   | "voice"
   | "candles"
   | "finale";
