@@ -5,10 +5,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     slug: "make-someone-feel-special-birthday-from-miles-away",
     title:
       "How to Make Someone Feel Special on Their Birthday, Even from Miles Away",
-    seoTitle:
-      "How to Make Someone Feel Special on Their Birthday from Miles Away",
+    seoTitle: "Make a Long-Distance Birthday Special",
     metaDescription:
-      "Discover thoughtful ways to make someone feel special on their birthday, even when you're miles apart. Explore creative digital surprises, personalized videos, and meaningful gestures.",
+      "Practical ways to celebrate someone from afar: scheduled midnight drops, personal voice notes, cherished photos, and private birthday films sent anywhere.",
     excerpt:
       "Distance can keep people apart physically, but it doesn't have to make special moments feel distant. Explore meaningful ways to celebrate someone you love from miles away.",
     category: "Long-Distance Celebrations",
@@ -556,15 +555,19 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           "Focus on personalization and emotional connection. Plan something unexpected, share meaningful memories, and make time to celebrate together virtually.",
       },
     ],
-    relatedSlugs: ["long-distance-birthday-surprise-ideas"],
+    relatedSlugs: [
+      "long-distance-birthday-surprise-ideas",
+      "how-to-write-heartfelt-birthday-message",
+      "unique-digital-birthday-gift-ideas",
+    ],
   },
   {
     slug: "long-distance-birthday-surprise-ideas",
     title:
       "15 Unique Long-Distance Birthday Surprise Ideas to Make Someone Feel Loved",
-    seoTitle: "15 Unique Long-Distance Birthday Surprise Ideas (2026)",
+    seoTitle: "15 Long-Distance Birthday Surprises",
     metaDescription:
-      "Looking for long-distance birthday surprise ideas? Discover 15 thoughtful ways to surprise someone special online and make their birthday unforgettable.",
+      "Bridge the miles with 15 creative online birthday surprises—watch parties, digital memory films, countdown envelopes, and timezone-proof midnight wishes.",
     excerpt:
       "A thoughtful surprise doesn't depend on how close you are physically. Discover 15 unique long-distance birthday surprise ideas to make their day memorable.",
     category: "Birthday Ideas",
@@ -1608,14 +1611,18 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           "Start by collecting photographs, memories, and messages. Decide how you want to present them, organize everything into a meaningful experience, and share it with the birthday person.",
       },
     ],
-    relatedSlugs: ["make-someone-feel-special-birthday-from-miles-away"],
+    relatedSlugs: [
+      "make-someone-feel-special-birthday-from-miles-away",
+      "romantic-birthday-surprise-ideas-for-partner",
+      "how-to-make-personalized-birthday-video",
+    ],
   },
   {
     slug: "how-to-write-heartfelt-birthday-message",
     title: "How to Write a Heartfelt Birthday Message for Someone Special",
-    seoTitle: "How to Write a Heartfelt Birthday Message for Someone Special",
+    seoTitle: "Write a Heartfelt Birthday Message",
     metaDescription:
-      "Learn how to write a heartfelt birthday message for someone special. Discover meaningful birthday wishes, examples, and tips for expressing your feelings.",
+      "Stuck on a blank card? Use real message templates, tone prompts, and memory-first examples for partners, parents, and friends to write words that stick.",
     excerpt:
       "A meaningful birthday wish doesn't need complicated words or poetic sentences. Learn how to write a personal, memorable birthday message with 10 heartfelt examples.",
     category: "Birthday Wishes & Messages",
@@ -2399,16 +2406,17 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
     ],
     relatedSlugs: [
-      "make-someone-feel-special-birthday-from-miles-away",
-      "long-distance-birthday-surprise-ideas",
+      "romantic-birthday-surprise-ideas-for-partner",
+      "how-to-make-personalized-birthday-video",
+      "unique-digital-birthday-gift-ideas",
     ],
   },
   {
     slug: "birthday-surprise-ideas-for-parents",
     title: "15 Heartwarming Birthday Surprise Ideas for Mom and Dad",
-    seoTitle: "15 Heartwarming Birthday Surprise Ideas for Mom and Dad",
+    seoTitle: "15 Birthday Ideas for Mom and Dad",
     metaDescription:
-      "Looking for birthday surprise ideas for your parents? Discover 15 thoughtful ways to make your mom and dad feel loved, appreciated, and special on their birthday.",
+      "Celebrate your parents with 15 meaningful ideas—family voice tributes, Polaroid memory reels, and handwritten letters that honor everything they built.",
     excerpt:
       "What parents appreciate most isn't the price of a gift — it's the thought, effort, and love behind it. Discover 15 heartwarming birthday surprise ideas for Mom and Dad.",
     category: "Family & Celebrations",
@@ -3455,15 +3463,16 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     ],
     relatedSlugs: [
       "how-to-write-heartfelt-birthday-message",
-      "make-someone-feel-special-birthday-from-miles-away",
+      "birthday-surprise-ideas-for-siblings",
+      "creative-birthday-celebration-ideas-at-home",
     ],
   },
   {
     slug: "birthday-surprise-ideas-for-best-friend",
     title: "15 Thoughtful Birthday Surprise Ideas for Your Best Friend",
-    seoTitle: "15 Birthday Surprise Ideas for Your Best Friend",
+    seoTitle: "15 Birthday Ideas for Your Best Friend",
     metaDescription:
-      "Looking for birthday surprise ideas for your best friend? Explore 15 creative, emotional, and fun ways to make their birthday unforgettable.",
+      "Celebrate inside jokes and years of friendship with 15 personal birthday surprise ideas—voice note tributes, Polaroid timelines, and custom keepsakes.",
     excerpt:
       "You don't need an expensive gift to make your best friend's birthday memorable. Explore 15 creative, emotional, and fun birthday surprise ideas for your best friend.",
     category: "Friendship & Celebrations",
@@ -4073,15 +4082,16 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     ],
     relatedSlugs: [
       "long-distance-birthday-surprise-ideas",
-      "how-to-write-heartfelt-birthday-message",
+      "unique-digital-birthday-gift-ideas",
+      "creative-birthday-celebration-ideas-at-home",
     ],
   },
   {
     slug: "romantic-birthday-surprise-ideas-for-partner",
     title: "15 Romantic Birthday Surprise Ideas for Your Partner",
-    seoTitle: "15 Romantic Birthday Surprise Ideas for Your Partner",
+    seoTitle: "15 Romantic Birthday Ideas for Partners",
     metaDescription:
-      "Make your partner's birthday unforgettable with 15 romantic birthday surprise ideas, from personalized videos and love letters to memorable experiences.",
+      "Plan an unforgettable birthday for your partner with 15 romantic ideas, from private love-letter films and voice notes to intimate date nights.",
     excerpt:
       "Romance doesn't always require expensive gifts. Explore 15 romantic birthday surprise ideas for your partner, from personalized videos and love letters to memorable experiences.",
     category: "Romance & Celebrations",
@@ -4710,9 +4720,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
   {
     slug: "unique-digital-birthday-gift-ideas",
     title: "20 Unique Digital Birthday Gift Ideas for Someone Special",
-    seoTitle: "20 Unique Digital Birthday Gift Ideas for Someone Special",
+    seoTitle: "20 Unique Digital Birthday Gift Ideas",
     metaDescription:
-      "Discover 20 creative digital birthday gift ideas, including personalized videos, virtual experiences, digital scrapbooks, and meaningful online surprises.",
+      "Skip last-minute gift cards. Compare 20 instant online birthday gifts including custom memory films, digital scrapbooks, voice capsules, and virtual dates.",
     excerpt:
       "From personalized videos to interactive experiences, digital gifts offer creative ways to express your feelings and celebrate someone special. Explore 20 unique digital birthday gift ideas.",
     category: "Digital Gifting & Ideas",
@@ -5313,9 +5323,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
   {
     slug: "how-to-make-personalized-birthday-video",
     title: "How to Make a Personalized Birthday Video That Feels Truly Special",
-    seoTitle: "How to Make a Personalized Birthday Video for Someone Special",
+    seoTitle: "How to Make a Personal Birthday Video",
     metaDescription:
-      "Learn how to make a personalized birthday video using photos, music, memories, and heartfelt messages. Create a birthday surprise they'll remember.",
+      "Step-by-step guide to turning favorite photos, personal voice notes, and heartfelt memories into a memorable birthday video gift without editing tools.",
     excerpt:
       "A personalized birthday video is a collection of memories presented in a way that makes someone feel appreciated. Learn how to plan, structure, and create one that feels truly special.",
     category: "Video & Keepsakes",
@@ -5984,9 +5994,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
   {
     slug: "creative-birthday-celebration-ideas-at-home",
     title: "15 Creative Birthday Celebration Ideas at Home to Make the Day Special",
-    seoTitle: "15 Creative Birthday Celebration Ideas at Home",
+    seoTitle: "15 Birthday Celebration Ideas at Home",
     metaDescription:
-      "Looking for birthday celebration ideas at home? Discover 15 creative, affordable, and memorable ways to celebrate with family, friends, or someone special.",
+      "Make an at-home birthday feel special on any budget with 15 creative ideas: living-room film screenings, memory walls, and personalized keepsake gifts.",
     excerpt:
       "A memorable birthday doesn't require an expensive venue. Discover 15 creative, affordable, and heartwarming birthday celebration ideas at home.",
     category: "Home & Celebrations",
@@ -6704,9 +6714,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
   {
     slug: "birthday-surprise-ideas-for-siblings",
     title: "15 Unique Birthday Surprise Ideas for Your Brother or Sister",
-    seoTitle: "15 Unique Birthday Surprise Ideas for Your Brother or Sister",
+    seoTitle: "15 Birthday Ideas for Brother or Sister",
     metaDescription:
-      "Looking for birthday surprise ideas for your sibling? Discover 15 creative, funny, and emotional ways to make your brother or sister feel special.",
+      "From childhood throwback montages to midnight voice notes, explore 15 thoughtful, funny, and low-cost birthday surprises for your brother or sister.",
     excerpt:
       "From childhood memory videos to funny letters and digital keepsakes, discover 15 creative, funny, and emotional birthday surprise ideas for your brother or sister.",
     category: "Family & Celebrations",

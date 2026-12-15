@@ -4,16 +4,16 @@ import { LandingFooter } from "@/components/landing/LandingFooter";
 import en from "@/lib/messages/en.json";
 
 export const metadata: Metadata = {
-  title: "Contact WishMint Support & Gift Help",
+  title: "Contact Support & Gift Link Help",
   description:
-    "Get in touch with the WishMint support team. Reach out for gift assistance, technical help, or feedback.",
+    "Need help recovering a sealed birthday film link, deleting uploaded media, or verifying a ₹149 Razorpay payment? Email support for a 24–48h response.",
   alternates: {
     canonical: "/contact",
   },
   openGraph: {
-    title: "Contact WishMint Support & Gift Help | WishMint",
+    title: "Contact Support & Gift Link Help | WishMint",
     description:
-      "Get in touch with the WishMint support team. Reach out for gift assistance, technical help, or feedback.",
+      "Need help recovering a sealed birthday film link, deleting uploaded media, or verifying a ₹149 Razorpay payment? Email support for a 24–48h response.",
     url: "/contact",
   },
 };

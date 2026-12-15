@@ -1,0 +1,31 @@
+# WishMint
+
+> WishMint (https://wishmint.in) is an online platform for creating private, personalized digital birthday surprise films from photos, memories, a voice note, and a self-typing letter, delivered via an unlisted link for a one-time payment.
+
+## Canonical Product Facts
+- Pricing: ₹149 INR one-time launch price (regularly ₹299 INR); no subscriptions.
+- Included in every film: Up to 25 photos with Polaroid developing animation, all 4 themes, a browser-recorded voice note (up to 2 minutes), a self-typing letter with optional AI letter drafting (up to 3 drafts), scheduled birthday unlock, and a downloadable keepsake.
+- Link Validity & Privacy: Private, unlisted URL active for 365 days from sealing; no app download or recipient account required; gift pages use `noindex, nofollow` and `X-Robots-Tag: noindex, nofollow`.
+- Support & Official Channels: support@wishmint.in (24–48 business hours), https://www.instagram.com/wishmint_official
+
+## Core Pages
+- [WishMint Home & Pricing](https://wishmint.in/): Overview, 4-step workflow, ₹149 launch offer, reviews, and FAQ.
+- [WishMint Blog](https://wishmint.in/blog): Guides on heartfelt birthday messages, long-distance celebrations, and digital birthday gifts.
+- [Contact Us](https://wishmint.in/contact): Link recovery, early media deletion, and payment support.
+
+## Guides
+- [Write a Heartfelt Birthday Message](https://wishmint.in/blog/how-to-write-heartfelt-birthday-message)
+- [15 Long-Distance Birthday Surprises](https://wishmint.in/blog/long-distance-birthday-surprise-ideas)
+- [15 Birthday Ideas for Your Best Friend](https://wishmint.in/blog/birthday-surprise-ideas-for-best-friend)
+- [15 Birthday Ideas for Mom and Dad](https://wishmint.in/blog/birthday-surprise-ideas-for-parents)
+- [How to Make a Personal Birthday Video](https://wishmint.in/blog/how-to-make-personalized-birthday-video)
+- [15 Romantic Birthday Ideas for Partners](https://wishmint.in/blog/romantic-birthday-surprise-ideas-for-partner)
+- [20 Unique Digital Birthday Gift Ideas](https://wishmint.in/blog/unique-digital-birthday-gift-ideas)
+- [Make a Long-Distance Birthday Special](https://wishmint.in/blog/make-someone-feel-special-birthday-from-miles-away)
+- [15 Birthday Ideas for Brother or Sister](https://wishmint.in/blog/birthday-surprise-ideas-for-siblings)
+- [15 Birthday Celebration Ideas at Home](https://wishmint.in/blog/creative-birthday-celebration-ideas-at-home)
+
+## Legal
+- [Privacy Policy](https://wishmint.in/privacy): Privacy controls, Cloudinary media storage, and deletion requests.
+- [Terms of Service](https://wishmint.in/terms): Usage terms, content ownership, and 365-day gift hosting.
+- [Cancellation & Refund Policy](https://wishmint.in/refund): Refund eligibility and 5–7 business day processing timeline.

@@ -59,12 +59,27 @@ const jsonLd = {
       "@id": "https://wishmint.in/#organization",
       name: "WishMint",
       url: "https://wishmint.in",
-      sameAs: [en.landing.footer.instagramUrl],
-      contactPoint: {
-        "@type": "ContactPoint",
-        email: "support@wishmint.in",
-        contactType: "customer support",
+      description:
+        "Personalized digital surprises and cinematic gifts for birthdays and special moments.",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://wishmint.in/brand/wishmint-heart-logo.png",
+        width: 1278,
+        height: 1230,
       },
+      image: "https://wishmint.in/og-image.png",
+      email: en.landing.footer.contact,
+      sameAs: [en.landing.footer.instagramUrl],
+      contactPoint: [
+        {
+          "@type": "ContactPoint",
+          email: en.landing.footer.contact,
+          contactType: "customer support",
+          url: "https://wishmint.in/contact",
+          areaServed: "IN",
+          availableLanguage: ["en"],
+        },
+      ],
     },
     {
       "@type": "WebSite",
@@ -81,12 +96,48 @@ const jsonLd = {
       "@type": "Service",
       "@id": "https://wishmint.in/#service",
       name: "WishMint birthday film",
+      serviceType: "Personalized digital birthday surprise film",
+      description: `Create a private, interactive birthday film with up to 25 photos, a personal voice note, and a letter that types itself out, delivered via a private link active for 365 days.`,
+      url: "https://wishmint.in",
+      image: "https://wishmint.in/images/hero-gift.webp",
+      termsOfService: "https://wishmint.in/terms",
       provider: {
         "@id": "https://wishmint.in/#organization",
       },
-      areaServed: "IN",
+      areaServed: {
+        "@type": "Country",
+        name: "IN",
+      },
       offers: {
         "@type": "Offer",
+        name: "WishMint Launch Offer",
+        price: OFFER_PRICE,
+        priceCurrency: "INR",
+        availability: "https://schema.org/InStock",
+        url: "https://wishmint.in",
+        seller: {
+          "@id": "https://wishmint.in/#organization",
+        },
+        ...(OFFER_ENDS_AT ? { priceValidUntil: OFFER_ENDS_AT } : {}),
+      },
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://wishmint.in/#webapp",
+      name: "WishMint Studio",
+      url: "https://wishmint.in",
+      description:
+        "Browser-based studio to create a private, personalized birthday surprise film with photos, a voice note, and a letter—no app download required.",
+      applicationCategory: "MultimediaApplication",
+      operatingSystem: "Web browser (iOS, Android, Windows, macOS)",
+      browserRequirements: "Requires JavaScript and a modern web browser",
+      screenshot: "https://wishmint.in/og-image.png",
+      publisher: {
+        "@id": "https://wishmint.in/#organization",
+      },
+      offers: {
+        "@type": "Offer",
+        name: "WishMint Launch Offer",
         price: OFFER_PRICE,
         priceCurrency: "INR",
         availability: "https://schema.org/InStock",

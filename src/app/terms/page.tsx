@@ -4,16 +4,16 @@ import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
 export const metadata: Metadata = {
-  title: "Terms of Service & Usage Agreement",
+  title: "Terms of Service & Usage Rules",
   description:
-    "Review the terms of service, acceptable use, and service commitments for creating digital surprise gifts on WishMint.",
+    "Read the terms for creating ₹149 one-time digital birthday films, user content ownership, acceptable use standards, and 365-day gift link availability.",
   alternates: {
     canonical: "/terms",
   },
   openGraph: {
-    title: "Terms of Service & Usage Agreement | WishMint",
+    title: "Terms of Service & Usage Rules | WishMint",
     description:
-      "Review the terms of service, acceptable use, and service commitments for creating digital surprise gifts on WishMint.",
+      "Read the terms for creating ₹149 one-time digital birthday films, user content ownership, acceptable use standards, and 365-day gift link availability.",
     url: "/terms",
   },
 };

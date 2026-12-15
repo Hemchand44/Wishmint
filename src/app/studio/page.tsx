@@ -4,6 +4,9 @@ import { StudioShell } from "@/components/studio/StudioShell";
 
 export const metadata: Metadata = {
   title: "Create Their Surprise",
+  alternates: {
+    canonical: "/studio",
+  },
   robots: {
     index: false,
     follow: false,

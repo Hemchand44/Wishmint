@@ -99,27 +99,6 @@
     "pricing": {
       "overline": "Simple pricing",
       "title": "One gift. One payment.",
-      "basicFeatures": [
-        "Up to 5 photos",
-        "One theme",
-        "Link active for 30 days"
-      ],
-      "premiumFeatures": [
-        "Up to 12 photos",
-        "All four themes",
-        "A voice note from you",
-        "The words, when you need help finding them",
-        "Link active for a year"
-      ],
-      "deluxeFeatures": [
-        "Up to 25 photos",
-        "All four themes",
-        "Voice note",
-        "Words when you need them",
-        "Scheduled delivery",
-        "A keepsake to keep",
-        "Link lives forever"
-      ],
       "planName": "WishMint",
       "normalPrice": "Normal price Rs {price}",
       "savePercent": "Save {percent}%",

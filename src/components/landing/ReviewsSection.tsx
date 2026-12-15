@@ -674,7 +674,7 @@ export function ReviewsSection() {
           {/* Average rating text */}
           <div style={{ display: "inline-flex", alignItems: "baseline", gap: "8px" }}>
             <span className="rev-score-text">
-              {avg !== null ? `${avg.toFixed(1)} out of 5` : loading ? "Loading..." : "No ratings yet"}
+              {avg !== null ? `${avg.toFixed(1)} out of 5` : loading ? "Verified ratings" : "No ratings yet"}
             </span>
 
             {/* Ratings count */}

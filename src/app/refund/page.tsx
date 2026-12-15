@@ -5,14 +5,14 @@ import { LandingFooter } from "@/components/landing/LandingFooter";
 export const metadata: Metadata = {
   title: "Cancellation & Refund Policy",
   description:
-    "Learn about WishMint's refund policy, resolution timelines, and digital surprise satisfaction commitments.",
+    "Review refund eligibility for technical faults, media playback issues, or duplicate Razorpay charges. Approved refunds settle within 5–7 business days.",
   alternates: {
     canonical: "/refund",
   },
   openGraph: {
     title: "Cancellation & Refund Policy | WishMint",
     description:
-      "Learn about WishMint's refund policy, resolution timelines, and digital surprise satisfaction commitments.",
+      "Review refund eligibility for technical faults, media playback issues, or duplicate Razorpay charges. Approved refunds settle within 5–7 business days.",
     url: "/refund",
   },
 };

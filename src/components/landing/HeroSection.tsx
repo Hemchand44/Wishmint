@@ -195,7 +195,6 @@ export function HeroSection({ backdrop }: { backdrop?: React.ReactNode }) {
     <>
       <style>{CSS}</style>
       <section aria-label="Hero" className="hero-section">
-        {backdrop}
         <HeroDecorations />
         <div className="hero-container">
           <div className="hero-text">
@@ -244,12 +243,14 @@ export function HeroSection({ backdrop }: { backdrop?: React.ReactNode }) {
               width={1536}
               height={1024}
               priority
+              fetchPriority="high"
               sizes="(min-width: 1024px) 52vw, 100vw"
               className="hero-gift-image"
               style={{ width: "100%", height: "auto" }}
             />
           </div>
         </div>
+        {backdrop}
       </section>
     </>
   );

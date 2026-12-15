@@ -3,16 +3,16 @@ import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy & Data Protection",
+  title: "Privacy Policy & Media Protection",
   description:
-    "Learn how WishMint protects your privacy, manages uploaded photos and voice notes, and handles private surprise gift links.",
+    "See how private birthday films stay unindexed (noindex), how uploaded photos and voice notes are stored on Cloudinary, and how to request early deletion.",
   alternates: {
     canonical: "/privacy",
   },
   openGraph: {
-    title: "Privacy Policy & Data Protection | WishMint",
+    title: "Privacy Policy & Media Protection | WishMint",
     description:
-      "Learn how WishMint protects your privacy, manages uploaded photos and voice notes, and handles private surprise gift links.",
+      "See how private birthday films stay unindexed (noindex), how uploaded photos and voice notes are stored on Cloudinary, and how to request early deletion.",
     url: "/privacy",
   },
 };
