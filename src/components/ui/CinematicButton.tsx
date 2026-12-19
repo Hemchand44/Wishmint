@@ -58,7 +58,7 @@ const CinematicButton = forwardRef<HTMLButtonElement, CinematicButtonProps>(
         className={[
           "relative inline-flex items-center justify-center",
           "rounded-full",
-          "transition-all duration-200",
+          "transition-[background-color,color,border-color,box-shadow,transform,opacity] duration-200",
           "cursor-pointer select-none",
           "focus-visible:outline-2 focus-visible:outline-offset-3",
           "focus-visible:outline-[var(--theme-accent,var(--color-accent))]",

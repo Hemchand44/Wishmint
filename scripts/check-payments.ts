@@ -575,7 +575,7 @@ test("4. Duplicate webhooks and late payment.failed preserve original timestamps
         rateLimiter: noopRateLimiter,
         getRazorpayConfig: () => TEST_CFG,
         getWebhookSecret: () => TEST_WEBHOOK_SECRET,
-        createOrder: async () => ({ id: "order_dup_1", amount: 14900, currency: "INR" }),
+        createOrder: async () => ({ id: "order_dup_1", amount: 4900, currency: "INR" }),
         fetchOrderPayments: async () => [],
         now: () => currentNow,
     };
@@ -666,7 +666,7 @@ test("5. Concurrent verify and webhook requests settle atomically without duplic
         rateLimiter: noopRateLimiter,
         getRazorpayConfig: () => TEST_CFG,
         getWebhookSecret: () => TEST_WEBHOOK_SECRET,
-        createOrder: async () => ({ id: "order_race_1", amount: 14900, currency: "INR" }),
+        createOrder: async () => ({ id: "order_race_1", amount: 4900, currency: "INR" }),
         fetchOrderPayments: async () => [],
         now: () => new Date(1_700_000_000_000 + ++callIdx * 60_000),
     };
@@ -840,7 +840,7 @@ test("7. Concurrent POST /api/payments/order calls create strictly one Razorpay 
     assert.equal(mock.getPayments()[0].status, "created");
     for (const p of payloads) {
         assert.equal(p.orderId, "order_concurrent_1");
-        assert.equal(p.amount, 14900);
+        assert.equal(p.amount, 4900);
     }
 });
 
@@ -904,8 +904,8 @@ test("9. Stale creating claim past TTL is cleared automatically on retry", async
     await mock.db.payment.create({
         data: {
             giftId: gift.id,
-            razorpayOrderId: `creating:${gift.id}:14900:INR`,
-            amount: 14900,
+            razorpayOrderId: `creating:${gift.id}:4900:INR`,
+            amount: 4900,
             currency: "INR",
             status: "creating",
             createdAt: t0,
@@ -1001,7 +1001,7 @@ test("10. Stale Request A (>TTL) cannot insert order_A, overwrite claim/order_B,
         assert.equal(bodyB.orderId, "order_B");
 
         // Request A finally receives order_A from Razorpay
-        resolveOrderA({ id: "order_A", amount: 14900, currency: "INR" });
+        resolveOrderA({ id: "order_A", amount: 4900, currency: "INR" });
         const resA = await reqAPromise;
         assert.equal(resA.status, 200);
         const bodyA = (await resA.json()) as { orderId?: string };
@@ -1076,7 +1076,7 @@ test("10. Stale Request A (>TTL) cannot insert order_A, overwrite claim/order_B,
         await bStarted;
 
         // Request A resolves while Request B still owns the "creating" claim
-        resolveOrderA({ id: "order_A", amount: 14900, currency: "INR" });
+        resolveOrderA({ id: "order_A", amount: 4900, currency: "INR" });
         const resA = await reqAPromise;
         assert.equal(resA.status, 503);
         assert.equal(resA.headers.get("Retry-After"), "2");
@@ -1084,7 +1084,7 @@ test("10. Stale Request A (>TTL) cannot insert order_A, overwrite claim/order_B,
         assert.equal(errA.code, "ORDER_IN_PROGRESS");
 
         // Request B's creating row was not overwritten; Request B finishes cleanly with order_B
-        resolveOrderB({ id: "order_B", amount: 14900, currency: "INR" });
+        resolveOrderB({ id: "order_B", amount: 4900, currency: "INR" });
         const resB = await reqBPromise;
         assert.equal(resB.status, 200);
         const bodyB = (await resB.json()) as { orderId?: string };
@@ -1158,7 +1158,7 @@ test("10. Stale Request A (>TTL) cannot insert order_A, overwrite claim/order_B,
         );
         assert.equal(verifyRes.status, 200);
 
-        resolveOrderA({ id: "order_A", amount: 14900, currency: "INR" });
+        resolveOrderA({ id: "order_A", amount: 4900, currency: "INR" });
         const resA = await reqAPromise;
         assert.equal(resA.status, 409);
         const bodyA = (await resA.json()) as { code?: string };
@@ -1178,7 +1178,7 @@ test("11. Ambiguous Razorpay timeout reconciles via receipt lookup without dupli
             data: {
                 giftId: gift.id,
                 razorpayOrderId: "order_prior_failed",
-                amount: 14900,
+                amount: 4900,
                 currency: "INR",
                 status: "failed",
             },
@@ -1199,14 +1199,14 @@ test("11. Ambiguous Razorpay timeout reconciles via receipt lookup without dupli
                 return [
                     {
                         id: "order_recovered_timeout",
-                        amount: 14900,
+                        amount: 4900,
                         currency: "INR",
                         status: "created",
                         notes: { giftId: gift.id },
                     },
                     {
                         id: "order_prior_failed",
-                        amount: 14900,
+                        amount: 4900,
                         currency: "INR",
                         status: "attempted",
                     },
@@ -1251,7 +1251,7 @@ test("11. Ambiguous Razorpay timeout reconciles via receipt lookup without dupli
                 return [
                     {
                         id: "order_delayed_by_razorpay",
-                        amount: 14900,
+                        amount: 4900,
                         currency: "INR",
                         status: "created",
                     },
@@ -1341,7 +1341,7 @@ test("12. Razorpay HTTP client attaches bounded AbortSignal timeouts and omits c
         await assert.rejects(
             () =>
                 createRazorpayOrder(TEST_CFG, {
-                    amountPaise: 14900,
+                    amountPaise: 4900,
                     receipt: "bf_timeout_test",
                     notes: { giftId: "gift_1" },
                 }),

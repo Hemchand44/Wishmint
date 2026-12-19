@@ -2,20 +2,26 @@ import type { Metadata } from "next";
 import { OFFER_PRICE } from "@/lib/config/offer";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
+import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
+
+const termsDescription =
+  `Read the terms for creating ₹${OFFER_PRICE} one-time digital birthday films, user content ownership, acceptable use standards, and 365-day gift link availability.`;
 
 export const metadata: Metadata = {
   title: "Terms of Service & Usage Rules",
-  description:
-    "Read the terms for creating ₹149 one-time digital birthday films, user content ownership, acceptable use standards, and 365-day gift link availability.",
+  description: termsDescription,
   alternates: {
     canonical: "/terms",
   },
-  openGraph: {
+  openGraph: buildOpenGraph({
     title: "Terms of Service & Usage Rules | WishMint",
-    description:
-      "Read the terms for creating ₹149 one-time digital birthday films, user content ownership, acceptable use standards, and 365-day gift link availability.",
+    description: termsDescription,
     url: "/terms",
-  },
+  }),
+  twitter: buildTwitterCard({
+    title: "Terms of Service & Usage Rules | WishMint",
+    description: termsDescription,
+  }),
 };
 
 const CSS = `

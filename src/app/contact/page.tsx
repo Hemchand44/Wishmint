@@ -1,21 +1,28 @@
 import type { Metadata } from "next";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
+import { OFFER_PRICE } from "@/lib/config/offer";
 import en from "@/lib/messages/en.json";
+import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
+
+const contactDescription =
+  `Need help recovering a sealed birthday film link, deleting uploaded media, or verifying a ₹${OFFER_PRICE} Razorpay payment? Email support for a 24–48h response.`;
 
 export const metadata: Metadata = {
   title: "Contact Support & Gift Link Help",
-  description:
-    "Need help recovering a sealed birthday film link, deleting uploaded media, or verifying a ₹149 Razorpay payment? Email support for a 24–48h response.",
+  description: contactDescription,
   alternates: {
     canonical: "/contact",
   },
-  openGraph: {
+  openGraph: buildOpenGraph({
     title: "Contact Support & Gift Link Help | WishMint",
-    description:
-      "Need help recovering a sealed birthday film link, deleting uploaded media, or verifying a ₹149 Razorpay payment? Email support for a 24–48h response.",
+    description: contactDescription,
     url: "/contact",
-  },
+  }),
+  twitter: buildTwitterCard({
+    title: "Contact Support & Gift Link Help | WishMint",
+    description: contactDescription,
+  }),
 };
 
 const CSS = `
@@ -148,7 +155,12 @@ const CSS = `
   text-decoration: none;
   width: fit-content;
   box-shadow: 0 2px 8px rgba(168, 90, 100, 0.08);
-  transition: all 200ms var(--ease-default);
+  transition:
+    background-color 200ms var(--ease-default),
+    color 200ms var(--ease-default),
+    border-color 200ms var(--ease-default),
+    transform 200ms var(--ease-default),
+    box-shadow 200ms var(--ease-default);
 }
 
 @media (hover: hover) {

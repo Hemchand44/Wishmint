@@ -126,7 +126,12 @@ const CSS = `
   color: var(--color-text-dark);
   text-decoration: none;
   box-shadow: 0 1px 3px rgba(168, 90, 100, 0.06);
-  transition: all 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (hover: hover) {
@@ -199,7 +204,10 @@ const CSS = `
   min-height: 28px;
   width: fit-content;
   position: relative;
-  transition: all 200ms var(--ease-default);
+  transition:
+    opacity 200ms var(--ease-default),
+    color 200ms var(--ease-default),
+    transform 200ms var(--ease-default);
 }
 
 @media (hover: hover) {

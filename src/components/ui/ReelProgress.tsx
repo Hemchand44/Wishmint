@@ -123,7 +123,7 @@ export function ReelProgress({
               aria-current={state === "current" ? "step" : undefined}
               onClick={() => onJump?.(i)}
               className={[
-                "relative flex-shrink-0 rounded-[3px] border transition-all",
+                "relative flex-shrink-0 rounded-[3px] border transition-[background-color,border-color,box-shadow]",
                 "focus-visible:outline-2 focus-visible:outline-offset-1",
                 "focus-visible:outline-[var(--theme-accent,var(--color-accent))]",
                 // Extend tap target beyond visual size

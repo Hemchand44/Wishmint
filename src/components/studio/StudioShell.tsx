@@ -356,7 +356,12 @@ export function StudioShell() {
           text-decoration: none;
           white-space: nowrap;
           box-shadow: 0 1px 4px rgba(168, 90, 100, 0.05);
-          transition: all 180ms var(--ease-default);
+          transition:
+            background-color 180ms var(--ease-default),
+            border-color 180ms var(--ease-default),
+            color 180ms var(--ease-default),
+            transform 180ms var(--ease-default),
+            box-shadow 180ms var(--ease-default);
         }
         @media (hover: hover) {
           .studio-home-pill:hover {
@@ -657,7 +662,11 @@ export function StudioShell() {
           color: var(--color-accent-strong);
           cursor: pointer;
           box-shadow: 0 1px 4px rgba(168, 90, 100, 0.08);
-          transition: all 200ms var(--ease-default);
+          transition:
+            background-color 200ms var(--ease-default),
+            border-color 200ms var(--ease-default),
+            transform 200ms var(--ease-default),
+            box-shadow 200ms var(--ease-default);
         }
         @media (hover: hover) {
           .studio-replay-btn:hover {
@@ -754,6 +763,7 @@ export function StudioShell() {
           border-radius: 28px 28px 0 0;
           border-top: 1.5px solid rgba(183, 110, 121, 0.28);
           box-shadow: 0 -20px 60px rgba(65, 56, 51, 0.25), 0 -4px 16px rgba(183, 110, 121, 0.12);
+          overscroll-behavior: contain;
           animation: studioSlide 360ms var(--ease-cinematic);
         }
         .studio-sheet-head {
@@ -807,7 +817,11 @@ export function StudioShell() {
           background: #FAF3EE;
           color: var(--color-ink-strong);
           cursor: pointer;
-          transition: all 180ms var(--ease-default);
+          transition:
+            background-color 180ms var(--ease-default),
+            border-color 180ms var(--ease-default),
+            color 180ms var(--ease-default),
+            transform 180ms var(--ease-default);
         }
         @media (hover: hover) {
           .studio-sheet-close:hover {
@@ -977,7 +991,11 @@ export function StudioShell() {
           font-size: 0.9375rem;
           font-weight: 500;
           cursor: pointer;
-          transition: all 180ms var(--ease-default);
+          transition:
+            background-color 180ms var(--ease-default),
+            border-color 180ms var(--ease-default),
+            color 180ms var(--ease-default),
+            transform 180ms var(--ease-default);
         }
         @media (hover: hover) {
           .studio-ghost-btn:hover {

@@ -370,7 +370,7 @@ test("3. Independent rate limits per IP and per authenticated gift identity", as
         db: dbs.paymentDb,
         rateLimiter: limiter,
         getRazorpayConfig: () => RAZORPAY_CFG,
-        createOrder: async () => ({ id: "order_shared_test", amount: 14900, currency: "INR" }),
+        createOrder: async () => ({ id: "order_shared_test", amount: 4900, currency: "INR" }),
         fetchOrderPayments: async () => [],
     };
 
@@ -504,7 +504,7 @@ test("6. Legitimate full upload, payment retries, and webhooks are never blocked
         rateLimiter: limiter,
         getRazorpayConfig: () => RAZORPAY_CFG,
         getWebhookSecret: () => WEBHOOK_SECRET,
-        createOrder: async () => ({ id: "order_legit_1", amount: 14900, currency: "INR" }),
+        createOrder: async () => ({ id: "order_legit_1", amount: 4900, currency: "INR" }),
         fetchOrderPayments: async () => [],
     };
 
@@ -629,7 +629,7 @@ test("7. Rate limiter storage failure degrades safely without blocking checkout 
             db: dbs.paymentDb,
             rateLimiter: failOpenLimiter,
             getRazorpayConfig: () => RAZORPAY_CFG,
-            createOrder: async () => ({ id: "order_resilient_1", amount: 14900, currency: "INR" }),
+            createOrder: async () => ({ id: "order_resilient_1", amount: 4900, currency: "INR" }),
             fetchOrderPayments: async () => [],
         };
 

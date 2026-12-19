@@ -1,7 +1,14 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { AnalyticsGate } from "@/components/seo/AnalyticsGate";
+import {
+  SITE_URL,
+  DEFAULT_OG_IMAGE,
+  HOMEPAGE_KEYWORDS,
+  buildOpenGraph,
+  buildTwitterCard,
+} from "@/lib/seo";
 
 /* ── Marketing heading font: Playfair Display (Local font for Turbopack stability) ── */
 const playfair = localFont({
@@ -68,33 +75,25 @@ const notoSansDevanagari = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "WishMint — Personalized Digital Surprises & Birthday Gifts",
+    default: "WishMint — Long Distance Birthday Surprise & Digital Gift Films",
     template: "%s | WishMint",
   },
   description:
-    "Create a cinematic digital surprise for birthdays, anniversaries, and special moments. Photos, a handwritten letter, and a voice note — sealed in an unforgettable private experience.",
-
+    "Create a private long distance birthday surprise film with WishMint. Turn favorite photos, a personal voice note, and heartfelt birthday wishes into an unforgettable private link.",
+  keywords: HOMEPAGE_KEYWORDS,
   applicationName: "WishMint",
+  authors: [{ name: "WishMint", url: SITE_URL }],
+  creator: "WishMint",
+  publisher: "WishMint",
 
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_BASE_URL ?? "https://wishmint.in"
-  ),
-  openGraph: {
-    type: "website",
-    url: "https://wishmint.in",
-    siteName: "WishMint",
-    title: "WishMint | Personalized Digital Surprises",
+  metadataBase: new URL(SITE_URL),
+  openGraph: buildOpenGraph({
+    title: "WishMint | Long Distance Birthday Surprise & Digital Gift Films",
     description:
-      "Your feelings, beautifully expressed. Create a digital surprise for someone special.",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "WishMint — Personalized Digital Surprises",
-      },
-    ],
-  },
+      "Turn favorite photos, a personal voice note, and heartfelt birthday wishes into a private long distance birthday surprise film.",
+    url: "/",
+    images: [DEFAULT_OG_IMAGE],
+  }),
 
   robots: {
     index: true,
@@ -105,13 +104,15 @@ export const metadata: Metadata = {
     },
   },
 
-  twitter: {
-    card: "summary_large_image",
-    title: "WishMint | Personalized Digital Surprises",
+  twitter: buildTwitterCard({
+    title: "WishMint | Long Distance Birthday Surprise & Digital Gift Films",
     description:
-      "Your feelings, beautifully expressed. Create a digital surprise for someone special.",
-    images: ["/og-image.png"],
-  },
+      "Turn favorite photos, a personal voice note, and heartfelt birthday wishes into a private long distance birthday surprise film.",
+  }),
+};
+
+export const viewport: Viewport = {
+  themeColor: "#FEF9F3",
 };
 
 export default function RootLayout({
@@ -126,6 +127,13 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${cormorant.variable} ${dmSans.variable} ${notoSerifDevanagari.variable} ${notoSansDevanagari.variable} ${playfair.variable}`}
     >
+      <head>
+        <link
+          rel="preconnect"
+          href="https://res.cloudinary.com"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="font-[family-name:var(--font-ui)] antialiased">
         {children}
         <AnalyticsGate />

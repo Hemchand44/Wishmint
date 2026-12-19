@@ -1,20 +1,26 @@
 import type { Metadata } from "next";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
+import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
+
+const refundDescription =
+  "Review refund eligibility for technical faults, media playback issues, or duplicate Razorpay charges. Approved refunds settle within 5–7 business days.";
 
 export const metadata: Metadata = {
   title: "Cancellation & Refund Policy",
-  description:
-    "Review refund eligibility for technical faults, media playback issues, or duplicate Razorpay charges. Approved refunds settle within 5–7 business days.",
+  description: refundDescription,
   alternates: {
     canonical: "/refund",
   },
-  openGraph: {
+  openGraph: buildOpenGraph({
     title: "Cancellation & Refund Policy | WishMint",
-    description:
-      "Review refund eligibility for technical faults, media playback issues, or duplicate Razorpay charges. Approved refunds settle within 5–7 business days.",
+    description: refundDescription,
     url: "/refund",
-  },
+  }),
+  twitter: buildTwitterCard({
+    title: "Cancellation & Refund Policy | WishMint",
+    description: refundDescription,
+  }),
 };
 
 const CSS = `

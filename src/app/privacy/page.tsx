@@ -1,20 +1,26 @@
 import type { Metadata } from "next";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
+import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
+
+const privacyDescription =
+  "See how private birthday films stay unindexed (noindex), how uploaded photos and voice notes are stored on Cloudinary, and how to request early deletion.";
 
 export const metadata: Metadata = {
   title: "Privacy Policy & Media Protection",
-  description:
-    "See how private birthday films stay unindexed (noindex), how uploaded photos and voice notes are stored on Cloudinary, and how to request early deletion.",
+  description: privacyDescription,
   alternates: {
     canonical: "/privacy",
   },
-  openGraph: {
+  openGraph: buildOpenGraph({
     title: "Privacy Policy & Media Protection | WishMint",
-    description:
-      "See how private birthday films stay unindexed (noindex), how uploaded photos and voice notes are stored on Cloudinary, and how to request early deletion.",
+    description: privacyDescription,
     url: "/privacy",
-  },
+  }),
+  twitter: buildTwitterCard({
+    title: "Privacy Policy & Media Protection | WishMint",
+    description: privacyDescription,
+  }),
 };
 
 const CSS = `

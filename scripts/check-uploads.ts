@@ -532,7 +532,7 @@ test("3. Zero-photo gift cannot create a payment order", async () => {
         getRazorpayConfig: () => RAZORPAY_CFG,
         createOrder: async () => {
             orderCreateCalls++;
-            return { id: "order_never", amount: 14900, currency: "INR" };
+            return { id: "order_never", amount: 4900, currency: "INR" };
         },
     };
 

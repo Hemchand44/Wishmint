@@ -116,16 +116,23 @@ const REVIEWS_CSS = `
   border: 1px solid rgba(183, 110, 121, 0.3);
   box-shadow: 0 4px 16px -2px rgba(168, 90, 100, 0.08);
   cursor: pointer;
-  transition: all 180ms ease;
+  transition:
+    background-color 180ms var(--ease-default),
+    border-color 180ms var(--ease-default),
+    color 180ms var(--ease-default),
+    transform 180ms var(--ease-default),
+    box-shadow 180ms var(--ease-default);
   margin-bottom: 48px;
 }
 
-.rev-cta-btn:hover {
-  background: #FFF3EC;
-  border-color: var(--color-accent);
-  color: var(--color-accent-strong);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px -2px rgba(168, 90, 100, 0.14);
+@media (hover: hover) {
+  .rev-cta-btn:hover {
+    background: #FFF3EC;
+    border-color: var(--color-accent);
+    color: var(--color-accent-strong);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px -2px rgba(168, 90, 100, 0.14);
+  }
 }
 
 /* ── Testimonial Grid ── */
@@ -150,23 +157,24 @@ const REVIEWS_CSS = `
 }
 
 .rev-card {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(183, 110, 121, 0.18);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 4px 20px -4px rgba(43, 36, 32, 0.05);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 16px;
-  transition: transform 200ms ease, box-shadow 200ms ease;
+  transition: transform 200ms var(--ease-default), box-shadow 200ms var(--ease-default), border-color 200ms var(--ease-default);
 }
 
-.rev-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px -4px rgba(168, 90, 100, 0.12);
-  border-color: rgba(183, 110, 121, 0.35);
+@media (hover: hover) {
+  .rev-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-soft);
+    border-color: color-mix(in srgb, var(--color-accent) 42%, var(--color-border));
+  }
 }
 
 .rev-card-top {
@@ -196,7 +204,7 @@ const REVIEWS_CSS = `
 }
 
 .rev-card-comment {
-  font-family: var(--font-body);
+  font-family: var(--font-ui);
   font-size: 0.9375rem;
   line-height: 1.55;
   color: var(--color-ink-strong);
@@ -246,6 +254,7 @@ const REVIEWS_CSS = `
   box-shadow: 0 24px 64px -12px rgba(43, 36, 32, 0.25);
   position: relative;
   box-sizing: border-box;
+  overscroll-behavior: contain;
   animation: revSlideUp 220ms ease-out;
 }
 
@@ -387,12 +396,12 @@ const REVIEWS_CSS = `
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-.rev-input:focus,
-.rev-textarea:focus,
-.rev-select:focus {
-  outline: none;
+.rev-input:focus-visible,
+.rev-textarea:focus-visible,
+.rev-select:focus-visible {
+  outline: 2px solid transparent;
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(183, 110, 121, 0.15);
+  box-shadow: 0 0 0 3px rgba(183, 110, 121, 0.2);
 }
 
 .rev-star-picker {
@@ -424,7 +433,10 @@ const REVIEWS_CSS = `
   font-size: 0.9375rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 180ms ease;
+  transition:
+    opacity 180ms var(--ease-default),
+    transform 180ms var(--ease-default),
+    box-shadow 180ms var(--ease-default);
   margin-top: 8px;
 }
 
@@ -933,7 +945,7 @@ export function ReviewsSection() {
                   disabled={submitting}
                   className="rev-submit-btn"
                 >
-                  {submitting ? "Submitting..." : "Submit Rating"}
+                  {submitting ? "Submitting…" : "Submit Rating"}
                 </button>
               </form>
             )}

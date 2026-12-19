@@ -149,7 +149,7 @@ function SinglePlanCard({
       aria-label={`${plan.label} plan`}
       style={{
         background: "var(--color-surface)",
-        border: "1px solid var(--color-line)",
+        border: "1px solid var(--color-border)",
         borderRadius: "28px",
         padding: "clamp(32px, 6vw, 48px) clamp(20px, 5vw, 32px)",
         display: "flex",

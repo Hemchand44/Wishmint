@@ -170,7 +170,10 @@ const CSS = `
   font-family: var(--font-ui);
   font-size: var(--type-ui-xs);
   cursor: pointer;
-  transition: all 150ms var(--ease-default);
+  transition:
+    background-color 150ms var(--ease-default),
+    border-color 150ms var(--ease-default),
+    color 150ms var(--ease-default);
 }
 @media (hover: hover) {
   .s3-mini:not(:disabled):hover {

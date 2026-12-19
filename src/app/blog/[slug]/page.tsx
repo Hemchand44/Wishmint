@@ -12,6 +12,7 @@ import {
 } from "@/lib/blog/articles";
 import type { BlogTextSegment } from "@/lib/blog/types";
 import en from "@/lib/messages/en.json";
+import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_BASE_URL ?? "https://wishmint.in";
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: {
       canonical: canonicalPath,
     },
-    openGraph: {
+    openGraph: buildOpenGraph({
       type: "article",
       url: canonicalPath,
       title: article.seoTitle,
@@ -51,13 +52,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           alt: article.featuredImage.alt,
         },
       ],
-    },
-    twitter: {
-      card: "summary_large_image",
+    }),
+    twitter: buildTwitterCard({
       title: article.seoTitle,
       description: article.metaDescription,
       images: [article.featuredImage.src],
-    },
+    }),
     robots: {
       index: true,
       follow: true,

@@ -143,9 +143,14 @@ const CSS = `
   color: var(--color-text-dark);
   text-decoration: none;
   opacity: 0.85;
-  transition: opacity 200ms var(--ease-default);
+  transition: opacity 200ms var(--ease-default), color 200ms var(--ease-default);
 }
-.lnav-link:hover { opacity: 1; }
+@media (hover: hover) {
+  .lnav-link:hover {
+    opacity: 1;
+    color: var(--color-ink-strong);
+  }
+}
 .lnav-cta {
   flex-shrink: 0;
   white-space: nowrap;

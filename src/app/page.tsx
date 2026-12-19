@@ -11,38 +11,40 @@ import { PricingSection } from "@/components/landing/PricingSection";
 import { ReviewsSection } from "@/components/landing/ReviewsSection";
 import { DecorLayer } from "@/components/decor/DecorLayer";
 import { FaqSection } from "@/components/landing/FaqSection";
+import { AboutWishMintSection } from "@/components/landing/AboutWishMintSection";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { SlimCtaCard } from "@/components/landing/SlimCtaCard";
 import { LandingFooter } from "@/components/landing/LandingFooter";
+import {
+  DEFAULT_OG_IMAGE,
+  HOMEPAGE_KEYWORDS,
+  buildOpenGraph,
+  buildTwitterCard,
+} from "@/lib/seo";
+
+const homeTitle = `Long Distance Birthday Surprise Online | WishMint (₹${OFFER_PRICE})`;
+const homeDescription = `Plan an unforgettable long distance birthday surprise with WishMint. Turn photos, a voice note & heartfelt birthday wishes into a private ₹${OFFER_PRICE} film link.`;
 
 /* ── Page Metadata ──────────────────────────────────────────────────── */
 export const metadata: Metadata = {
-  title: `WishMint: Personalised Birthday Surprise Online | ₹${OFFER_PRICE}`,
-  description: `Make a private birthday film for someone you love: photos, a voice note and a letter that types itself out. Pay once, ₹${OFFER_PRICE} launch price.`,
+  title: {
+    absolute: homeTitle,
+  },
+  description: homeDescription,
+  keywords: HOMEPAGE_KEYWORDS,
   alternates: {
     canonical: "/",
   },
-  openGraph: {
-    title: `WishMint: Personalised Birthday Surprise Online | ₹${OFFER_PRICE}`,
-    description: `Make a private birthday film: photos, voice note and letter. Pay once, ₹${OFFER_PRICE} launch price.`,
+  openGraph: buildOpenGraph({
+    title: "Long Distance Birthday Surprise Online | WishMint",
+    description: `Turn cherished photos, a personal voice note, and heartfelt birthday wishes into a private surprise happy birthday film in 5 minutes for ₹${OFFER_PRICE}.`,
     url: "/",
-    siteName: "WishMint",
-    type: "website",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "WishMint — Personalized digital surprises and cinematic gifts",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `WishMint: Personalised Birthday Surprise Online | ₹${OFFER_PRICE}`,
-    description: `Make a private birthday film: photos, voice note and letter. Pay once, ₹${OFFER_PRICE}.`,
-    images: ["/og-image.png"],
-  },
+    images: [DEFAULT_OG_IMAGE],
+  }),
+  twitter: buildTwitterCard({
+    title: "Long Distance Birthday Surprise Online | WishMint",
+    description: `Turn cherished photos, a personal voice note, and heartfelt birthday wishes into a private long distance birthday surprise film for ₹${OFFER_PRICE}.`,
+  }),
   robots: {
     index: true,
     follow: true,
@@ -96,8 +98,8 @@ const jsonLd = {
       "@type": "Service",
       "@id": "https://wishmint.in/#service",
       name: "WishMint birthday film",
-      serviceType: "Personalized digital birthday surprise film",
-      description: `Create a private, interactive birthday film with up to 25 photos, a personal voice note, and a letter that types itself out, delivered via a private link active for 365 days.`,
+      serviceType: "Long distance birthday surprise digital film",
+      description: `Create a private long distance birthday surprise film with up to 25 photos, a personal voice note, and heartfelt birthday wishes typed out on vintage stationery—active for 365 days.`,
       url: "https://wishmint.in",
       image: "https://wishmint.in/images/hero-gift.webp",
       termsOfService: "https://wishmint.in/terms",
@@ -171,6 +173,9 @@ export default function LandingPage() {
         dangerouslySetInnerHTML={{ __html: jsonLdString }}
       />
       <div data-surface="blush">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <LandingNav />
         <main id="main-content" tabIndex={-1}>
           {/* 1. Cinematic hero */}
@@ -197,6 +202,9 @@ export default function LandingPage() {
           <div id="reviews" style={{ position: "relative" }}>
             <ReviewsSection />
           </div>
+
+          {/* 4.75 About WishMint — On-Page SEO Guide */}
+          <AboutWishMintSection />
 
           {/* 5. Frequently Asked Questions */}
           <div id="faq" style={{ position: "relative" }}>

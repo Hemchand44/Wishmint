@@ -40,7 +40,7 @@ export function ThemeSwitcher({
             disabled={!isAvailable}
             className={[
               "relative flex flex-col items-center gap-1.5 rounded-xl p-2 border-2 cursor-pointer",
-              "transition-all duration-200",
+              "transition-[border-color,transform,box-shadow,opacity] duration-200",
               "min-w-[72px]",
               isActive
                 ? "border-[var(--color-text-dark)] scale-105 shadow-lg"

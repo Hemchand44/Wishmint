@@ -5,6 +5,7 @@ import { LandingNav } from "@/components/landing/LandingNav";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { getAllArticles } from "@/lib/blog/articles";
 import en from "@/lib/messages/en.json";
+import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_BASE_URL ?? "https://wishmint.in";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/blog",
   },
-  openGraph: {
+  openGraph: buildOpenGraph({
     type: "website",
     url: "/blog",
     title: "Stories That Bring Hearts Closer | WishMint Blog",
@@ -30,14 +31,13 @@ export const metadata: Metadata = {
         alt: "WishMint Journal — Stories That Bring Hearts Closer",
       },
     ],
-  },
-  twitter: {
-    card: "summary_large_image",
+  }),
+  twitter: buildTwitterCard({
     title: "Stories That Bring Hearts Closer | WishMint Blog",
     description:
       "Thoughtful ideas on birthdays, long-distance celebrations, and meaningful digital surprises.",
     images: ["/images/story/Memory-Map.webp"],
-  },
+  }),
   robots: {
     index: true,
     follow: true,

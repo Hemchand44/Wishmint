@@ -80,7 +80,7 @@ export function MusicToggle({
           isStage
             ? "absolute top-3 right-3"
             : "fixed bottom-6 right-5 sm:bottom-8 sm:right-8"
-        } w-11 h-11 rounded-full flex items-center justify-center border transition-all duration-200`}
+        } w-11 h-11 rounded-full flex items-center justify-center border transition-[color,border-color,background-color,transform] duration-200`}
         style={{
           position: isStage ? "absolute" : "fixed",
           top: isStage ? "12px" : undefined,

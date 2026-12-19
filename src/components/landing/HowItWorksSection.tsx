@@ -106,19 +106,32 @@ const CSS = `
 
 .how-card {
   box-sizing: border-box;
-  background: rgba(255, 253, 251, 0.88);
+  background: rgba(255, 253, 251, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-border);
   border-radius: 24px;
   padding: 34px 28px 36px 28px;
-  box-shadow: 0 20px 48px rgba(168, 90, 100, 0.08), 0 2px 8px rgba(168, 90, 100, 0.04);
+  box-shadow:
+    0 18px 42px -12px rgba(143, 70, 80, 0.10),
+    0 2px 6px rgba(143, 70, 80, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
   display: flex;
   flex-direction: column;
   gap: 16px;
-  transition: transform 240ms ease, box-shadow 240ms ease;
+  transition: transform 240ms var(--ease-default), box-shadow 240ms var(--ease-default), border-color 240ms var(--ease-default);
   position: relative;
   overflow: visible;
+}
+
+@media (hover: hover) {
+  .how-card:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 42%, var(--color-border));
+    box-shadow:
+      0 22px 48px -12px rgba(143, 70, 80, 0.14),
+      0 4px 10px rgba(143, 70, 80, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  }
 }
 
 .how-card-header {

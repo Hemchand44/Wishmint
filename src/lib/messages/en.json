@@ -26,7 +26,7 @@
       "secondaryCta": "See how it works",
       "heroImageAlt": "Friends smiling as they open a glowing birthday gift, surrounded by pink roses"
     },
-    "subtext": "Create a private, personalised birthday film they'll remember.",
+    "subtext": "Create a private long distance birthday surprise film with WishMint — photos, voice notes, and a sealed letter they'll remember.",
     "cta": "Create their surprise",
     "finalCta": "Make someone feel truly special.",
     "finalCtaSubtext": "Someone is waiting for this.",
@@ -120,36 +120,81 @@
       "title": "Everything about their birthday surprise.",
       "items": [
         {
-          "q": "What is a WishMint birthday film?",
-          "a": "A WishMint birthday film is an interactive, cinematic celebration crafted entirely around someone you love. It begins with an elegant envelope sealed with a wax stamp, reveals your shared memories through Polaroid photo developing animations, plays an optional voice note from you, and finishes with a heartfelt personal letter that types itself on vintage stationery."
+          "q": "How to make someone's birthday special from long distance?",
+          "a": "Turn shared memories into an interactive moment rather than sending a plain text. With WishMint, you can create a private birthday film in five minutes featuring up to {photos} Polaroid photos, three inside-joke wish mints, a two-minute voice note from you, and a heartfelt letter they open after breaking a wax seal and blowing out candles on screen."
         },
         {
-          "q": "How do I add photos and memories?",
-          "a": "You can upload up to {photos} of your favorite photos in the studio. You can crop, reorder, and preview every moment before publishing. During the film, each photo develops slowly with a nostalgic Polaroid animation, giving every cherished memory its own special spotlight."
+          "q": "What are some ideas for birthday surprises for a long-distance relationship?",
+          "a": "Strong long-distance birthday surprise ideas combine personal voice, nostalgia, and timing—such as scheduling a midnight WishMint film reveal alongside a handwritten-style digital letter, collecting {photos} candid photos from favourite trips, pairing it with their favourite dessert delivered at breakfast, or hosting a cozy video call while they open their private surprise link."
         },
         {
-          "q": "Can I include a personal voice note?",
-          "a": "Yes! You can record a personal voice note of up to 2 minutes directly in your browser so they hear your voice before reading your letter."
+          "q": "How to surprise someone long distance?",
+          "a": "Plan something that arrives instantly at midnight without courier delays or awkward app downloads. You can seal a personalized WishMint film ahead of time, hide their name from the link preview until they tap, and set a birthday unlock date—if they click early, a countdown envelope builds anticipation until the big moment."
         },
         {
-          "q": "How do I personalize the letter? Can AI help me?",
-          "a": "You can write your own letter from scratch or use our optional AI letter assistant to draft heartfelt words based on your inside jokes, nicknames, and memories. You can regenerate up to {aiDrafts} drafts and freely edit every line until the words are completely yours."
+          "q": "How to wish a birthday in long distance?",
+          "a": "Instead of a short \"Happy Birthday\" message, send a warm voice message paired with specific memories you both treasure. On WishMint, you can record up to two minutes in your own voice and use our optional AI letter helper (up to {aiDrafts} drafts) to turn inside jokes and milestones into personal birthday wishes they can replay for {days} days."
         },
         {
-          "q": "How does the recipient open their gift? Do they need an app?",
-          "a": "No app download or account creation is required. Once your gift is sealed, you receive a single private, unlisted link. You can send it via WhatsApp, Instagram, or email. The recipient simply taps the link to open their film smoothly in any mobile or desktop browser."
+          "q": "How does Gen Z wish a birthday?",
+          "a": "Gen Z favours nostalgic, interactive, and visual moments over generic greeting cards—think developing Polaroid-style photo dumps, playful three-line memory notes, cozy aesthetics, and shareable digital keepsakes. WishMint blends those details into one private mobile-ready link featuring a wax-sealed envelope, mic candle blow-out, and zero-login playback."
         },
         {
-          "q": "Can I schedule the surprise for their birthday?",
-          "a": "Yes. You can seal your gift ahead of time and schedule it for their birthday date. If they open the link early, they will see a beautiful countdown envelope letting them know when their surprise unlocks."
+          "q": "How to celebrate his birthday in a long distance relationship?",
+          "a": "Celebrate his birthday across miles by building a quiet ritual: open the morning with a personalized WishMint film sent straight to his WhatsApp, pick Cinematic Noir or Warm Letters as the visual mood, watch his reaction on video call as he blows out the on-screen candles, and share a virtual dinner date later that evening."
         },
         {
-          "q": "How much does WishMint cost?",
-          "a": "WishMint is available for a one-time launch price of ₹{price} (regularly ₹{listPrice}). There are no subscriptions, recurring fees, or hidden charges. Everything is included: {photos} photos, all themes, AI letter drafting, and a downloadable keepsake."
+          "q": "How to surprise your boyfriend on his birthday long distance?",
+          "a": "Surprise your boyfriend long distance with a personal voice note and throwback photos from your best moments together. Creating a WishMint film takes just five minutes and costs a one-time launch price of ₹{price}—he simply taps the private link in any phone browser to unwrap three wish mints, read your self-typing letter, and replay his keepsake anytime."
         },
         {
-          "q": "How long will the private link stay active?",
-          "a": "Your private link remains active for {days} days from the moment you seal it. Your recipient can replay their film whenever they want, and both of you can download a high-resolution keepsake to preserve the memory forever."
+          "q": "How to surprise long distance friend on birthday?",
+          "a": "For a long-distance best friend or college buddy, gather up to {photos} funniest memories and inside jokes into a Playful Polaroid film on WishMint. Add a quick two-minute voice roast or heartfelt toast, send the unlisted link to their WhatsApp or Instagram DM right at midnight, and let them keep a downloadable keepsake for a full year."
+        },
+        {
+          "q": "How to surprise your long distance boyfriend on his birthday?",
+          "a": "Send a surprise he can hold onto even when shipping takes days—seal a custom WishMint birthday film scheduled for his exact birthday date, record two minutes sharing what you miss most about him, and attach your favourite dates as developing Polaroids. It unlocks cleanly on mobile with no app required and remains private on a search-hidden link."
+        },
+        {
+          "q": "How to surprise birthday long distance?",
+          "a": "Combine an unexpected reveal with personal storytelling: write down three memories that always make them laugh, upload meaningful photos, add your real voice, and deliver the surprise via a single private WishMint link. Because everything opens in a mobile browser in seconds, you can pull off a thoughtful long-distance birthday surprise even at the last minute."
+        }
+      ]
+    },
+    "aboutTool": {
+      "overline": "The WishMint Guide",
+      "heading": "How WishMint turns your memories into a long distance birthday surprise.",
+      "intro": "Distance never has to dull the warmth of someone's special day. WishMint helps you craft an unhurried, interactive long distance birthday surprise in five minutes—combining developing Polaroids, a personal two-minute voice note, three wish mints, interactive birthday candles, and a self-typing letter inside one private keepsake link.",
+      "primaryCta": "Create your surprise",
+      "secondaryCta": "Watch the live demo",
+      "cards": [
+        {
+          "title": "A surprise happy birthday film that opens like a keepsake",
+          "paragraphs": [
+            "When miles separate you from the people who matter most, a rushed greeting rarely captures what you truly want to say. WishMint was built to transform ordinary birthday wishes into an emotional surprise happy birthday reveal your recipient opens at midnight or over morning coffee in any browser—with zero apps to download and no accounts to create.",
+            "Every film begins with a personalised blush wax-sealed envelope stamped with their name. One tap breaks the seal to reveal three wish mints filled with inside jokes, followed by up to 25 cherished photos that hang and develop one by one like real Polaroids, a two-minute voice message straight from you, a typewriter letter on warm stationery, and glowing birthday candles they can actually blow out using their microphone."
+          ]
+        },
+        {
+          "title": "Thoughtful long distance birthday ideas for partners and love",
+          "paragraphs": [
+            "Finding meaningful ldr birthday surprise ideas can feel stressful when courier deliveries arrive late or look generic. Whether you are planning a romantic long distance birthday for boyfriend, arranging a memorable long distance birthday for girlfriend, or celebrating a milestone long distance birthday for husband, WishMint puts your real voice and shared photographs front and centre so the celebration feels genuinely close.",
+            "Across time zones, it is easy to turn quiet moments into a heartfelt long distance birthday for love using curated themes like Rose Gold, Warm Letters, Playful Polaroid, or Cinematic Noir. If you have been searching for gentle, creative long distance birthday surprises ideas for her that go far beyond store-bought flowers, pairing candid snapshots with spoken affection creates a keepsake she will replay long after the day ends."
+          ]
+        },
+        {
+          "title": "Warm long distance birthday wishes for best friend and family",
+          "paragraphs": [
+            "Great long distance birthday ideas are just as powerful for friendships and family bonds separated by college cities or new careers. You can design unforgettable long distance birthday wishes for best friend filled with throwback hostel selfies, send a nostalgic long distance birthday for sister, craft an appreciative long distance birthday for brother, or bring everyone together for a warm long distance birthday for friends.",
+            "Not sure how to put deep feelings onto paper? WishMint includes an optional AI letter helper that transforms a few quick memories into thoughtful birthday wishes for friend or loving birthday wishes for best friend girl milestones. You can edit every sentence freely until your long distance birthday wishes sound unmistakably like you."
+          ]
+        },
+        {
+          "title": "Simple long distance birthday gift ideas built around privacy",
+          "paragraphs": [
+            "Among modern long distance birthday gift ideas, privacy matters just as much as design. Unlike public social media reels or cluttered collage templates, every WishMint film lives on an unlisted, search-hidden page active for 365 days—made exclusively for the person receiving it.",
+            "You can preview every scene on mobile inside the WishMint studio before sealing, choose whether to display their name in the link preview, and schedule the film to unlock with a countdown envelope right on their birthday date. Share the finished link cleanly via WhatsApp, pay once at our ₹49 launch price with no recurring subscriptions, and turn simple birthday wishes into cinema they will treasure all year."
+          ]
         }
       ]
     },
