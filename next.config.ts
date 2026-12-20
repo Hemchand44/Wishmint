@@ -19,6 +19,33 @@ const nextConfig: NextConfig = {
     ],
     qualities: [70, 75],
   },
+  async redirects() {
+    // Old URLs from a previous site structure still earn impressions in
+    // Search Console but 404 today. Send them permanently to the closest
+    // live page so their ranking signals consolidate instead of dying.
+    return [
+      { source: "/occasions", destination: "/", permanent: true },
+      { source: "/occasions/birthday", destination: "/", permanent: true },
+      { source: "/occasions/anniversary", destination: "/", permanent: true },
+      { source: "/create", destination: "/studio", permanent: true },
+      {
+        source: "/blog/long-distance-birthday-surprises",
+        destination: "/blog/long-distance-birthday-surprise-ideas",
+        permanent: true,
+      },
+      {
+        source: "/blog/long-distance-anniversary-ideas",
+        destination: "/blog/romantic-birthday-surprise-ideas-for-partner",
+        permanent: true,
+      },
+      {
+        source: "/blog/how-to-make-someone-feel-special-online",
+        destination:
+          "/blog/make-someone-feel-special-birthday-from-miles-away",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

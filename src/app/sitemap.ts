@@ -5,10 +5,15 @@ const BASE_URL =
   process.env.NEXT_PUBLIC_BASE_URL ?? "https://wishmint.in";
 
 // Stable last-modified date reflecting actual content deployment date
-const LAST_MODIFIED = new Date("2026-12-15T00:00:00.000Z");
+const LAST_MODIFIED = new Date("2026-12-20T00:00:00.000Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const articleEntries: MetadataRoute.Sitemap = getAllArticles().map(
+  const articles = getAllArticles();
+  const latestArticleDate = articles
+    .map((article) => article.updatedAt || article.publishedAt)
+    .sort()
+    .at(-1);
+  const articleEntries: MetadataRoute.Sitemap = articles.map(
     (article) => ({
       url: `${BASE_URL}/blog/${article.slug}`,
       lastModified: new Date(
@@ -28,7 +33,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${BASE_URL}/blog`,
-      lastModified: new Date("2026-11-29T00:00:00.000Z"),
+      lastModified: new Date(`${latestArticleDate}T00:00:00.000Z`),
       changeFrequency: "weekly",
       priority: 0.8,
     },
