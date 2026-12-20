@@ -125,6 +125,8 @@ function validGiftPayload(overrides?: Record<string, unknown>) {
         memory3: "Goa sunset",
         theme: "warm-letters",
         letter: "Happy birthday! Wishing you endless joy.",
+        creatorPhone: "9876543210",
+        creatorEmail: "",
         aiRegenerationsUsed: 0,
         scheduledDate: null,
         showNameInPreview: true,
@@ -981,4 +983,66 @@ test("7. Invalid, malformed, expired, or inaccessible local pending state is han
     );
     assert.equal(loadPendingGift(brokenStorage, now), null);
     clearPendingGift(brokenStorage);
+});
+
+test("10. Creator contact fields require valid mobile and allow optional normalized email", async () => {
+    const mock = createUnifiedMockDb();
+    const deps: GiftRouteDeps = {
+        db: mock.giftDb,
+        rateLimiter: noopRateLimiter,
+        allowUnpaidSeal: () => false,
+    };
+
+    // Missing phone -> 400
+    const missingPhone = await handleCreateGift(
+        jsonRequest("http://localhost/api/gifts", "POST", validGiftPayload({ creatorPhone: "" })),
+        deps
+    );
+    assert.equal(missingPhone.status, 400);
+
+    // Invalid phone -> 400
+    const badPhone = await handleCreateGift(
+        jsonRequest("http://localhost/api/gifts", "POST", validGiftPayload({ creatorPhone: "12345" })),
+        deps
+    );
+    assert.equal(badPhone.status, 400);
+
+    // Invalid email when provided -> 400
+    const badEmail = await handleCreateGift(
+        jsonRequest("http://localhost/api/gifts", "POST", validGiftPayload({ creatorEmail: "not-an-email" })),
+        deps
+    );
+    assert.equal(badEmail.status, 400);
+
+    // 10-digit mobile with spaces + blank email -> normalized +91... and email stored as null
+    const okRes = await handleCreateGift(
+        jsonRequest(
+            "http://localhost/api/gifts",
+            "POST",
+            validGiftPayload({ creatorPhone: "98765 43210", creatorEmail: "   " })
+        ),
+        deps
+    );
+    assert.equal(okRes.status, 201);
+    const created = (await okRes.json()) as { slug: string; editToken: string };
+    const stored = mock.getGiftBySlug(created.slug);
+    assert.equal(stored.creatorPhone, "+919876543210");
+    assert.equal(stored.creatorEmail, null);
+
+    // PATCH updates contact fields and lowercases optional email
+    const patchRes = await handleUpdateGift(
+        jsonRequest(`http://localhost/api/gifts/${created.slug}`, "PATCH", {
+            editToken: created.editToken,
+            ...validGiftPayload({
+                creatorPhone: "09811122333",
+                creatorEmail: "  Alex@Example.COM ",
+            }),
+        }),
+        created.slug,
+        deps
+    );
+    assert.equal(patchRes.status, 200);
+    const updated = mock.getGiftBySlug(created.slug);
+    assert.equal(updated.creatorPhone, "+919811122333");
+    assert.equal(updated.creatorEmail, "alex@example.com");
 });

@@ -30,6 +30,7 @@ import {
   validateStep2,
   validatePhotos,
   validateStep5,
+  normalizeCreatorPhone,
 } from "@/lib/studio/giftValidation";
 
 interface Step5Props {
@@ -362,6 +363,8 @@ export function Step5Seal({ onBack }: Step5Props) {
 
   const letterRef = useRef<HTMLTextAreaElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
   const [touched, setTouched] = useState(false);
 
   const draftsLeft = AI_MAX_REGENERATIONS - draft.aiRegenerationsUsed;
@@ -374,6 +377,8 @@ export function Step5Seal({ onBack }: Step5Props) {
     letter: draft.letter,
     scheduledDate: draft.scheduledDate,
     isScheduled: tier.scheduled && scheduleOn,
+    creatorPhone: draft.creatorPhone,
+    creatorEmail: draft.creatorEmail,
   });
 
   async function generate() {
@@ -485,6 +490,14 @@ export function Step5Seal({ onBack }: Step5Props) {
       dateRef.current?.focus();
       return;
     }
+    if (errors.creatorPhone) {
+      phoneRef.current?.focus();
+      return;
+    }
+    if (errors.creatorEmail) {
+      emailRef.current?.focus();
+      return;
+    }
     if (sealing) return;
     setSealing(true);
     setSealError(false);
@@ -513,6 +526,8 @@ export function Step5Seal({ onBack }: Step5Props) {
       aiRegenerationsUsed: draft.aiRegenerationsUsed,
       scheduledDate: tier.scheduled ? draft.scheduledDate : null,
       showNameInPreview: draft.showNameInPreview,
+      creatorPhone: draft.creatorPhone.trim(),
+      creatorEmail: draft.creatorEmail.trim(),
     };
 
     try {
@@ -627,7 +642,12 @@ export function Step5Seal({ onBack }: Step5Props) {
       if (!live) {
         savePendingGift({ slug: slug!, editToken: editToken!, warn: false, editing: false });
         setProgress(t.openingPayment);
+        const clientPrefill = {
+          contact: normalizeCreatorPhone(draft.creatorPhone) ?? draft.creatorPhone.trim(),
+          email: draft.creatorEmail.trim() || undefined,
+        };
         const outcome = await payForGift(slug!, editToken!, {
+          prefill: clientPrefill,
           onPhase: (phase) => {
             setProgress(
               phase === "checking"
@@ -676,7 +696,12 @@ export function Step5Seal({ onBack }: Step5Props) {
     setPayError(false);
     setPayUnconfirmed(false);
     setPayMessage(null);
+    const clientPrefill = {
+      contact: normalizeCreatorPhone(draft.creatorPhone) ?? draft.creatorPhone.trim(),
+      email: draft.creatorEmail.trim() || undefined,
+    };
     const outcome = await payForGift(sealed.slug, sealed.editToken, {
+      prefill: clientPrefill,
       onPhase: setPayPhase,
     });
     if (outcome.status === "paid") {
@@ -1024,6 +1049,69 @@ export function Step5Seal({ onBack }: Step5Props) {
               <span className="s5-knob" />
             </span>
           </button>
+        </div>
+
+        {/* Creator Contact Details (prefills Razorpay + gift link recovery) */}
+        <div className="s5-block">
+          <p className="s5-label" style={{ marginBottom: "12px" }}>
+            {t.contactSectionLabel}
+          </p>
+
+          <FieldLabel
+            htmlFor="s5-phone"
+            label={t.phoneLabel}
+            required={true}
+            className="s5-label"
+          />
+          <input
+            ref={phoneRef}
+            id="s5-phone"
+            name="creatorPhone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            className="studio-input"
+            value={draft.creatorPhone}
+            placeholder={t.phonePlaceholder}
+            onChange={(e) => dispatch({ type: "SET_CREATOR_PHONE", phone: e.target.value })}
+            aria-required="true"
+            aria-invalid={touched && !!errors.creatorPhone ? "true" : undefined}
+            aria-describedby={touched && errors.creatorPhone ? "s5-phone-error" : undefined}
+          />
+          {touched && errors.creatorPhone && (
+            <p id="s5-phone-error" role="alert" className="step-error">
+              {errors.creatorPhone}
+            </p>
+          )}
+
+          <div style={{ marginTop: "16px" }}>
+            <FieldLabel
+              htmlFor="s5-email"
+              label={t.emailLabel}
+              required={false}
+              className="s5-label"
+            />
+            <input
+              ref={emailRef}
+              id="s5-email"
+              name="creatorEmail"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              spellCheck={false}
+              className="studio-input"
+              value={draft.creatorEmail}
+              placeholder={t.emailPlaceholder}
+              onChange={(e) => dispatch({ type: "SET_CREATOR_EMAIL", email: e.target.value })}
+              aria-invalid={touched && !!errors.creatorEmail ? "true" : undefined}
+              aria-describedby={touched && errors.creatorEmail ? "s5-email-error" : undefined}
+            />
+            {touched && errors.creatorEmail && (
+              <p id="s5-email-error" role="alert" className="step-error">
+                {errors.creatorEmail}
+              </p>
+            )}
+          </div>
         </div>
 
         {/* Summary */}

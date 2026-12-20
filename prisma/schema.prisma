@@ -36,6 +36,8 @@ model Gift {
   aiRegenerationsUsed  Int       @default(0)
   scheduledFor         DateTime? @db.Date
   showNameInPreview    Boolean   @default(true)
+  creatorPhone         String?
+  creatorEmail         String?
 
   voicePublicId        String?
   voiceDurationSeconds Int?
@@ -58,6 +60,8 @@ model Gift {
   reviews              Review[]
 
   @@index([status])
+  @@index([creatorPhone])
+  @@index([creatorEmail])
 }
 
 model Photo {

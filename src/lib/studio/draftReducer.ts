@@ -38,6 +38,8 @@ export type DraftAction =
   | { type: "INCREMENT_AI_REGEN" }
   | { type: "SET_SCHEDULED_DATE"; date: string | null }
   | { type: "SET_SHOW_NAME_IN_PREVIEW"; show: boolean }
+  | { type: "SET_CREATOR_PHONE"; phone: string }
+  | { type: "SET_CREATOR_EMAIL"; email: string }
   | { type: "RESET"; draft: DraftState };
 
 export function draftReducer(state: DraftState, action: DraftAction): DraftState {
@@ -124,6 +126,10 @@ export function draftReducer(state: DraftState, action: DraftAction): DraftState
       return { ...state, scheduledDate: action.date };
     case "SET_SHOW_NAME_IN_PREVIEW":
       return { ...state, showNameInPreview: action.show };
+    case "SET_CREATOR_PHONE":
+      return { ...state, creatorPhone: action.phone };
+    case "SET_CREATOR_EMAIL":
+      return { ...state, creatorEmail: action.email };
     case "RESET":
       return action.draft;
     default:

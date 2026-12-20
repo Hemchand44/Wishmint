@@ -26,6 +26,10 @@ import {
     validateTheme,
     validateLetter,
     validateScheduledDate,
+    normalizeCreatorPhone,
+    validateCreatorPhone,
+    normalizeCreatorEmail,
+    validateCreatorEmail,
 } from "@/lib/studio/giftValidation";
 import {
     ALLOWED_PHOTO_FORMATS,
@@ -163,6 +167,8 @@ interface ValidatedGiftFields {
     aiRegenerationsUsed: number;
     scheduledFor: Date | null;
     showNameInPreview: boolean;
+    creatorPhone: string;
+    creatorEmail: string | null;
 }
 
 function parseAndValidateGiftFields(
@@ -236,6 +242,17 @@ function parseAndValidateGiftFields(
         Math.max(0, Math.floor(Number(body.aiRegenerationsUsed) || 0))
     );
     const showNameInPreview = body.showNameInPreview !== false;
+
+    const phoneError = validateCreatorPhone(body.creatorPhone);
+    if (phoneError) return { ok: false, response: bad(phoneError) };
+    const creatorPhone = normalizeCreatorPhone(body.creatorPhone);
+    if (!creatorPhone) return { ok: false, response: bad("Valid mobile number is required") };
+
+    const emailError = validateCreatorEmail(body.creatorEmail);
+    if (emailError) return { ok: false, response: bad(emailError) };
+    const creatorEmail = normalizeCreatorEmail(body.creatorEmail);
+    if (creatorEmail === undefined) return { ok: false, response: bad("Invalid email address") };
+
     const lang = /[\u0900-\u097F]/.test(`${recipientName}${letter}`) ? "hi" : "en";
 
     return {
@@ -254,6 +271,8 @@ function parseAndValidateGiftFields(
             aiRegenerationsUsed,
             scheduledFor: scheduledFor ?? null,
             showNameInPreview,
+            creatorPhone,
+            creatorEmail,
         },
     };
 }

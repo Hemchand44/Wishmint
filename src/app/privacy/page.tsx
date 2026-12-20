@@ -214,6 +214,7 @@ export default function PrivacyPage() {
               </p>
               <ul className="legal-list">
                 <li><strong>Gift Details:</strong> Recipient name, relationship, birthday date, and tone preferences.</li>
+                <li><strong>Contact Details:</strong> Your mobile number (required) and optional email address, collected solely to prefill Razorpay checkout and help verify or recover your gift link if you contact support. They are never shown on the recipient&apos;s gift page or used for marketing.</li>
                 <li><strong>Memory Prompts &amp; Letter:</strong> Stories and memories you share. Letter help sends the sender&apos;s memories to an AI provider to write a draft.</li>
                 <li><strong>Photos and Voice Notes:</strong> Photos and voice notes are stored with Cloudinary.</li>
                 <li><strong>Microphone (Optional):</strong> The optional &quot;Make a wish&quot; scene may use the device microphone locally to detect blowing, and nothing is recorded or sent.</li>

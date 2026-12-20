@@ -43,6 +43,8 @@ interface GiftRow {
     editTokenHash: string;
     tier: string;
     status: string;
+    creatorPhone: string | null;
+    creatorEmail: string | null;
     sealedAt: Date | null;
     expiresAt: Date | null;
 }
@@ -86,7 +88,10 @@ function jsonRequest(url: string, body: unknown, headers?: Record<string, string
     });
 }
 
-function createMockDb(initialSlug = "test-gift-slug") {
+function createMockDb(
+    initialSlug = "test-gift-slug",
+    initialContact?: { creatorPhone?: string | null; creatorEmail?: string | null }
+) {
     const gifts = new Map<string, GiftRow>();
     const payments = new Map<string, PaymentRow>();
     let seq = 0;
@@ -97,6 +102,8 @@ function createMockDb(initialSlug = "test-gift-slug") {
         editTokenHash: sha256(VALID_EDIT_TOKEN),
         tier: "standard",
         status: "draft",
+        creatorPhone: initialContact?.creatorPhone ?? null,
+        creatorEmail: initialContact?.creatorEmail ?? null,
         sealedAt: null,
         expiresAt: null,
     });
@@ -287,6 +294,7 @@ function makeRouteFetcher(
 function withMockWindowRazorpay(
     onOpen: (opts: {
         order_id: string;
+        prefill?: { contact?: string; email?: string };
         handler: (r: {
             razorpay_payment_id: string;
             razorpay_order_id: string;
@@ -1367,5 +1375,115 @@ test("12. Razorpay HTTP client attaches bounded AbortSignal timeouts and omits c
         assert.ok(seenSignals[1] instanceof AbortSignal);
     } finally {
         globalThis.fetch = origFetch;
+    }
+});
+
+test("13. Creator contact prefill is returned by /api/payments/order and passed to Razorpay Checkout", async () => {
+    // 13a. Phone + optional email stored on gift -> both prefilled in /api/payments/order & Razorpay options
+    {
+        const mock = createMockDb("prefill-both-slug", {
+            creatorPhone: "+919876543210",
+            creatorEmail: "creator@example.com",
+        });
+        const deps: PaymentRouteDeps = {
+            db: mock.db,
+            rateLimiter: noopRateLimiter,
+            getRazorpayConfig: () => TEST_CFG,
+            createOrder: async (_cfg, input) => ({
+                id: "order_prefill_both",
+                amount: input.amountPaise,
+                currency: "INR",
+            }),
+            fetchOrderPayments: async () => [],
+        };
+
+        const orderRes = await handleCreateOrder(
+            jsonRequest("http://localhost/api/payments/order", {
+                slug: "prefill-both-slug",
+                editToken: VALID_EDIT_TOKEN,
+            }),
+            deps
+        );
+        assert.equal(orderRes.status, 200);
+        const orderBody = (await orderRes.json()) as {
+            prefill?: { contact?: string; email?: string };
+        };
+        assert.deepEqual(orderBody.prefill, {
+            contact: "+919876543210",
+            email: "creator@example.com",
+        });
+
+        let seenPrefill: { contact?: string; email?: string } | undefined;
+        const restoreWindow = withMockWindowRazorpay((opts) => {
+            seenPrefill = opts.prefill;
+            opts.modal?.ondismiss?.();
+        });
+        try {
+            const outcome = await payForGift("prefill-both-slug", VALID_EDIT_TOKEN, {
+                loadScriptFn: async () => true,
+                recoverDelayMs: 0,
+                fetchFn: makeRouteFetcher(deps),
+            });
+            assert.equal(outcome.status, "cancelled");
+            assert.deepEqual(seenPrefill, {
+                contact: "+919876543210",
+                email: "creator@example.com",
+            });
+        } finally {
+            restoreWindow();
+        }
+    }
+
+    // 13b. Phone only (optional email null) -> prefill omits blank email and merges client fallback if passed
+    {
+        const mock = createMockDb("prefill-phone-only", {
+            creatorPhone: "+919111222333",
+            creatorEmail: null,
+        });
+        const deps: PaymentRouteDeps = {
+            db: mock.db,
+            rateLimiter: noopRateLimiter,
+            getRazorpayConfig: () => TEST_CFG,
+            createOrder: async (_cfg, input) => ({
+                id: "order_prefill_phone",
+                amount: input.amountPaise,
+                currency: "INR",
+            }),
+            fetchOrderPayments: async () => [],
+        };
+
+        const orderRes = await handleCreateOrder(
+            jsonRequest("http://localhost/api/payments/order", {
+                slug: "prefill-phone-only",
+                editToken: VALID_EDIT_TOKEN,
+            }),
+            deps
+        );
+        assert.equal(orderRes.status, 200);
+        const orderBody = (await orderRes.json()) as {
+            prefill?: { contact?: string; email?: string };
+        };
+        assert.deepEqual(orderBody.prefill, { contact: "+919111222333" });
+
+        let seenPrefill: { contact?: string; email?: string } | undefined;
+        const restoreWindow = withMockWindowRazorpay((opts) => {
+            seenPrefill = opts.prefill;
+            opts.modal?.ondismiss?.();
+        });
+        try {
+            const outcome = await payForGift("prefill-phone-only", VALID_EDIT_TOKEN, {
+                loadScriptFn: async () => true,
+                recoverDelayMs: 0,
+                fetchFn: makeRouteFetcher(deps),
+                prefill: { contact: "9876543210", email: "  fallback@example.com " },
+            });
+            assert.equal(outcome.status, "cancelled");
+            assert.deepEqual(seenPrefill, {
+                contact: "+919111222333",
+                email: "fallback@example.com",
+            });
+        } finally {
+            restoreWindow();
+        }
     }
 });

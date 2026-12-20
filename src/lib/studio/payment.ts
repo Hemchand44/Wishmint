@@ -20,6 +20,11 @@ interface RazorpaySuccess {
     razorpay_signature: string;
 }
 
+export interface RazorpayPrefill {
+    contact?: string;
+    email?: string;
+}
+
 interface RazorpayOptions {
     key: string;
     amount: number;
@@ -27,6 +32,7 @@ interface RazorpayOptions {
     order_id: string;
     name: string;
     description: string;
+    prefill?: RazorpayPrefill;
     theme?: { color: string };
     handler: (response: RazorpaySuccess) => void;
     modal?: { ondismiss?: () => void };
@@ -143,6 +149,17 @@ export interface PayForGiftOptions {
     fetchFn?: typeof fetch;
     loadScriptFn?: () => Promise<boolean>;
     recoverDelayMs?: number;
+    prefill?: RazorpayPrefill;
+}
+
+function cleanPrefill(prefill?: RazorpayPrefill): RazorpayPrefill | undefined {
+    const contact = prefill?.contact?.trim();
+    const email = prefill?.email?.trim();
+    if (!contact && !email) return undefined;
+    return {
+        ...(contact ? { contact } : {}),
+        ...(email ? { email } : {}),
+    };
 }
 
 export async function payForGift(
@@ -219,7 +236,13 @@ export async function payForGift(
             amount: number;
             currency: string;
             description: string;
+            prefill?: RazorpayPrefill;
         };
+
+        const mergedPrefill = cleanPrefill({
+            ...options?.prefill,
+            ...order.prefill,
+        });
 
         const Razorpay = window.Razorpay;
         return await new Promise<PayOutcome>((resolve) => {
@@ -231,6 +254,7 @@ export async function payForGift(
                 order_id: order.orderId,
                 name: "WishMint",
                 description: order.description,
+                ...(mergedPrefill ? { prefill: mergedPrefill } : {}),
                 // Razorpay cannot read CSS variables, so this is the Rose Gold accent as a literal colour
                 theme: { color: "#A85A64" },
                 handler: async (response) => {

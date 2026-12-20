@@ -80,13 +80,44 @@ function findReusableCreatedOrder(
     );
 }
 
-function orderJson(cfg: RazorpayConfig, orderId: string, amount: number, currency: string) {
+interface RazorpayPrefill {
+    contact?: string;
+    email?: string;
+}
+
+function buildRazorpayPrefill(gift?: {
+    creatorPhone?: string | null;
+    creatorEmail?: string | null;
+} | null): RazorpayPrefill | undefined {
+    const contact =
+        typeof gift?.creatorPhone === "string" && gift.creatorPhone.trim()
+            ? gift.creatorPhone.trim()
+            : undefined;
+    const email =
+        typeof gift?.creatorEmail === "string" && gift.creatorEmail.trim()
+            ? gift.creatorEmail.trim()
+            : undefined;
+    if (!contact && !email) return undefined;
+    return {
+        ...(contact ? { contact } : {}),
+        ...(email ? { email } : {}),
+    };
+}
+
+function orderJson(
+    cfg: RazorpayConfig,
+    orderId: string,
+    amount: number,
+    currency: string,
+    prefill?: RazorpayPrefill
+) {
     return NextResponse.json({
         keyId: cfg.keyId, // the Key ID is public by design; the secret never leaves the server
         orderId,
         amount,
         currency,
         description: "WishMint birthday film (launch offer)",
+        ...(prefill ? { prefill } : {}),
     });
 }
 
@@ -99,6 +130,8 @@ async function fetchGiftForOrder(db: PaymentDbClient, slug: string) {
             editTokenHash: true,
             tier: true,
             status: true,
+            creatorPhone: true,
+            creatorEmail: true,
             photos: { select: { id: true, publicId: true, externalUrl: true } },
             payments: {
                 orderBy: { createdAt: "desc" },
@@ -165,7 +198,8 @@ async function resolveContendedOrLostClaim(
                     cfg,
                     committedOrder.razorpayOrderId,
                     committedOrder.amount ?? amountPaise,
-                    committedOrder.currency ?? currency
+                    committedOrder.currency ?? currency,
+                    buildRazorpayPrefill(latest)
                 ),
             };
         }
@@ -232,7 +266,8 @@ async function finalizeClaimedOrder(
     amountPaise: number,
     pollAttempts: number,
     pollIntervalMs: number,
-    deps?: PaymentRouteDeps
+    deps?: PaymentRouteDeps,
+    prefill?: RazorpayPrefill
 ): Promise<NextResponse> {
     const finalized = await db.payment.updateMany({
         where: { id: claimId, status: expectedStatus },
@@ -279,7 +314,7 @@ async function finalizeClaimedOrder(
         }
     }
 
-    return orderJson(cfg, order.id, order.amount, order.currency);
+    return orderJson(cfg, order.id, order.amount, order.currency, prefill);
 }
 
 export async function handleCreateOrder(request: Request, deps?: PaymentRouteDeps) {
@@ -356,6 +391,7 @@ export async function handleCreateOrder(request: Request, deps?: PaymentRouteDep
         const tier = TIERS[gift.tier as TierId];
         const amountPaise = tier.price * 100; // Razorpay amounts are in paise
         const currency = "INR";
+        const prefill = buildRazorpayPrefill(gift);
 
         // Fast path: reuse an existing unpaid "created" order for the same amount/currency.
         const reusableOrder = findReusableCreatedOrder(gift.payments, amountPaise, currency);
@@ -364,7 +400,8 @@ export async function handleCreateOrder(request: Request, deps?: PaymentRouteDep
                 cfg,
                 reusableOrder.razorpayOrderId,
                 reusableOrder.amount ?? amountPaise,
-                reusableOrder.currency ?? currency
+                reusableOrder.currency ?? currency,
+                prefill
             );
         }
 
@@ -419,7 +456,8 @@ export async function handleCreateOrder(request: Request, deps?: PaymentRouteDep
                     amountPaise,
                     pollAttempts,
                     pollIntervalMs,
-                    deps
+                    deps,
+                    prefill
                 );
             }
 
@@ -515,7 +553,8 @@ export async function handleCreateOrder(request: Request, deps?: PaymentRouteDep
                         cfg,
                         committedOrder.razorpayOrderId,
                         committedOrder.amount ?? amountPaise,
-                        committedOrder.currency ?? currency
+                        committedOrder.currency ?? currency,
+                        buildRazorpayPrefill(latestBeforeApi)
                     );
                 }
             }
@@ -561,7 +600,8 @@ export async function handleCreateOrder(request: Request, deps?: PaymentRouteDep
                         cfg,
                         peerCommittedOrder.razorpayOrderId,
                         peerCommittedOrder.amount ?? amountPaise,
-                        peerCommittedOrder.currency ?? currency
+                        peerCommittedOrder.currency ?? currency,
+                        buildRazorpayPrefill(latestAfterTimeout)
                     );
                 }
                 const stillOwnsClaim = latestAfterTimeout.payments.some(
@@ -616,7 +656,8 @@ export async function handleCreateOrder(request: Request, deps?: PaymentRouteDep
                             amountPaise,
                             pollAttempts,
                             pollIntervalMs,
-                            deps
+                            deps,
+                            prefill
                         );
                     }
 
@@ -669,7 +710,8 @@ export async function handleCreateOrder(request: Request, deps?: PaymentRouteDep
                 amountPaise,
                 pollAttempts,
                 pollIntervalMs,
-                deps
+                deps,
+                prefill
             );
         } catch (err) {
             await db.payment

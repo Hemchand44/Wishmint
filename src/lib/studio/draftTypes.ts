@@ -47,11 +47,13 @@ export interface DraftState {
   // Step 4 — mood
   themeId: ThemeId;
 
-  // Step 5 — letter
+  // Step 5 — letter & creator contact
   letter: string;
   aiRegenerationsUsed: number;
   scheduledDate: string | null; // ISO date or null
   showNameInPreview: boolean;
+  creatorPhone: string;
+  creatorEmail: string;
 }
 
 export const EMPTY_DRAFT: DraftState = {
@@ -73,6 +75,8 @@ export const EMPTY_DRAFT: DraftState = {
   aiRegenerationsUsed: 0,
   scheduledDate: null,
   showNameInPreview: true,
+  creatorPhone: "",
+  creatorEmail: "",
 };
 
 // ── Serialisable subset (no object URLs) ──────────────────
@@ -99,6 +103,8 @@ export function fromPersistedDraft(p: PersistedDraft): DraftState {
     };
   return {
     ...rest,
+    creatorPhone: typeof rest.creatorPhone === "string" ? rest.creatorPhone : "",
+    creatorEmail: typeof rest.creatorEmail === "string" ? rest.creatorEmail : "",
     photos: [],
     voiceNote: null,
     coverPhoto: null,

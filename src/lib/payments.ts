@@ -42,6 +42,8 @@ export interface GiftWithPaymentsSummary {
     editTokenHash: string;
     tier: string;
     status: string;
+    creatorPhone?: string | null;
+    creatorEmail?: string | null;
     photos?: Array<{
         id: string;
         publicId: string | null;

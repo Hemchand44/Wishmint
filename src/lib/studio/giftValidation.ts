@@ -9,6 +9,8 @@ import en from "@/lib/messages/en.json";
 
 export const RECIPIENT_NAME_MAX_CHARS = 60;
 export const RELATIONSHIP_MAX_CHARS = 40;
+export const CREATOR_PHONE_MAX_CHARS = 20;
+export const CREATOR_EMAIL_MAX_CHARS = 254;
 export const VALID_TONES = ["romantic", "best-friend", "family", "funny"] as const;
 
 const v = (en.studio as Record<string, unknown>).validation as Record<string, string> || {};
@@ -33,6 +35,8 @@ export interface Step3Errors {
 export interface Step5Errors {
   letter?: string;
   scheduledDate?: string;
+  creatorPhone?: string;
+  creatorEmail?: string;
 }
 
 /** Validates recipient name. Returns error message or null if valid. */
@@ -160,6 +164,73 @@ export function validateScheduledDate(val: unknown, isScheduled: boolean): strin
   return null;
 }
 
+/**
+ * Normalizes a creator phone number to compact E.164 format (defaulting 10-digit numbers to +91).
+ * Returns null if the input is missing or malformed.
+ */
+export function normalizeCreatorPhone(val: unknown): string | null {
+  if (typeof val !== "string") return null;
+  const cleaned = val.trim().replace(/[\s\-().]/g, "");
+  if (!cleaned || cleaned.length > CREATOR_PHONE_MAX_CHARS) return null;
+
+  let normalized: string;
+  if (cleaned.startsWith("+")) {
+    if (!/^\+[1-9]\d{7,14}$/.test(cleaned)) return null;
+    normalized = cleaned;
+  } else if (/^0\d{10}$/.test(cleaned)) {
+    normalized = `+91${cleaned.slice(1)}`;
+  } else if (/^\d{10}$/.test(cleaned)) {
+    normalized = `+91${cleaned}`;
+  } else if (/^91\d{10}$/.test(cleaned)) {
+    normalized = `+${cleaned}`;
+  } else if (/^[1-9]\d{7,14}$/.test(cleaned)) {
+    normalized = `+${cleaned}`;
+  } else {
+    return null;
+  }
+
+  // Reject degenerate repeated/all-zero numbers such as 0000000000.
+  const digits = normalized.slice(1);
+  if (/^0+$/.test(digits)) return null;
+  return normalized;
+}
+
+/** Validates creator mobile number (required). Returns error message or null if valid. */
+export function validateCreatorPhone(val: unknown): string | null {
+  if (typeof val !== "string" || !val.trim()) {
+    return v.phoneRequired || "Please enter your mobile number.";
+  }
+  if (!normalizeCreatorPhone(val)) {
+    return (
+      v.phoneInvalid ||
+      "Please enter a valid 10-digit mobile number (e.g. 9876543210 or +91 9876543210)."
+    );
+  }
+  return null;
+}
+
+/**
+ * Normalizes an optional creator email address.
+ * Returns null when omitted/blank, lowercase email when valid, or undefined when invalid.
+ */
+export function normalizeCreatorEmail(val: unknown): string | null | undefined {
+  if (val === undefined || val === null) return null;
+  if (typeof val !== "string") return undefined;
+  const trimmed = val.trim().toLowerCase();
+  if (!trimmed) return null;
+  if (trimmed.length > CREATOR_EMAIL_MAX_CHARS) return undefined;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed)) return undefined;
+  return trimmed;
+}
+
+/** Validates optional creator email. Returns error message or null if empty/valid. */
+export function validateCreatorEmail(val: unknown): string | null {
+  if (normalizeCreatorEmail(val) === undefined) {
+    return v.emailInvalid || "Please enter a valid email address.";
+  }
+  return null;
+}
+
 /** Step 1 validation */
 export function validateStep1(data: {
   recipientName?: string;
@@ -218,6 +289,8 @@ export function validateStep5(data: {
   letter?: string;
   scheduledDate?: string | null;
   isScheduled?: boolean;
+  creatorPhone?: string;
+  creatorEmail?: string;
 }): Step5Errors {
   const errors: Step5Errors = {};
   const letterErr = validateLetter(data.letter);
@@ -225,6 +298,12 @@ export function validateStep5(data: {
 
   const dateErr = validateScheduledDate(data.scheduledDate, !!data.isScheduled);
   if (dateErr) errors.scheduledDate = dateErr;
+
+  const phoneErr = validateCreatorPhone(data.creatorPhone);
+  if (phoneErr) errors.creatorPhone = phoneErr;
+
+  const emailErr = validateCreatorEmail(data.creatorEmail);
+  if (emailErr) errors.creatorEmail = emailErr;
 
   return errors;
 }

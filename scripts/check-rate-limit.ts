@@ -70,6 +70,8 @@ function validGiftPayload() {
         memory3: "",
         theme: "warm-letters",
         letter: "Happy birthday!",
+        creatorPhone: "9876543210",
+        creatorEmail: "",
         aiRegenerationsUsed: 0,
         scheduledDate: null,
         showNameInPreview: true,
