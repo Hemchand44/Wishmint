@@ -33,6 +33,13 @@ import {
     clearPendingGift,
     type StorageLike,
 } from "../src/lib/studio/pendingGift";
+import {
+    DRAFT_STORAGE_KEY,
+    loadDraftFromStorage,
+    saveDraftToStorage,
+    clearDraftFromStorage,
+} from "../src/lib/studio/DraftContext";
+import { EMPTY_DRAFT } from "../src/lib/studio/draftTypes";
 import type { RateLimiter } from "../src/lib/rateLimit";
 
 const noopRateLimiter: RateLimiter = {
@@ -1045,4 +1052,43 @@ test("10. Creator contact fields require valid mobile and allow optional normali
     const updated = mock.getGiftBySlug(created.slug);
     assert.equal(updated.creatorPhone, "+919811122333");
     assert.equal(updated.creatorEmail, "alex@example.com");
+});
+
+test("11. Persisted Studio draft saves entered fields and clears completely after payment", () => {
+    const store = new Map<string, string>();
+    const storage: StorageLike = {
+        getItem: (k) => store.get(k) ?? null,
+        setItem: (k, v) => {
+            store.set(k, v);
+        },
+        removeItem: (k) => {
+            store.delete(k);
+        },
+    };
+
+    const filledDraft = {
+        ...EMPTY_DRAFT,
+        recipientName: "Aanya",
+        relationship: "Best friend",
+        creatorPhone: "9876543210",
+        creatorEmail: "aanya@example.com",
+        letter: "Happy birthday!",
+    };
+
+    saveDraftToStorage(filledDraft, storage);
+    assert.equal(store.has(DRAFT_STORAGE_KEY), true);
+    const loaded = loadDraftFromStorage(storage);
+    assert.equal(loaded?.recipientName, "Aanya");
+    assert.equal(loaded?.creatorPhone, "9876543210");
+    assert.equal(loaded?.creatorEmail, "aanya@example.com");
+
+    // Saving EMPTY_DRAFT or calling clearDraftFromStorage removes persisted entry
+    clearDraftFromStorage(storage);
+    assert.equal(store.has(DRAFT_STORAGE_KEY), false);
+    assert.equal(loadDraftFromStorage(storage), null);
+
+    saveDraftToStorage(filledDraft, storage);
+    assert.equal(store.has(DRAFT_STORAGE_KEY), true);
+    saveDraftToStorage(EMPTY_DRAFT, storage);
+    assert.equal(store.has(DRAFT_STORAGE_KEY), false);
 });

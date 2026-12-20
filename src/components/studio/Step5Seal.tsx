@@ -2,7 +2,7 @@
 
 // Birthday Film — Gift Studio Step 5: Seal your gift
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import en from "@/lib/messages/en.json";
 import { useDraft } from "@/lib/studio/DraftContext";
 import {
@@ -277,7 +277,7 @@ export function Step5Seal({ onBack }: Step5Props) {
   const noticeText =
     ((en.studio as Record<string, unknown>).requiredNotice as string) ||
     "Fields marked * are required.";
-  const { draft, dispatch } = useDraft();
+  const { draft, dispatch, clearDraft } = useDraft();
   const tier = TIERS[draft.tierId];
   const theme = THEMES[draft.themeId];
 
@@ -303,6 +303,16 @@ export function Step5Seal({ onBack }: Step5Props) {
   const uploadedVoiceRef = useRef<UploadedVoiceAsset | null>(null);
   const generatingRef = useRef(false);
   const letterAbortRef = useRef<AbortController | null>(null);
+
+  // Clear saved Studio form + pending draft state once a gift is paid and live
+  // so revisiting /studio in the same browser always starts fresh.
+  const finalizePaidGift = useCallback(() => {
+    clearPendingGift();
+    clearDraft();
+    activeDraftRef.current = null;
+    uploadedPhotosRef.current = {};
+    uploadedVoiceRef.current = null;
+  }, [clearDraft]);
 
   useEffect(() => {
     return () => {
@@ -337,8 +347,7 @@ export function Step5Seal({ onBack }: Step5Props) {
       .then((status) => {
         if (cancelled || !status) return;
         if (status.live) {
-          clearPendingGift();
-          activeDraftRef.current = null;
+          finalizePaidGift();
           setSealed((prev) => (prev ? { ...prev, live: true } : prev));
           setPayError(false);
           setPayUnconfirmed(false);
@@ -359,7 +368,7 @@ export function Step5Seal({ onBack }: Step5Props) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [finalizePaidGift]);
 
   const letterRef = useRef<HTMLTextAreaElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
@@ -548,8 +557,7 @@ export function Step5Seal({ onBack }: Step5Props) {
           // Existing draft was already sealed/paid — never charge or duplicate it.
           const status = await checkPaymentStatus(existingDraft.slug, existingDraft.editToken);
           if (status.live) {
-            clearPendingGift();
-            activeDraftRef.current = null;
+            finalizePaidGift();
             setSealed({
               url: `${window.location.origin}/p/${existingDraft.slug}`,
               live: true,
@@ -660,8 +668,7 @@ export function Step5Seal({ onBack }: Step5Props) {
         });
         if (outcome.status === "paid") {
           live = true;
-          clearPendingGift();
-          activeDraftRef.current = null;
+          finalizePaidGift();
         } else if (outcome.status === "unconfirmed") {
           setPayUnconfirmed(true);
           setPayMessage(outcome.message ?? null);
@@ -670,8 +677,7 @@ export function Step5Seal({ onBack }: Step5Props) {
           setPayMessage(outcome.message ?? null);
         }
       } else {
-        clearPendingGift();
-        activeDraftRef.current = null;
+        finalizePaidGift();
       }
 
       setSealed({
@@ -705,8 +711,7 @@ export function Step5Seal({ onBack }: Step5Props) {
       onPhase: setPayPhase,
     });
     if (outcome.status === "paid") {
-      clearPendingGift();
-      activeDraftRef.current = null;
+      finalizePaidGift();
       setSealed({ ...sealed, live: true });
     } else if (outcome.status === "unconfirmed") {
       setPayUnconfirmed(true);
@@ -726,8 +731,7 @@ export function Step5Seal({ onBack }: Step5Props) {
     setPayMessage(null);
     const status = await recoverPaymentStatus(sealed.slug, sealed.editToken);
     if (status.live) {
-      clearPendingGift();
-      activeDraftRef.current = null;
+      finalizePaidGift();
       setSealed({ ...sealed, live: true });
       setPayUnconfirmed(false);
     } else if (status.status === "invalid") {

@@ -7,6 +7,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useReducer,
   useEffect,
@@ -16,19 +17,31 @@ import {
 } from "react";
 import { DraftState, EMPTY_DRAFT, toPersistedDraft, fromPersistedDraft } from "./draftTypes";
 import { DraftAction, draftReducer } from "./draftReducer";
+import type { StorageLike } from "./pendingGift";
 
-const LS_KEY = "bf_studio_draft_v1";
+export const DRAFT_STORAGE_KEY = "bf_studio_draft_v1";
+const EMPTY_PERSISTED_JSON = JSON.stringify(toPersistedDraft(EMPTY_DRAFT));
 
 interface DraftContextValue {
   draft: DraftState;
   dispatch: Dispatch<DraftAction>;
+  clearDraft: () => void;
 }
 
 const DraftContext = createContext<DraftContextValue | null>(null);
 
-function loadFromStorage(): DraftState | null {
+function defaultStorage(): StorageLike | null {
   try {
-    const raw = localStorage.getItem(LS_KEY);
+    return typeof localStorage !== "undefined" ? localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+export function loadDraftFromStorage(storage: StorageLike | null = defaultStorage()): DraftState | null {
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(DRAFT_STORAGE_KEY);
     if (!raw) return null;
     return fromPersistedDraft(JSON.parse(raw));
   } catch {
@@ -36,11 +49,29 @@ function loadFromStorage(): DraftState | null {
   }
 }
 
-function saveToStorage(draft: DraftState): void {
+export function saveDraftToStorage(
+  draft: DraftState,
+  storage: StorageLike | null = defaultStorage()
+): void {
+  if (!storage) return;
   try {
-    localStorage.setItem(LS_KEY, JSON.stringify(toPersistedDraft(draft)));
+    const serialized = JSON.stringify(toPersistedDraft(draft));
+    if (serialized === EMPTY_PERSISTED_JSON) {
+      storage.removeItem(DRAFT_STORAGE_KEY);
+      return;
+    }
+    storage.setItem(DRAFT_STORAGE_KEY, serialized);
   } catch {
     // quota exceeded or private browsing — silently ignore
+  }
+}
+
+export function clearDraftFromStorage(storage: StorageLike | null = defaultStorage()): void {
+  if (!storage) return;
+  try {
+    storage.removeItem(DRAFT_STORAGE_KEY);
+  } catch {
+    // private browsing or blocked storage — silently ignore
   }
 }
 
@@ -48,10 +79,11 @@ export function DraftProvider({ children }: { children: ReactNode }) {
   // First render must match the server: always start empty.
   const [draft, dispatch] = useReducer(draftReducer, EMPTY_DRAFT);
   const hydrated = useRef(false);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // After mount, load the saved draft (client only).
   useEffect(() => {
-    const stored = loadFromStorage();
+    const stored = loadDraftFromStorage();
     if (stored) dispatch({ type: "RESET", draft: stored });
     hydrated.current = true;
   }, []);
@@ -59,12 +91,37 @@ export function DraftProvider({ children }: { children: ReactNode }) {
   // Persist changes (debounced), but never before the saved draft is loaded.
   useEffect(() => {
     if (!hydrated.current) return;
-    const t = setTimeout(() => saveToStorage(draft), 400);
-    return () => clearTimeout(t);
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    if (JSON.stringify(toPersistedDraft(draft)) === EMPTY_PERSISTED_JSON) {
+      clearDraftFromStorage();
+      return;
+    }
+    saveTimerRef.current = setTimeout(() => {
+      saveTimerRef.current = null;
+      saveDraftToStorage(draft);
+    }, 400);
+    return () => {
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+    };
   }, [draft]);
 
+  const clearDraft = useCallback(() => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    clearDraftFromStorage();
+    dispatch({ type: "RESET", draft: EMPTY_DRAFT });
+  }, []);
+
   return (
-    <DraftContext.Provider value={{ draft, dispatch }}>
+    <DraftContext.Provider value={{ draft, dispatch, clearDraft }}>
       {children}
     </DraftContext.Provider>
   );
