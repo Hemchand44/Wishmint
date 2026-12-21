@@ -12,6 +12,7 @@ import { ReviewsSection } from "@/components/landing/ReviewsSection";
 import { DecorLayer } from "@/components/decor/DecorLayer";
 import { FaqSection } from "@/components/landing/FaqSection";
 import { AboutWishMintSection } from "@/components/landing/AboutWishMintSection";
+import { BlogGuidesSection } from "@/components/landing/BlogGuidesSection";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { SlimCtaCard } from "@/components/landing/SlimCtaCard";
 import { LandingFooter } from "@/components/landing/LandingFooter";
@@ -205,6 +206,9 @@ export default function LandingPage() {
 
           {/* 4.75 About WishMint — On-Page SEO Guide */}
           <AboutWishMintSection />
+
+          {/* 4.85 Birthday surprise guides — internal links to every article */}
+          <BlogGuidesSection />
 
           {/* 5. Frequently Asked Questions */}
           <div id="faq" style={{ position: "relative" }}>

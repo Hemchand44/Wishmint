@@ -198,6 +198,12 @@
         }
       ]
     },
+    "blogGuides": {
+      "overline": "WishMint Journal",
+      "heading": "Birthday Surprise Ideas & Guides",
+      "intro": "Planning a birthday from miles away? Start with our guides for partners, best friends, parents and siblings — then turn your favourite idea into a private WishMint film.",
+      "viewAll": "Browse all birthday guides"
+    },
     "footer": {
       "brandName": "WishMint",
       "tagline": "Private, cinematic birthday films crafted with love from your favorite memories.",
