@@ -7393,21 +7393,36 @@ export function getArticleBySlug(slug: string): BlogArticle | undefined {
 
 export function getRelatedArticles(
   currentSlug: string,
-  limit = 3
+  limit = 4
 ): BlogArticle[] {
-  const current = getArticleBySlug(currentSlug);
+  const currentIndex = BLOG_ARTICLES.findIndex((a) => a.slug === currentSlug);
+  const current = currentIndex >= 0 ? BLOG_ARTICLES[currentIndex] : undefined;
   const others = BLOG_ARTICLES.filter((a) => a.slug !== currentSlug);
 
-  if (current?.relatedSlugs?.length) {
-    const preferred = current.relatedSlugs
-      .map((s) => others.find((a) => a.slug === s))
-      .filter((a): a is BlogArticle => Boolean(a));
-    if (preferred.length >= limit) return preferred.slice(0, limit);
-    const rest = others.filter((a) => !preferred.some((p) => p.slug === a.slug));
-    return [...preferred, ...rest].slice(0, limit);
-  }
+  // Rotate through the catalogue starting after the current article, so
+  // every article receives related-article links instead of the first few
+  // articles collecting all of them.
+  const rotated =
+    currentIndex >= 0
+      ? [
+          ...BLOG_ARTICLES.slice(currentIndex + 1),
+          ...BLOG_ARTICLES.slice(0, currentIndex),
+        ]
+      : others;
 
-  return others.slice(0, limit);
+  const preferred = (current?.relatedSlugs ?? [])
+    .map((s) => others.find((a) => a.slug === s))
+    .filter((a): a is BlogArticle => Boolean(a));
+
+  const sameCategory = rotated.filter(
+    (a) =>
+      current && a.category === current.category && !preferred.includes(a)
+  );
+  const rest = rotated.filter(
+    (a) => !preferred.includes(a) && !sameCategory.includes(a)
+  );
+
+  return [...preferred, ...sameCategory, ...rest].slice(0, limit);
 }
 
 export function extractToc(article: BlogArticle): BlogTocItem[] {

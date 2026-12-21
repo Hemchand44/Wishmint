@@ -482,7 +482,7 @@ export default async function BlogArticlePage({ params }: Props) {
   if (!article) notFound();
 
   const toc = extractToc(article);
-  const related = getRelatedArticles(article.slug, 2);
+  const related = getRelatedArticles(article.slug, 4);
   const articleUrl = `${BASE_URL}/blog/${article.slug}`;
 
   const jsonLd = {
