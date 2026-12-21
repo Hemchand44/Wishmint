@@ -233,6 +233,26 @@ export function BlogGuidesSection() {
           </header>
 
           <ul className="blog-guides-grid">
+            <li>
+              <Link
+                href="/long-distance-birthday-surprise"
+                className="blog-guides-card"
+              >
+                <span className="blog-guides-category">
+                  Long Distance Birthday
+                </span>
+                <h3 className="blog-guides-card-title">
+                  Long Distance Birthday Surprise That Opens on Their
+                  Birthday
+                </h3>
+                <p className="blog-guides-card-excerpt">
+                  How the birthday-day unlock and always-open link work, what
+                  the 365-day private keepsake includes, and how to order by
+                  DM &lsquo;WISH&rsquo;.
+                </p>
+                <span className="blog-guides-meta">WishMint guide</span>
+              </Link>
+            </li>
             {articles.map((article) => (
               <li key={article.slug}>
                 <Link
