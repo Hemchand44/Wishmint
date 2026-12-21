@@ -44,6 +44,14 @@ const nextConfig: NextConfig = {
           "/blog/make-someone-feel-special-birthday-from-miles-away",
         permanent: true,
       },
+      {
+        // Title-derived variant of the article slug; observed 404ing.
+        source:
+          "/blog/how-to-make-someone-feel-special-on-birthday-from-afar",
+        destination:
+          "/blog/make-someone-feel-special-birthday-from-miles-away",
+        permanent: true,
+      },
     ];
   },
   async headers() {
