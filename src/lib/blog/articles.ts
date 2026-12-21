@@ -1384,8 +1384,14 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         segments: [
           {
             type: "text",
-            text: "The goal is simple: make them feel like the entire experience was created just for them.",
+            text: "The goal is simple: make them feel like the entire experience was created just for them. If you'd like WishMint to turn those memories into a film for you, see how our ",
           },
+          {
+            type: "link",
+            text: "long-distance birthday surprise",
+            href: "/long-distance-birthday-surprise",
+          },
+          { type: "text", text: " works." },
         ],
       },
       {
