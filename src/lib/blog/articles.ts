@@ -7385,6 +7385,319 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       "how-to-write-heartfelt-birthday-message",
     ],
   },
+  {
+    "slug": "interactive-birthday-surprise-film",
+    "title": "Interactive Birthday Surprise: A Birthday Film They Can Play With, Not Just Watch",
+    "seoTitle": "Interactive Birthday Surprise Film with Games & Replies",
+    "metaDescription": "WishMint's birthday film is now interactive: pop balloons to reveal photos, scratch a secret love note, spin a Promise Wheel, and get a voice reply back.",
+    "excerpt": "A birthday video they only watch is easy to forget. WishMint's film now lets them pop balloons, scratch open a secret, spin for a promise, and reply back to you.",
+    "category": "Digital Gifting & Ideas",
+    "publishedAt": "2026-12-22",
+    "updatedAt": "2026-12-22",
+    "readingTime": "5 min read",
+    "featuredImage": {
+      "src": "/images/story/Birthday-Cake.webp",
+      "alt": "Interactive birthday surprise film with balloons, a scratch secret love note and a promise wheel",
+      "width": 720,
+      "height": 480
+    },
+    "primaryKeyword": "Interactive birthday surprise",
+    "secondaryKeywords": [
+      "Interactive birthday gift online",
+      "Personalized birthday film",
+      "Birthday surprise with games",
+      "Digital birthday surprise India",
+      "Long-distance birthday surprise"
+    ],
+    "blocks": [
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Most birthday videos are watched once, smiled at, and forgotten by evening. The problem is not the feelings in them — it is that the person receiving them has nothing to do. They press play, they watch, it ends."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "That is why WishMint's "
+          },
+          {
+            "type": "link",
+            "text": "personalized birthday film",
+            "href": "/studio"
+          },
+          {
+            "type": "text",
+            "text": " is no longer just a film. It is now an interactive birthday surprise: a little world they tap, scratch, spin and reply inside, built from your photos, your voice and your letter."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "balloon-pop-photos",
+        "text": "1. Balloon Pop: Photos Hidden Inside Balloons"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Instead of photos simply appearing one after another, up to six of your favourite photos now hide inside balloons. They tap each balloon, it pops, and a Polaroid-style photo appears with your caption underneath."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "It sounds small, but it changes the feeling completely. Every photo becomes a tiny moment of curiosity — what is inside this one? — instead of a slideshow washing past. The rest of your photos, up to 25 in total, still unfold in the memory sequence that follows."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "scratch-secret-message",
+        "text": "2. Scratch Secret: A Love Note They Scratch Open"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Before the letter, there is now a secret. You write one short message only they should see — an inside joke, a confession, three words you never say out loud — and it hides under a blush-pink scratch card styled like a hand-made love note, complete with a wax-seal heart."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "They scratch it open with their finger, and your secret appears on warm paper underneath. If you would rather not write one, WishMint adds a sweet ready-made secret for you, so the moment is never empty."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "promise-wheel",
+        "text": "3. Promise Wheel: Spin It, Win a Promise"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Near the end of the film sits a pink Promise Wheel. They spin it, it slows down, and it lands on a promise from you — a long hug, tea on you, a movie night of their choice. You can write up to six promises of your own, or use the ready-made ones."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "A promise turns a birthday wish into something that continues after the birthday. It gives them something to hold you to, playfully, for weeks."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "reply-back",
+        "text": "4. They Can Reply Back — and You Get Notified"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "The biggest change is at the end: the film is no longer one-way. After the candles and the celebration, they can send you a reply from inside the film — an emoji, a short message, or even a voice note of their own."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "The moment they reply, you get an email notification, and you can read or listen to their reply in your Studio. No more wondering whether the link was opened or how it made them feel — you will hear it from them."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "petals-and-sparkles",
+        "text": "Petals, Sparkles and the Moments You Already Loved"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Through the whole film, soft petals and tiny sparkles now drift down, the way confetti settles after a celebration. And everything that made the film emotional is still there: the wax-sealed envelope with their name, the wish mints with your inside jokes, up to 25 photos, your two-minute voice note, the typewriter letter, and the birthday candles they blow out using their microphone."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "why-interactive-works",
+        "text": "Why Interactive Surprises Feel More Personal"
+      },
+      {
+        "type": "list",
+        "items": [
+          [
+            {
+              "type": "text",
+              "text": "Touch creates memory: tapping, scratching and spinning make them part of the surprise, not an audience."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "text": "Curiosity stretches the moment: hidden photos and a secret message slow the film down in the best way."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "text": "A reply closes the loop: you find out how it landed, in their own words or voice."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "text": "It works from anywhere: if you are celebrating from another city, start with our guide to a long-distance birthday surprise, then make it interactive."
+            }
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "For more ideas on the emotional side, read "
+          },
+          {
+            "type": "link",
+            "text": "how to make someone feel special on their birthday from miles away",
+            "href": "/blog/make-someone-feel-special-birthday-from-miles-away"
+          },
+          {
+            "type": "text",
+            "text": " or browse "
+          },
+          {
+            "type": "link",
+            "text": "unique digital birthday gift ideas",
+            "href": "/blog/unique-digital-birthday-gift-ideas"
+          },
+          {
+            "type": "text",
+            "text": "."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "how-to-create",
+        "text": "How to Create Your Interactive Birthday Surprise"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Open the "
+          },
+          {
+            "type": "link",
+            "text": "WishMint Studio",
+            "href": "/studio"
+          },
+          {
+            "type": "text",
+            "text": ", add up to 25 photos, record a voice note of up to two minutes, write your letter (with an AI helper if words are hard), and optionally add your secret message and promises. Choose a theme, seal it, and share the private link — it stays active for 365 days, and you can choose to unlock it on their birthday day."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "It costs ₹49 at the launch price (regular ₹99), and if you are apart this year, our "
+          },
+          {
+            "type": "link",
+            "text": "long-distance birthday surprise page",
+            "href": "/long-distance-birthday-surprise"
+          },
+          {
+            "type": "text",
+            "text": " explains how the delivery works. Or head back to the "
+          },
+          {
+            "type": "link",
+            "text": "homepage",
+            "href": "/"
+          },
+          {
+            "type": "text",
+            "text": " to see the film in action."
+          }
+        ]
+      },
+      {
+        "type": "cta",
+        "eyebrow": "Ready to surprise them?",
+        "heading": "Make a birthday film they can play with.",
+        "body": "Balloons to pop, a secret to scratch, a wheel to spin — and a reply that comes back to you. Create their interactive birthday surprise in minutes.",
+        "buttonLabel": "Create their surprise",
+        "href": "/studio"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is an interactive birthday surprise?",
+        "answer": "An interactive birthday surprise is a digital gift the recipient plays with instead of only watching. In a WishMint film they pop balloons to reveal photos, scratch open a secret message, spin a Promise Wheel, blow out candles, and can reply back with an emoji, message or voice note."
+      },
+      {
+        "question": "Can the recipient reply to a WishMint film?",
+        "answer": "Yes. At the end of the film they can send an emoji, a short message or a voice reply. The sender gets an email notification and can view the reply in their Studio."
+      },
+      {
+        "question": "Do I have to write the secret message and promises myself?",
+        "answer": "No. Both are optional in the Studio. If you leave them empty, WishMint uses sweet ready-made defaults, so every film includes the scratch secret and the Promise Wheel."
+      },
+      {
+        "question": "How much does an interactive WishMint film cost?",
+        "answer": "It is ₹49 at the launch price, with a regular price of ₹99. The private link stays active for 365 days."
+      },
+      {
+        "question": "Can I schedule the film for their birthday?",
+        "answer": "Yes. You can choose the birthday-day unlock option so the film opens on their birthday day, or leave the private link always open."
+      }
+    ],
+    "relatedSlugs": [
+      "unique-digital-birthday-gift-ideas",
+      "long-distance-birthday-surprise-ideas",
+      "how-to-make-personalized-birthday-video"
+    ]
+  },
 ];
 
 export function getAllArticles(): BlogArticle[] {
