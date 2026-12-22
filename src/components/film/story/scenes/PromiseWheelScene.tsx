@@ -114,7 +114,7 @@ export function PromiseWheelScene({ gift, next, markDone, reducedMotion }: Scene
               src={PROMISE_WHEEL_IMAGE}
               alt=""
               aria-hidden="true"
-              width={600}
+              width={595}
               height={600}
               loading="lazy"
               decoding="async"
@@ -124,6 +124,7 @@ export function PromiseWheelScene({ gift, next, markDone, reducedMotion }: Scene
                 inset: 0,
                 width: "100%",
                 height: "100%",
+                objectFit: "contain",
                 filter: "drop-shadow(0 16px 28px rgba(214,40,110,.30))",
                 userSelect: "none",
               }}
