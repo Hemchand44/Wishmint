@@ -1,6 +1,6 @@
 "use client";
 
-// ReplyScene — final scene: recipient sends an emoji / short message /
+// ReplyScene — recipient reply scene (finale plays after it): recipient sends an emoji / short message /
 // voice reply (max 60s) back to the sender. Public mode posts to
 // /api/gifts/[slug]/reply; preview/demo simulate success locally.
 
@@ -11,7 +11,7 @@ import type { SceneProps } from "../types";
 const EMOJIS = ["❤️", "🥹", "😍", "🎂", "🙏", "😂"];
 const MAX_VOICE_SECONDS = 60;
 
-export function ReplyScene({ gift, mode, markDone }: SceneProps) {
+export function ReplyScene({ gift, mode, next, markDone }: SceneProps) {
   const slug = "slug" in gift && typeof gift.slug === "string" ? gift.slug : undefined;
   const [emoji, setEmoji] = useState<string>("");
   const [message, setMessage] = useState("");
@@ -73,7 +73,7 @@ export function ReplyScene({ gift, mode, markDone }: SceneProps) {
         });
       }, 1000);
     } catch {
-      setError("Mic ki permission nahi mili — message likh kar bhej do.");
+      setError("Microphone permission was not granted — you can write a message instead.");
     }
   };
 
@@ -110,12 +110,12 @@ export function ReplyScene({ gift, mode, markDone }: SceneProps) {
       }
       if (!res.ok) {
         const data = (await res.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(data?.error || "Reply nahi gaya, phir try karo.");
+        throw new Error(data?.error || "Your reply could not be sent. Please try again.");
       }
       setSent(true);
       markDone();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Reply nahi gaya, phir try karo.");
+      setError(e instanceof Error ? e.message : "Your reply could not be sent. Please try again.");
     } finally {
       setSending(false);
     }
@@ -123,18 +123,23 @@ export function ReplyScene({ gift, mode, markDone }: SceneProps) {
 
   if (sent) {
     return (
-      <SceneFrame kicker="Reply bhej diya" title="Tumhara reply pahunch gaya">
-        <p style={{ textAlign: "center", padding: "0 28px", fontFamily: "var(--font-ui, sans-serif)", color: "var(--color-muted, #8F6672)", lineHeight: 1.6 }}>
-          {mode !== "public"
-            ? "Ye preview hai — asal film mein reply sender ko milega."
-            : "Jisne ye film bheji thi, use tumhara reply mil jayega. Happy birthday phir se!"}
-        </p>
+      <SceneFrame kicker="Reply sent" title="Your reply is on its way">
+        <div style={{ textAlign: "center", padding: "0 28px" }}>
+          <p style={{ fontFamily: "var(--font-ui, sans-serif)", color: "var(--color-muted, #8F6672)", lineHeight: 1.6 }}>
+            {mode !== "public"
+              ? "This is a preview — in the real film, the sender will receive your reply."
+              : "The person who sent you this film will receive your reply. Happy birthday once again!"}
+          </p>
+          <button type="button" onClick={next} style={{ ...btnStyle(true), marginTop: 18, padding: "12px 28px" }}>
+            Continue
+          </button>
+        </div>
       </SceneFrame>
     );
   }
 
   return (
-    <SceneFrame kicker="Ek reply bhej do" title="Kaisa laga? Bata do">
+    <SceneFrame kicker="Send a reply" title="How did it feel? Tell them">
       <div style={{ padding: "0 20px", maxWidth: 360, margin: "0 auto", width: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 14 }}>
         <div style={{ display: "flex", gap: 8, justifyContent: "center" }} role="group" aria-label="Choose an emoji">
           {EMOJIS.map((e) => (
@@ -165,7 +170,7 @@ export function ReplyScene({ gift, mode, markDone }: SceneProps) {
           value={message}
           maxLength={280}
           rows={3}
-          placeholder="Chhota sa message likho… (optional)"
+          placeholder="Write a short message… (optional)"
           aria-label="Reply message"
           onChange={(e) => setMessage(e.target.value)}
           style={{
@@ -184,11 +189,11 @@ export function ReplyScene({ gift, mode, markDone }: SceneProps) {
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           {recording ? (
             <button type="button" onClick={stopRecording} style={btnStyle(true)}>
-              ■ Rokho ({seconds}s / {MAX_VOICE_SECONDS}s)
+              ■ Stop ({seconds}s / {MAX_VOICE_SECONDS}s)
             </button>
           ) : (
             <button type="button" onClick={startRecording} style={btnStyle(false)}>
-              🎙 Voice reply record karo
+              🎙 Record a voice reply
             </button>
           )}
           {voiceUrl && !recording ? (
@@ -220,11 +225,27 @@ export function ReplyScene({ gift, mode, markDone }: SceneProps) {
             opacity: canSend ? 1 : 0.5,
           }}
         >
-          {sending ? "Bhej raha hai…" : "Reply bhejo"}
+          {sending ? "Sending…" : "Send reply"}
+        </button>
+        <button
+          type="button"
+          onClick={next}
+          style={{
+            border: "none",
+            background: "transparent",
+            color: "var(--color-muted, #8F6672)",
+            fontFamily: "var(--font-ui, sans-serif)",
+            fontSize: "0.9rem",
+            fontWeight: 600,
+            cursor: "pointer",
+            padding: "6px 12px",
+          }}
+        >
+          Skip for now
         </button>
         {mode !== "public" ? (
           <p style={{ margin: 0, textAlign: "center", fontSize: "0.8rem", color: "var(--color-muted, #8F6672)", fontFamily: "var(--font-ui, sans-serif)" }}>
-            Preview mode — reply asal mein nahi jayega.
+            Preview mode — your reply will not actually be sent.
           </p>
         ) : null}
       </div>

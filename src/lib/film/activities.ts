@@ -3,15 +3,15 @@
 // so every film gets the activities without any sender input being required.
 
 export const DEFAULT_SECRET_MESSAGE =
-  "Ek chhoti si baat — tumhari smile hi is poori film ki wajah hai. Happy birthday!";
+  "A little secret — your smile is the reason this whole film exists. Happy birthday!";
 
 export const DEFAULT_PROMISE_OPTIONS: string[] = [
-  "Ek lambi hug",
-  "Chai meri taraf se",
-  "Movie night saath mein",
-  "Tumhari favourite mithaas",
-  "Ek din bina phone, sirf hum",
-  "Agla plan tum choose karoge",
+  "A long hug",
+  "Tea, on me",
+  "A movie night together",
+  "Your favourite sweet treat",
+  "One phone-free day, just us",
+  "You choose our next plan",
 ];
 
 export const MAX_PROMISE_OPTIONS = 6;

@@ -48,9 +48,9 @@ export function ScratchScene({ gift, next, markDone, reducedMotion }: SceneProps
     ctx.fillStyle = "rgba(110,80,30,.75)";
     ctx.font = "600 15px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("Ungli se scratch karo", rect.width / 2, rect.height / 2 - 6);
+    ctx.fillText("Scratch with your finger", rect.width / 2, rect.height / 2 - 6);
     ctx.font = "13px system-ui, sans-serif";
-    ctx.fillText("neeche ek secret chhupa hai", rect.width / 2, rect.height / 2 + 16);
+    ctx.fillText("a secret is hidden underneath", rect.width / 2, rect.height / 2 + 16);
   }, [reducedMotion, reveal]);
 
   const scratchAt = (clientX: number, clientY: number) => {
@@ -92,7 +92,7 @@ export function ScratchScene({ gift, next, markDone, reducedMotion }: SceneProps
   };
 
   return (
-    <SceneFrame kicker="Ek secret" title="Letter se pehle, ye scratch karo">
+    <SceneFrame kicker="A secret" title="Before the letter, scratch this">
       <div style={{ padding: "0 20px", maxWidth: 360, margin: "0 auto", width: "100%", boxSizing: "border-box" }}>
         <div
           ref={wrapRef}
@@ -169,7 +169,7 @@ export function ScratchScene({ gift, next, markDone, reducedMotion }: SceneProps
                 cursor: "pointer",
               }}
             >
-              {coverage > 0 ? `Reveal karo (${coverage}%)` : "Reveal karo"}
+              {coverage > 0 ? `Reveal (${coverage}%)` : "Reveal"}
             </button>
           ) : (
             <button
@@ -186,7 +186,7 @@ export function ScratchScene({ gift, next, markDone, reducedMotion }: SceneProps
                 cursor: "pointer",
               }}
             >
-              Ab letter padho
+              Now read the letter
             </button>
           )}
         </div>

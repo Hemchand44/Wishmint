@@ -50,7 +50,7 @@ export function PromiseWheelScene({ gift, next, markDone, reducedMotion }: Scene
   };
 
   return (
-    <SceneFrame kicker="Promise wheel" title="Wheel ghumao, promise pao">
+    <SceneFrame kicker="Promise wheel" title="Spin the wheel, win a promise">
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "0 20px" }}>
         <div aria-hidden="true" style={{ width: 0, height: 0, borderLeft: "11px solid transparent", borderRight: "11px solid transparent", borderTop: "18px solid var(--color-accent, #A85A64)", zIndex: 2, marginBottom: -8 }} />
         <div
@@ -114,7 +114,7 @@ export function PromiseWheelScene({ gift, next, markDone, reducedMotion }: Scene
         </div>
 
         <p aria-live="polite" style={{ minHeight: 28, marginTop: 18, textAlign: "center", fontFamily: "var(--font-heading, serif)", fontSize: "1.2rem", color: "var(--color-ink, #2B1B1E)" }}>
-          {result ? `Tumhara promise: ${result}` : spinning ? "Ghoom raha hai…" : "Ek promise tumhara intezaar kar raha hai"}
+          {result ? `Your promise: ${result}` : spinning ? "Spinning…" : "A promise is waiting for you"}
         </p>
 
         <div style={{ display: "flex", gap: 10, marginTop: 8, flexWrap: "wrap", justifyContent: "center" }}>
@@ -134,7 +134,7 @@ export function PromiseWheelScene({ gift, next, markDone, reducedMotion }: Scene
               opacity: spinning ? 0.65 : 1,
             }}
           >
-            {result ? "Phir se ghumao" : "Wheel ghumao"}
+            {result ? "Spin again" : "Spin the wheel"}
           </button>
           {result ? (
             <button
@@ -151,7 +151,7 @@ export function PromiseWheelScene({ gift, next, markDone, reducedMotion }: Scene
                 cursor: "pointer",
               }}
             >
-              Reply bhejo
+              Send a reply
             </button>
           ) : null}
         </div>

@@ -108,17 +108,6 @@ export const SCENE_REGISTRY: SceneDef[] = [
     ),
   },
   {
-    id: "finale",
-    bg: "blush",
-    displayName: "Happy birthday",
-    isAvailable: () => true,
-    Component: dynamic(
-      () =>
-        import("./scenes/FinaleScene").then((m) => m.FinaleScene),
-      { ssr: false }
-    ),
-  },
-  {
     id: "wheel",
     bg: "butter",
     displayName: "Promise wheel",
@@ -135,6 +124,17 @@ export const SCENE_REGISTRY: SceneDef[] = [
     isAvailable: () => true,
     Component: dynamic(
       () => import("./scenes/ReplyScene").then((m) => m.ReplyScene),
+      { ssr: false }
+    ),
+  },
+  {
+    id: "finale",
+    bg: "blush",
+    displayName: "Happy birthday",
+    isAvailable: () => true,
+    Component: dynamic(
+      () =>
+        import("./scenes/FinaleScene").then((m) => m.FinaleScene),
       { ssr: false }
     ),
   },

@@ -108,6 +108,29 @@ const CSS = `
 .s5-block {
   margin-top: 32px;
 }
+.s5-activities {
+  margin-top: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.s5-field .s5-label {
+  margin: 0 0 12px;
+}
+.s5-activity-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  padding: 16px 18px;
+  line-height: 1.55;
+}
+.s5-field .s5-note {
+  margin-top: 12px;
+}
+.s5-draft-block {
+  margin-top: 44px;
+}
 .s5-switch {
   display: flex;
   gap: 16px;
@@ -877,17 +900,17 @@ export function Step5Seal({ onBack }: Step5Props) {
           </div>
           {sealed.live && (
             <div className="s5-block">
-              <p className="s5-label">Recipient ke replies</p>
+              <p className="s5-label">Replies from the recipient</p>
               <button
                 type="button"
                 className="studio-ghost-btn"
                 onClick={loadReplies}
                 disabled={repliesLoading}
               >
-                {repliesLoading ? "Load ho raha hai…" : "Replies dekho"}
+                {repliesLoading ? "Loading…" : "View replies"}
               </button>
               {replies !== null && replies.length === 0 && (
-                <p className="s5-note">Abhi tak koi reply nahi aaya.</p>
+                <p className="s5-note">No replies yet.</p>
               )}
               {replies?.map((r) => (
                 <div key={r.id} className="s5-note" style={{ marginTop: "10px" }}>
@@ -961,33 +984,35 @@ export function Step5Seal({ onBack }: Step5Props) {
         )}
 
         {/* Film activities (optional) */}
-        <div className="s5-block">
-          <FieldLabel htmlFor="s5-secret" label="Scratch secret message (optional)" className="s5-label" />
-          <textarea
-            id="s5-secret"
-            className="studio-input"
-            rows={2}
-            maxLength={240}
-            value={draft.secretMessage}
-            placeholder="Letter se pehle scratch karke khulega. Khali chhoda to ek pyaara default message jayega."
-            onChange={(e) => dispatch({ type: "SET_SECRET_MESSAGE", text: e.target.value })}
-            style={{ width: "100%", boxSizing: "border-box", resize: "vertical" }}
-          />
-          <FieldLabel htmlFor="s5-promises" label="Promise wheel options (optional, ek line mein ek promise)" className="s5-label" />
-          <textarea
-            id="s5-promises"
-            className="studio-input"
-            rows={4}
-            value={draft.promiseOptions}
-            placeholder={"Ek lambi hug\nChai meri taraf se\nMovie night saath mein"}
-            onChange={(e) => dispatch({ type: "SET_PROMISE_OPTIONS", text: e.target.value })}
-            style={{ width: "100%", boxSizing: "border-box", resize: "vertical" }}
-          />
-          <p className="s5-note">Khali chhoda to ready-made promises use honge. Zyada se zyada 6.</p>
+        <div className="s5-activities">
+          <div className="s5-field">
+            <FieldLabel htmlFor="s5-secret" label="Scratch secret message" className="s5-label" />
+            <textarea
+              id="s5-secret"
+              className="studio-input s5-activity-input"
+              rows={3}
+              maxLength={240}
+              value={draft.secretMessage}
+              placeholder="This opens with a scratch card before your letter. Leave it blank and a sweet default message will be used."
+              onChange={(e) => dispatch({ type: "SET_SECRET_MESSAGE", text: e.target.value })}
+            />
+          </div>
+          <div className="s5-field">
+            <FieldLabel htmlFor="s5-promises" label="Promise wheel options" className="s5-label" />
+            <textarea
+              id="s5-promises"
+              className="studio-input s5-activity-input"
+              rows={4}
+              value={draft.promiseOptions}
+              placeholder={"A long hug\nTea, on me\nA movie night together"}
+              onChange={(e) => dispatch({ type: "SET_PROMISE_OPTIONS", text: e.target.value })}
+            />
+            <p className="s5-note">One promise per line, up to 6. Leave it blank to use ready-made promises.</p>
+          </div>
         </div>
 
         {/* Help me find the words */}
-        <div className="s5-block">
+        <div className="s5-block s5-draft-block">
           {tier.ai ? (
             <>
               <div className="s5-row">

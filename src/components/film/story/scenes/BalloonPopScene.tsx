@@ -39,7 +39,7 @@ export function BalloonPopScene({ gift, next, markDone, reducedMotion }: ScenePr
   };
 
   return (
-    <SceneFrame kicker="Tap to pop" title="Har balloon mein ek yaad hai">
+    <SceneFrame kicker="Tap to pop" title="Every balloon holds a memory">
       <style>{CSS}</style>
       <div
         style={{
@@ -167,8 +167,8 @@ export function BalloonPopScene({ gift, next, markDone, reducedMotion }: ScenePr
         }}
       >
         {allPopped
-          ? "Saari yaadein khul gayi!"
-          : `${popped.size} / ${photos.length} balloons phode`}
+          ? "All the memories are open!"
+          : `${popped.size} / ${photos.length} balloons popped`}
       </p>
       {allPopped ? (
         <div style={{ textAlign: "center", marginTop: 10 }}>
@@ -186,7 +186,7 @@ export function BalloonPopScene({ gift, next, markDone, reducedMotion }: ScenePr
               cursor: "pointer",
             }}
           >
-            Aage badho
+            Continue
           </button>
         </div>
       ) : null}
