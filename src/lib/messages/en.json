@@ -292,6 +292,7 @@
       "phonePlaceholder": "98765 43210…",
       "emailLabel": "Your email address",
       "emailPlaceholder": "you@example.com…",
+      "emailHint": "Optional — we'll email you here when they reply to your film.",
       "summaryTitle": "Your gift",
       "summaryFor": "For",
       "summaryPlan": "Plan",

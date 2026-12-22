@@ -108,6 +108,29 @@ const CSS = `
 .s5-block {
   margin-top: 32px;
 }
+.s5-activities {
+  margin-top: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.s5-field .s5-label {
+  margin: 0 0 12px;
+}
+.s5-activity-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  padding: 16px 18px;
+  line-height: 1.55;
+}
+.s5-field .s5-note {
+  margin-top: 12px;
+}
+.s5-draft-block {
+  margin-top: 44px;
+}
 .s5-switch {
   display: flex;
   gap: 16px;
@@ -537,6 +560,8 @@ export function Step5Seal({ onBack }: Step5Props) {
       showNameInPreview: draft.showNameInPreview,
       creatorPhone: draft.creatorPhone.trim(),
       creatorEmail: draft.creatorEmail.trim(),
+      secretMessage: draft.secretMessage.trim(),
+      promiseOptions: draft.promiseOptions,
     };
 
     try {
@@ -747,6 +772,32 @@ export function Step5Seal({ onBack }: Step5Props) {
     setCheckingStatus(false);
   }
 
+  const [replies, setReplies] = useState<Array<{
+    id: string;
+    emoji: string | null;
+    message: string | null;
+    voiceUrl: string | null;
+  }> | null>(null);
+  const [repliesLoading, setRepliesLoading] = useState(false);
+
+  async function loadReplies() {
+    if (!sealed) return;
+    setRepliesLoading(true);
+    try {
+      const res = await fetch(`/api/gifts/${encodeURIComponent(sealed.slug)}/reply`, {
+        headers: { "x-edit-token": sealed.editToken },
+      });
+      const data = (await res.json().catch(() => null)) as {
+        replies?: Array<{ id: string; emoji: string | null; message: string | null; voiceUrl: string | null }>;
+      } | null;
+      setReplies(data?.replies ?? []);
+    } catch {
+      setReplies([]);
+    } finally {
+      setRepliesLoading(false);
+    }
+  }
+
   async function copyLink() {
     if (!sealed) return;
     try {
@@ -847,6 +898,32 @@ export function Step5Seal({ onBack }: Step5Props) {
               )}
             </div>
           </div>
+          {sealed.live && (
+            <div className="s5-block">
+              <p className="s5-label">Replies from the recipient</p>
+              <button
+                type="button"
+                className="studio-ghost-btn"
+                onClick={loadReplies}
+                disabled={repliesLoading}
+              >
+                {repliesLoading ? "Loading…" : "View replies"}
+              </button>
+              {replies !== null && replies.length === 0 && (
+                <p className="s5-note">No replies yet.</p>
+              )}
+              {replies?.map((r) => (
+                <div key={r.id} className="s5-note" style={{ marginTop: "10px" }}>
+                  {r.emoji ? <span style={{ fontSize: "1.2rem" }}>{r.emoji} </span> : null}
+                  {r.message}
+                  {r.voiceUrl ? (
+                    // eslint-disable-next-line jsx-a11y/media-has-caption
+                    <audio src={r.voiceUrl} controls style={{ display: "block", marginTop: "6px", height: "36px" }} />
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          )}
           {!sealed.live && !checkingStatus && !payUnconfirmed && (
             <div className="s5-block">
               <button
@@ -906,8 +983,36 @@ export function Step5Seal({ onBack }: Step5Props) {
           </p>
         )}
 
+        {/* Film activities (optional) */}
+        <div className="s5-activities">
+          <div className="s5-field">
+            <FieldLabel htmlFor="s5-secret" label="Scratch secret message" className="s5-label" />
+            <textarea
+              id="s5-secret"
+              className="studio-input s5-activity-input"
+              rows={3}
+              maxLength={240}
+              value={draft.secretMessage}
+              placeholder="This opens with a scratch card before your letter. Leave it blank and a sweet default message will be used."
+              onChange={(e) => dispatch({ type: "SET_SECRET_MESSAGE", text: e.target.value })}
+            />
+          </div>
+          <div className="s5-field">
+            <FieldLabel htmlFor="s5-promises" label="Promise wheel options" className="s5-label" />
+            <textarea
+              id="s5-promises"
+              className="studio-input s5-activity-input"
+              rows={4}
+              value={draft.promiseOptions}
+              placeholder={"A long hug\nTea, on me\nA movie night together"}
+              onChange={(e) => dispatch({ type: "SET_PROMISE_OPTIONS", text: e.target.value })}
+            />
+            <p className="s5-note">One promise per line, up to 6. Leave it blank to use ready-made promises.</p>
+          </div>
+        </div>
+
         {/* Help me find the words */}
-        <div className="s5-block">
+        <div className="s5-block s5-draft-block">
           {tier.ai ? (
             <>
               <div className="s5-row">
@@ -1110,9 +1215,13 @@ export function Step5Seal({ onBack }: Step5Props) {
               aria-invalid={touched && !!errors.creatorEmail ? "true" : undefined}
               aria-describedby={touched && errors.creatorEmail ? "s5-email-error" : undefined}
             />
-            {touched && errors.creatorEmail && (
+            {touched && errors.creatorEmail ? (
               <p id="s5-email-error" role="alert" className="step-error">
                 {errors.creatorEmail}
+              </p>
+            ) : (
+              <p className="s5-note" style={{ marginTop: "6px" }}>
+                {t.emailHint}
               </p>
             )}
           </div>

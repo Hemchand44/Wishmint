@@ -145,6 +145,11 @@ function isoDate(v: unknown): Date | null | undefined {
     return Number.isNaN(d.getTime()) ? undefined : d;
 }
 
+function isMissingColumn(e: unknown): boolean {
+    const code = (e as { code?: string } | null)?.code;
+    return code === "P2021" || code === "P2022";
+}
+
 function isUniqueViolation(e: unknown): boolean {
     return typeof e === "object" && e !== null && (e as { code?: string }).code === "P2002";
 }
@@ -169,6 +174,8 @@ interface ValidatedGiftFields {
     showNameInPreview: boolean;
     creatorPhone: string;
     creatorEmail: string | null;
+    secretMessage: string;
+    promiseOptions: string;
 }
 
 function parseAndValidateGiftFields(
@@ -253,6 +260,27 @@ function parseAndValidateGiftFields(
     const creatorEmail = normalizeCreatorEmail(body.creatorEmail);
     if (creatorEmail === undefined) return { ok: false, response: bad("Invalid email address") };
 
+    // Optional film-activity fields (scratch secret + promise wheel).
+    const secretMessage = text(body.secretMessage, 240);
+    if (secretMessage === null) {
+        return { ok: false, response: bad("Secret message is too long") };
+    }
+    let promiseList: string[] = [];
+    if (Array.isArray(body.promiseOptions)) {
+        promiseList = body.promiseOptions.filter(
+            (v): v is string => typeof v === "string"
+        );
+    } else if (typeof body.promiseOptions === "string") {
+        promiseList = body.promiseOptions.split(/\r?\n|,/);
+    } else if (body.promiseOptions !== undefined && body.promiseOptions !== null) {
+        return { ok: false, response: bad("Invalid promise options") };
+    }
+    promiseList = promiseList
+        .map((s) => s.trim().slice(0, 40))
+        .filter(Boolean)
+        .slice(0, 6);
+    const promiseOptions = promiseList.length >= 2 ? JSON.stringify(promiseList) : "";
+
     const lang = /[\u0900-\u097F]/.test(`${recipientName}${letter}`) ? "hi" : "en";
 
     return {
@@ -273,6 +301,8 @@ function parseAndValidateGiftFields(
             showNameInPreview,
             creatorPhone,
             creatorEmail,
+            secretMessage,
+            promiseOptions,
         },
     };
 }
@@ -315,17 +345,24 @@ export async function handleCreateGift(request: Request, deps?: GiftRouteDeps) {
         for (let attempt = 0; attempt < 3; attempt++) {
             const slug = makeSlug();
             try {
-                await db.gift.create({
-                    data: {
-                        slug,
-                        editTokenHash,
-                        status: goLive ? "sealed" : "draft",
-                        tier: tierId,
-                        ...validated.data,
-                        sealedAt: goLive ? now : null,
-                        expiresAt,
-                    },
-                });
+                const createData = {
+                    slug,
+                    editTokenHash,
+                    status: goLive ? "sealed" : "draft",
+                    tier: tierId,
+                    ...validated.data,
+                    sealedAt: goLive ? now : null,
+                    expiresAt,
+                };
+                try {
+                    await db.gift.create({ data: createData });
+                } catch (e) {
+                    if (!isMissingColumn(e)) throw e;
+                    // Activity columns not migrated yet — create without them.
+                    const { secretMessage: _s, promiseOptions: _p, ...legacy } = createData;
+                    void _s; void _p;
+                    await db.gift.create({ data: legacy });
+                }
                 return NextResponse.json({ slug, editToken, live: goLive }, { status: 201 });
             } catch (e) {
                 if (isUniqueViolation(e)) continue;
@@ -399,10 +436,17 @@ export async function handleUpdateGift(
         const validated = parseAndValidateGiftFields(body, tier);
         if (!validated.ok) return validated.response;
 
-        await db.gift.update({
-            where: { id: gift.id },
-            data: { ...validated.data },
-        });
+        try {
+            await db.gift.update({
+                where: { id: gift.id },
+                data: { ...validated.data },
+            });
+        } catch (e) {
+            if (!isMissingColumn(e)) throw e;
+            const { secretMessage: _s, promiseOptions: _p, ...legacy } = validated.data;
+            void _s; void _p;
+            await db.gift.update({ where: { id: gift.id }, data: legacy });
+        }
 
         return NextResponse.json({ slug: gift.slug, live: false });
     } catch (e) {

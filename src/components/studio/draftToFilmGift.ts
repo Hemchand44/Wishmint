@@ -7,6 +7,10 @@
 import { THEMES } from "@/lib/config/themes";
 import type { DraftState } from "@/lib/studio/draftTypes";
 import type { FilmGift } from "@/lib/gifts";
+import {
+  normalisePromiseOptions,
+  normaliseSecretMessage,
+} from "@/lib/film/activities";
 
 const PLACEHOLDER_NAME = "Someone special";
 
@@ -77,5 +81,7 @@ export function draftToFilmGift(draft: DraftState): FilmGift {
     voiceDurationSeconds,
     letter,
     finaleMessage: `Happy Birthday, ${recipientName}`,
+    secretMessage: normaliseSecretMessage(draft.secretMessage),
+    promiseOptions: normalisePromiseOptions(draft.promiseOptions),
   };
 }

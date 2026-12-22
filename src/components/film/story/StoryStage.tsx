@@ -14,6 +14,7 @@ import { StoryContext } from "./StoryContext";
 import { StoryBackdrop } from "./StoryBackdrop";
 import { SceneDock } from "./SceneDock";
 import { MusicToggle } from "@/components/film/MusicToggle";
+import { AmbientPetals } from "@/components/film/AmbientPetals";
 import type { SceneDef, SceneId, AnyGift } from "./types";
 
 interface StoryStageProps {
@@ -347,6 +348,11 @@ export function StoryStage({
             />
           </div>
         </div>
+
+        {/* Soft petals + sparkles across the whole film (CSS only) */}
+        {!isDemo && (
+          <AmbientPetals active={active} reducedMotion={reducedMotion} />
+        )}
 
         {/* Music toggle — mounted only after the envelope opens; hidden in demo */}
         {safeIndex > 0 && !isDemo && <MusicToggle placement="stage" />}

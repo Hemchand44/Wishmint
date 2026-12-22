@@ -22,6 +22,16 @@ export const SCENE_REGISTRY: SceneDef[] = [
     ),
   },
   {
+    id: "scratch",
+    bg: "butter",
+    displayName: "Secret",
+    isAvailable: () => true,
+    Component: dynamic(
+      () => import("./scenes/ScratchScene").then((m) => m.ScratchScene),
+      { ssr: false }
+    ),
+  },
+  {
     id: "letter",
     bg: "blush",
     displayName: "Letter",
@@ -45,6 +55,17 @@ export const SCENE_REGISTRY: SceneDef[] = [
         import("./scenes/MintsScene").then(
           (m) => m.MintsScene
         ),
+      { ssr: false }
+    ),
+  },
+  {
+    id: "balloons",
+    bg: "rose",
+    displayName: "Balloons",
+    isAvailable: (gift: AnyGift) =>
+      Array.isArray(gift.photos) && gift.photos.length > 0,
+    Component: dynamic(
+      () => import("./scenes/BalloonPopScene").then((m) => m.BalloonPopScene),
       { ssr: false }
     ),
   },
@@ -83,6 +104,26 @@ export const SCENE_REGISTRY: SceneDef[] = [
         import("./scenes/CandlesScene").then(
           (m) => m.CandlesScene
         ),
+      { ssr: false }
+    ),
+  },
+  {
+    id: "wheel",
+    bg: "rose",
+    displayName: "Promise wheel",
+    isAvailable: () => true,
+    Component: dynamic(
+      () => import("./scenes/PromiseWheelScene").then((m) => m.PromiseWheelScene),
+      { ssr: false }
+    ),
+  },
+  {
+    id: "reply",
+    bg: "blush",
+    displayName: "Reply",
+    isAvailable: () => true,
+    Component: dynamic(
+      () => import("./scenes/ReplyScene").then((m) => m.ReplyScene),
       { ssr: false }
     ),
   },

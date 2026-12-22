@@ -10,7 +10,11 @@ export type SceneId =
   | "moments"
   | "voice"
   | "candles"
-  | "finale";
+  | "finale"
+  | "scratch"
+  | "balloons"
+  | "wheel"
+  | "reply";
 
 export type BgId = "blush" | "rose" | "mint" | "butter" | "dusk";
 
