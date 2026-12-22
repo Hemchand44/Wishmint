@@ -60,6 +60,16 @@
         "body": "An envelope. Their name. Photos developing like Polaroids. A letter that writes itself. It feels like something held in both hands."
       }
     },
+    "insideFilm": {
+      "overline": "Inside the film",
+      "heading": "Not just a video. A little world to play in.",
+      "items": [
+        { "icon": "🎈", "title": "Balloon Pop", "body": "Tap the balloons, photos pop out." },
+        { "icon": "💌", "title": "Scratch Secret", "body": "A hidden message under a love note." },
+        { "icon": "🎡", "title": "Promise Wheel", "body": "Spin the wheel, win a promise." },
+        { "icon": "🎙️", "title": "Send a Reply", "body": "They can reply with a voice note." }
+      ]
+    },
     "demo": {
       "overline": "See it unfold",
       "replayLabel": "Watch again"
