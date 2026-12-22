@@ -82,6 +82,19 @@ export const metadata: Metadata = {
     "Create a private long distance birthday surprise film with WishMint. Turn favorite photos, a personal voice note, and heartfelt birthday wishes into an unforgettable private link.",
   keywords: HOMEPAGE_KEYWORDS,
   applicationName: "WishMint",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+      { url: "/icon.png", sizes: "48x48", type: "image/png" },
+      {
+        url: "/brand/wishmint-heart-logo.png",
+        sizes: "1278x1230",
+        type: "image/png",
+      },
+    ],
+    shortcut: [{ url: "/favicon.ico", type: "image/x-icon" }],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   authors: [{ name: "WishMint", url: SITE_URL }],
   creator: "WishMint",
   publisher: "WishMint",
