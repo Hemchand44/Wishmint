@@ -231,6 +231,22 @@ export function validateCreatorEmail(val: unknown): string | null {
   return null;
 }
 
+/**
+ * Validates creator email as REQUIRED — Studio UI only (Step 5 seal).
+ * The server keeps using validateCreatorEmail (optional) so existing
+ * drafts/films without an email never break.
+ */
+export function validateCreatorEmailRequired(val: unknown): string | null {
+  const normalized = normalizeCreatorEmail(val);
+  if (normalized === null) {
+    return v.emailRequired || "Please enter your email address so we can notify you when they reply.";
+  }
+  if (normalized === undefined) {
+    return v.emailInvalid || "Please enter a valid email address.";
+  }
+  return null;
+}
+
 /** Step 1 validation */
 export function validateStep1(data: {
   recipientName?: string;
@@ -302,7 +318,7 @@ export function validateStep5(data: {
   const phoneErr = validateCreatorPhone(data.creatorPhone);
   if (phoneErr) errors.creatorPhone = phoneErr;
 
-  const emailErr = validateCreatorEmail(data.creatorEmail);
+  const emailErr = validateCreatorEmailRequired(data.creatorEmail);
   if (emailErr) errors.creatorEmail = emailErr;
 
   return errors;
