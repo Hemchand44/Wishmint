@@ -35,6 +35,8 @@ export type DraftAction =
   | { type: "SET_VOICE_NOTE"; voiceNote: DraftVoiceNote | null }
   | { type: "SET_THEME"; themeId: ThemeId }
   | { type: "SET_LETTER"; text: string }
+  | { type: "SET_SECRET_MESSAGE"; text: string }
+  | { type: "SET_PROMISE_OPTIONS"; text: string }
   | { type: "INCREMENT_AI_REGEN" }
   | { type: "SET_SCHEDULED_DATE"; date: string | null }
   | { type: "SET_SHOW_NAME_IN_PREVIEW"; show: boolean }
@@ -120,6 +122,10 @@ export function draftReducer(state: DraftState, action: DraftAction): DraftState
       return { ...state, themeId: action.themeId };
     case "SET_LETTER":
       return { ...state, letter: action.text };
+    case "SET_SECRET_MESSAGE":
+      return { ...state, secretMessage: action.text };
+    case "SET_PROMISE_OPTIONS":
+      return { ...state, promiseOptions: action.text };
     case "INCREMENT_AI_REGEN":
       return { ...state, aiRegenerationsUsed: state.aiRegenerationsUsed + 1 };
     case "SET_SCHEDULED_DATE":

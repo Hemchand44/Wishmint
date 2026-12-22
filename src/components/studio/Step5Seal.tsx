@@ -537,6 +537,8 @@ export function Step5Seal({ onBack }: Step5Props) {
       showNameInPreview: draft.showNameInPreview,
       creatorPhone: draft.creatorPhone.trim(),
       creatorEmail: draft.creatorEmail.trim(),
+      secretMessage: draft.secretMessage.trim(),
+      promiseOptions: draft.promiseOptions,
     };
 
     try {
@@ -747,6 +749,32 @@ export function Step5Seal({ onBack }: Step5Props) {
     setCheckingStatus(false);
   }
 
+  const [replies, setReplies] = useState<Array<{
+    id: string;
+    emoji: string | null;
+    message: string | null;
+    voiceUrl: string | null;
+  }> | null>(null);
+  const [repliesLoading, setRepliesLoading] = useState(false);
+
+  async function loadReplies() {
+    if (!sealed) return;
+    setRepliesLoading(true);
+    try {
+      const res = await fetch(`/api/gifts/${encodeURIComponent(sealed.slug)}/reply`, {
+        headers: { "x-edit-token": sealed.editToken },
+      });
+      const data = (await res.json().catch(() => null)) as {
+        replies?: Array<{ id: string; emoji: string | null; message: string | null; voiceUrl: string | null }>;
+      } | null;
+      setReplies(data?.replies ?? []);
+    } catch {
+      setReplies([]);
+    } finally {
+      setRepliesLoading(false);
+    }
+  }
+
   async function copyLink() {
     if (!sealed) return;
     try {
@@ -847,6 +875,32 @@ export function Step5Seal({ onBack }: Step5Props) {
               )}
             </div>
           </div>
+          {sealed.live && (
+            <div className="s5-block">
+              <p className="s5-label">Recipient ke replies</p>
+              <button
+                type="button"
+                className="studio-ghost-btn"
+                onClick={loadReplies}
+                disabled={repliesLoading}
+              >
+                {repliesLoading ? "Load ho raha hai…" : "Replies dekho"}
+              </button>
+              {replies !== null && replies.length === 0 && (
+                <p className="s5-note">Abhi tak koi reply nahi aaya.</p>
+              )}
+              {replies?.map((r) => (
+                <div key={r.id} className="s5-note" style={{ marginTop: "10px" }}>
+                  {r.emoji ? <span style={{ fontSize: "1.2rem" }}>{r.emoji} </span> : null}
+                  {r.message}
+                  {r.voiceUrl ? (
+                    // eslint-disable-next-line jsx-a11y/media-has-caption
+                    <audio src={r.voiceUrl} controls style={{ display: "block", marginTop: "6px", height: "36px" }} />
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          )}
           {!sealed.live && !checkingStatus && !payUnconfirmed && (
             <div className="s5-block">
               <button
@@ -905,6 +959,32 @@ export function Step5Seal({ onBack }: Step5Props) {
             {errors.letter}
           </p>
         )}
+
+        {/* Film activities (optional) */}
+        <div className="s5-block">
+          <FieldLabel htmlFor="s5-secret" label="Scratch secret message (optional)" className="s5-label" />
+          <textarea
+            id="s5-secret"
+            className="studio-input"
+            rows={2}
+            maxLength={240}
+            value={draft.secretMessage}
+            placeholder="Letter se pehle scratch karke khulega. Khali chhoda to ek pyaara default message jayega."
+            onChange={(e) => dispatch({ type: "SET_SECRET_MESSAGE", text: e.target.value })}
+            style={{ width: "100%", boxSizing: "border-box", resize: "vertical" }}
+          />
+          <FieldLabel htmlFor="s5-promises" label="Promise wheel options (optional, ek line mein ek promise)" className="s5-label" />
+          <textarea
+            id="s5-promises"
+            className="studio-input"
+            rows={4}
+            value={draft.promiseOptions}
+            placeholder={"Ek lambi hug\nChai meri taraf se\nMovie night saath mein"}
+            onChange={(e) => dispatch({ type: "SET_PROMISE_OPTIONS", text: e.target.value })}
+            style={{ width: "100%", boxSizing: "border-box", resize: "vertical" }}
+          />
+          <p className="s5-note">Khali chhoda to ready-made promises use honge. Zyada se zyada 6.</p>
+        </div>
 
         {/* Help me find the words */}
         <div className="s5-block">

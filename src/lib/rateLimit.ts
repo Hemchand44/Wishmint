@@ -27,6 +27,8 @@ export const RATE_LIMITS = {
     paymentsStatusGift: { scope: "payments:status:gift", limit: 30, windowMs: TEN_MINUTES_MS },
     paymentsVerifyIp: { scope: "payments:verify:ip", limit: 20, windowMs: TEN_MINUTES_MS },
     paymentsVerifyOrder: { scope: "payments:verify:order", limit: 10, windowMs: TEN_MINUTES_MS },
+    replyIp: { scope: "reply:ip", limit: 5, windowMs: TEN_MINUTES_MS },
+    replyGift: { scope: "reply:gift", limit: 10, windowMs: TWENTY_FOUR_HOURS_MS },
 } as const satisfies Record<string, RateLimitRule>;
 
 export interface RateLimitStore {

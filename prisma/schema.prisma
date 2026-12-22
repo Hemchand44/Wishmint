@@ -32,6 +32,8 @@ model Gift {
 
   theme                String    @default("warm-letters")
   letter               String    @default("")
+  secretMessage        String    @default("")  // scratch-card secret (empty = default text)
+  promiseOptions       String    @default("")  // JSON array of wheel options (empty = defaults)
   lang                 String    @default("en")
   aiRegenerationsUsed  Int       @default(0)
   scheduledFor         DateTime? @db.Date
@@ -58,6 +60,7 @@ model Gift {
   photos               Photo[]
   payments             Payment[]
   reviews              Review[]
+  replies              GiftReply[]
 
   @@index([status])
   @@index([creatorPhone])
@@ -131,4 +134,16 @@ model RateLimit {
   updatedAt DateTime @updatedAt
 
   @@index([resetAt])
+}
+model GiftReply {
+  id                   String   @id @default(cuid())
+  giftId               String
+  gift                 Gift     @relation(fields: [giftId], references: [id], onDelete: Cascade)
+  emoji                String?
+  message              String?  @db.Text
+  voicePublicId        String?  // Cloudinary public_id under birthday-film/gifts/<giftId>/replies/
+  voiceDurationSeconds Int?
+  createdAt            DateTime @default(now())
+
+  @@index([giftId, createdAt])
 }

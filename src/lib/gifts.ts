@@ -2,6 +2,10 @@ import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { giftAarav, type MockGift } from "@/lib/mock/gift-aarav";
 import { THEMES, type ThemeId } from "@/lib/config/themes";
+import {
+    normalisePromiseOptions,
+    normaliseSecretMessage,
+} from "@/lib/film/activities";
 
 export type FilmGift = MockGift;
 
@@ -80,7 +84,24 @@ export async function isGiftAccessibleBySlug(slug: string): Promise<boolean> {
 export async function getGiftBySlug(slug: string): Promise<GiftStatusResult | null> {
     const row = await prisma.gift.findUnique({
         where: { slug },
-        include: { photos: { orderBy: { position: "asc" } } },
+        select: {
+            id: true,
+            recipientName: true,
+            relationship: true,
+            tone: true,
+            memory1: true,
+            memory2: true,
+            memory3: true,
+            theme: true,
+            letter: true,
+            lang: true,
+            scheduledFor: true,
+            voicePublicId: true,
+            voiceDurationSeconds: true,
+            status: true,
+            expiresAt: true,
+            photos: { orderBy: { position: "asc" } },
+        },
     });
     if (!row || !isLive(row)) {
         const demo = getStaticDemoGift(slug);
@@ -119,6 +140,21 @@ export async function getGiftBySlug(slug: string): Promise<GiftStatusResult | nu
         }
     }
 
+    let secretMessage = normaliseSecretMessage(undefined);
+    let promiseOptions = normalisePromiseOptions(undefined);
+    try {
+        const activity = await prisma.gift.findUnique({
+            where: { slug },
+            select: { secretMessage: true, promiseOptions: true },
+        });
+        if (activity) {
+            secretMessage = normaliseSecretMessage(activity.secretMessage);
+            promiseOptions = normalisePromiseOptions(activity.promiseOptions);
+        }
+    } catch {
+        // Columns not migrated yet — defaults above keep the film working.
+    }
+
     const theme = asTheme(row.theme);
     const tiltMax = THEMES[theme].tiltMax;
 
@@ -151,6 +187,9 @@ export async function getGiftBySlug(slug: string): Promise<GiftStatusResult | nu
             letter: row.letter,
             lang: row.lang === "hi" ? "hi" : "en",
             finaleMessage: `Happy Birthday, ${row.recipientName}`,
+            slug,
+            secretMessage,
+            promiseOptions,
         },
     };
 }

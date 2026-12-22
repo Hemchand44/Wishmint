@@ -32,6 +32,10 @@ export interface MockGift {
   lang: "en" | "hi";
   finaleMessage: string;
   memories?: string[];
+  /** Private slug (public films only) — used by the reply scene. */
+  slug?: string;
+  secretMessage?: string;
+  promiseOptions?: string[];
 }
 
 export const giftAarav: MockGift = {
@@ -77,6 +81,16 @@ Here's to another year of you being completely, unapologetically yourself.
 Happy birthday, you absolute legend.`,
   lang: "en",
   finaleMessage: "Happy Birthday, Aarav",
+  secretMessage:
+    "Secret ye hai — agla Coorg trip meri taraf se, pakka wala promise.",
+  promiseOptions: [
+    "Ek lambi hug",
+    "Chai meri taraf se",
+    "Coorg trip phir se",
+    "Movie night saath mein",
+    "Tumhari favourite mithaas",
+    "Agla plan tum choose karoge",
+  ],
   memories: [
     "That midnight road trip when the GPS sent us into a tea estate.",
     "How you never hesitate to show up whenever anyone needs you.",

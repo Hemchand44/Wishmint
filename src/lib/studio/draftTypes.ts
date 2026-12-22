@@ -49,6 +49,8 @@ export interface DraftState {
 
   // Step 5 — letter & creator contact
   letter: string;
+  secretMessage: string;
+  promiseOptions: string; // one promise per line, optional
   aiRegenerationsUsed: number;
   scheduledDate: string | null; // ISO date or null
   showNameInPreview: boolean;
@@ -72,6 +74,8 @@ export const EMPTY_DRAFT: DraftState = {
   voiceNote: null,
   themeId: "warm-letters",
   letter: "",
+  secretMessage: "",
+  promiseOptions: "",
   aiRegenerationsUsed: 0,
   scheduledDate: null,
   showNameInPreview: true,
@@ -105,6 +109,8 @@ export function fromPersistedDraft(p: PersistedDraft): DraftState {
     ...rest,
     creatorPhone: typeof rest.creatorPhone === "string" ? rest.creatorPhone : "",
     creatorEmail: typeof rest.creatorEmail === "string" ? rest.creatorEmail : "",
+    secretMessage: typeof rest.secretMessage === "string" ? rest.secretMessage : "",
+    promiseOptions: typeof rest.promiseOptions === "string" ? rest.promiseOptions : "",
     photos: [],
     voiceNote: null,
     coverPhoto: null,
