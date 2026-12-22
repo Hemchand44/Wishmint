@@ -70,47 +70,6 @@ export function PromiseWheelScene({ gift, next, markDone, reducedMotion }: Scene
           overflow: "hidden",
         }}
       >
-        {/* Decorative teddies in the bottom corners */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/decor/teddy.svg"
-          alt=""
-          aria-hidden="true"
-          width={84}
-          height={84}
-          loading="lazy"
-          decoding="async"
-          style={{
-            position: "absolute",
-            left: 4,
-            bottom: 2,
-            width: 84,
-            height: "auto",
-            pointerEvents: "none",
-            userSelect: "none",
-          }}
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/decor/teddy.svg"
-          alt=""
-          aria-hidden="true"
-          width={84}
-          height={84}
-          loading="lazy"
-          decoding="async"
-          style={{
-            position: "absolute",
-            right: 4,
-            bottom: 2,
-            width: 84,
-            height: "auto",
-            transform: "scaleX(-1)",
-            pointerEvents: "none",
-            userSelect: "none",
-          }}
-        />
-
         <div
           style={{
             position: "relative",
@@ -135,13 +94,14 @@ export function PromiseWheelScene({ gift, next, markDone, reducedMotion }: Scene
               marginBottom: -10,
             }}
           />
+          <div style={{ position: "relative", width: "min(78vw, 300px)", height: "min(78vw, 300px)" }}>
           <div
             role="img"
             aria-label={`Promise wheel with options: ${options.join(", ")}`}
             style={{
               position: "relative",
-              width: "min(78vw, 300px)",
-              height: "min(78vw, 300px)",
+              width: "100%",
+              height: "100%",
               transform: `rotate(${rotation}deg)`,
               transition: spinning
                 ? "transform 3400ms cubic-bezier(.12,.8,.08,1)"
@@ -168,35 +128,51 @@ export function PromiseWheelScene({ gift, next, markDone, reducedMotion }: Scene
                 userSelect: "none",
               }}
             />
-            {segmentLabels.map((label, i) => (
-              <span
-                key={i}
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  left: "50%",
-                  top: "50%",
-                  width: "36%",
-                  marginTop: -14,
-                  transformOrigin: "0 50%",
-                  // Segment centres sit at i*60deg clockwise from the top;
-                  // CSS rotate(0) points right, hence the -90deg offset.
-                  transform: `rotate(${i * SEG - 90}deg) translateX(34%)`,
-                  fontSize: 11,
-                  lineHeight: 1.25,
-                  fontWeight: 700,
-                  fontFamily: "var(--font-ui, sans-serif)",
-                  color: i % 2 === 0 ? "#FFFFFF" : "#C2185B",
-                  textShadow:
-                    i % 2 === 0
-                      ? "0 1px 3px rgba(140,10,70,.55)"
-                      : "0 1px 2px rgba(255,255,255,.8)",
-                  textAlign: "center",
-                }}
-              >
-                {label}
-              </span>
-            ))}
+            {segmentLabels.map((label, i) => {
+              // Segment centre angle, clockwise from the top.
+              const angle = i * SEG;
+              const rad = (angle * Math.PI) / 180;
+              // Label centre sits 30% of the wheel width from the hub,
+              // midway between hub and rim, inside its own segment.
+              const cx = 50 + 30 * Math.sin(rad);
+              const cy = 50 - 30 * Math.cos(rad);
+              // Tangential text (along the rim), flipped on the left/bottom
+              // half so no label is ever upside down.
+              let tilt = angle;
+              if (tilt > 90 && tilt < 270) tilt -= 180;
+              const onPink = i % 2 === 0;
+              return (
+                <span
+                  key={i}
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    left: `${cx}%`,
+                    top: `${cy}%`,
+                    width: "27%",
+                    transform: `translate(-50%, -50%) rotate(${tilt}deg)`,
+                    display: "-webkit-box",
+                    WebkitBoxOrient: "vertical",
+                    WebkitLineClamp: 2,
+                    overflow: "hidden",
+                    overflowWrap: "break-word",
+                    fontSize: 12.5,
+                    lineHeight: 1.15,
+                    fontWeight: 800,
+                    letterSpacing: 0.2,
+                    fontFamily: "var(--font-ui, sans-serif)",
+                    color: onPink ? "#FFFFFF" : "#AD1457",
+                    textShadow: onPink
+                      ? "0 1px 3px rgba(120,5,55,.65), 0 0 2px rgba(120,5,55,.45)"
+                      : "0 1px 2px rgba(255,255,255,.9)",
+                    textAlign: "center",
+                    pointerEvents: "none",
+                  }}
+                >
+                  {label}
+                </span>
+              );
+            })}
             <span
               aria-hidden="true"
               style={{
@@ -220,12 +196,56 @@ export function PromiseWheelScene({ gift, next, markDone, reducedMotion }: Scene
               ♥
             </span>
           </div>
+          {/* Teddies sitting at the wheel's bottom corners */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/decor/teddy.svg"
+            alt=""
+            aria-hidden="true"
+            width={72}
+            height={72}
+            loading="lazy"
+            decoding="async"
+            style={{
+              position: "absolute",
+              left: -16,
+              bottom: -18,
+              width: 72,
+              height: "auto",
+              zIndex: 4,
+              pointerEvents: "none",
+              userSelect: "none",
+            }}
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/decor/teddy.svg"
+            alt=""
+            aria-hidden="true"
+            width={72}
+            height={72}
+            loading="lazy"
+            decoding="async"
+            style={{
+              position: "absolute",
+              right: -16,
+              bottom: -18,
+              width: 72,
+              height: "auto",
+              transform: "scaleX(-1)",
+              zIndex: 4,
+              pointerEvents: "none",
+              userSelect: "none",
+            }}
+          />
+          </div>
+
 
           <p
             aria-live="polite"
             style={{
               minHeight: 28,
-              marginTop: 18,
+              marginTop: 30,
               textAlign: "center",
               fontFamily: "var(--font-heading, serif)",
               fontSize: "1.2rem",
