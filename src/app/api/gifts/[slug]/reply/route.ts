@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import {
@@ -13,6 +13,7 @@ import {
   extractClientIp,
   rateLimitExceededResponse,
 } from "@/lib/rateLimit";
+import { sendReplyNotificationEmail } from "@/lib/email";
 
 // Recipient reply: emoji / short message / voice note (max 60s, ~1.5MB).
 // Recipient is unauthenticated but must know the unguessable private slug.
@@ -41,6 +42,8 @@ async function findLiveGift(slug: string) {
       expiresAt: true,
       scheduledFor: true,
       editTokenHash: true,
+      creatorEmail: true,
+      recipientName: true,
     },
   });
   if (!gift || gift.status !== "sealed") return null;
@@ -187,6 +190,35 @@ export async function POST(
         return bad("Reply feature is being set up, please try later", 503);
       }
       throw e;
+    }
+
+    // Notify the sender by email (fire-and-forget; never fail the reply).
+    if (gift.creatorEmail) {
+      const notifyTo = gift.creatorEmail;
+      const recipientName = gift.recipientName;
+      after(async () => {
+        try {
+          const burst = await defaultRateLimiter.consume(
+            RATE_LIMITS.replyNotifyGift,
+            gift.id
+          );
+          if (!burst.allowed) return;
+          const daily = await defaultRateLimiter.consume(
+            RATE_LIMITS.replyNotifyGiftDaily,
+            gift.id
+          );
+          if (!daily.allowed) return;
+          await sendReplyNotificationEmail({
+            to: notifyTo,
+            recipientName,
+            emoji: emoji || null,
+            message: message || null,
+            hasVoice: Boolean(voicePublicId),
+          });
+        } catch (e) {
+          console.error("Reply notification email failed", e);
+        }
+      });
     }
 
     return NextResponse.json({ ok: true }, { status: 201 });

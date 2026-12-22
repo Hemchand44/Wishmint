@@ -1215,9 +1215,13 @@ export function Step5Seal({ onBack }: Step5Props) {
               aria-invalid={touched && !!errors.creatorEmail ? "true" : undefined}
               aria-describedby={touched && errors.creatorEmail ? "s5-email-error" : undefined}
             />
-            {touched && errors.creatorEmail && (
+            {touched && errors.creatorEmail ? (
               <p id="s5-email-error" role="alert" className="step-error">
                 {errors.creatorEmail}
+              </p>
+            ) : (
+              <p className="s5-note" style={{ marginTop: "6px" }}>
+                {t.emailHint}
               </p>
             )}
           </div>
