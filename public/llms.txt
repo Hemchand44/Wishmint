@@ -4,7 +4,7 @@
 
 ## Canonical Product Facts
 - Pricing: ₹49 INR one-time launch price (regularly ₹99 INR); no subscriptions.
-- Included in every film: Up to 25 photos with Polaroid developing animation, all 4 themes, a browser-recorded voice note (up to 2 minutes), a self-typing letter with optional AI letter drafting (up to 3 drafts), scheduled birthday unlock, and a downloadable keepsake.
+- Included in every film: Up to 25 photos with Polaroid developing animation, all 4 themes, a browser-recorded voice note (up to 2 minutes), a self-typing letter with optional AI letter drafting (up to 3 drafts), scheduled birthday unlock, interactive moments (balloon-pop photos, a scratch-off secret message, a promise wheel, and a recipient reply with emoji, message or voice note), and a downloadable keepsake.
 - Link Validity & Privacy: Private, unlisted URL active for 365 days from sealing; no app download or recipient account required; gift pages use `noindex, nofollow` and `X-Robots-Tag: noindex, nofollow`.
 - Support & Official Channels: support@wishmint.in (24–48 business hours), https://www.instagram.com/thewishmint, https://www.youtube.com/@thewishmint
 

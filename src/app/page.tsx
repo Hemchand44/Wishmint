@@ -6,6 +6,7 @@ import { LandingNav } from "@/components/landing/LandingNav";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { PhotoTrail } from "@/components/landing/PhotoTrail";
 import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
+import { InsideFilmStrip } from "@/components/landing/InsideFilmStrip";
 import { StoryDemoSection } from "@/components/landing/StoryDemoSection";
 import { PricingSection } from "@/components/landing/PricingSection";
 import { ReviewsSection } from "@/components/landing/ReviewsSection";
@@ -186,6 +187,9 @@ export default function LandingPage() {
           <div id="how-it-works">
             <HowItWorksSection />
           </div>
+
+          {/* 2.5 Inside the film — compact activity strip */}
+          <InsideFilmStrip />
 
           {/* 3. Interactive demo — lazy-loaded */}
           <div style={{ position: "relative" }}>
