@@ -1197,7 +1197,7 @@ export function Step5Seal({ onBack }: Step5Props) {
             <FieldLabel
               htmlFor="s5-email"
               label={t.emailLabel}
-              required={false}
+              required={true}
               className="s5-label"
             />
             <input
@@ -1212,6 +1212,7 @@ export function Step5Seal({ onBack }: Step5Props) {
               value={draft.creatorEmail}
               placeholder={t.emailPlaceholder}
               onChange={(e) => dispatch({ type: "SET_CREATOR_EMAIL", email: e.target.value })}
+              aria-required="true"
               aria-invalid={touched && !!errors.creatorEmail ? "true" : undefined}
               aria-describedby={touched && errors.creatorEmail ? "s5-email-error" : undefined}
             />
