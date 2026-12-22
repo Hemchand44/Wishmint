@@ -49,6 +49,12 @@ const MOMENT_COPY: Record<SceneId, { title: string; body: string }> = {
     title: en.landing.storyDemo.finale.title,
     body: en.landing.storyDemo.finale.body,
   },
+  // Activity scenes are not part of the landing demo scroll (DEMO_SCENES),
+  // but the record must cover every SceneId.
+  scratch: { title: "Scratch secret", body: "A hidden message, scratched open before the letter." },
+  balloons: { title: "Balloon pop", body: "Tap balloons to reveal photos inside." },
+  wheel: { title: "Promise wheel", body: "Spin the wheel and land on a promise." },
+  reply: { title: "Reply", body: "They send an emoji, message or voice reply back." },
 };
 
 // ── Mock gift with demo overrides ─────────────────────────────────────────────
