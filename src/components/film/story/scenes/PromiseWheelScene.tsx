@@ -9,6 +9,7 @@ import { useMemo, useRef, useState } from "react";
 import { SceneFrame } from "../SceneFrame";
 import { normalisePromiseOptions } from "@/lib/film/activities";
 import { PROMISE_WHEEL_IMAGE } from "./promiseWheelImage";
+import { PROMISE_WHEEL_TEDDY_IMAGE } from "./promiseWheelTeddyImage";
 import type { SceneProps } from "../types";
 
 // The artwork has exactly six segments: a pink segment centred at the top,
@@ -197,46 +198,27 @@ export function PromiseWheelScene({ gift, next, markDone, reducedMotion }: Scene
               ♥
             </span>
           </div>
-          {/* Teddies sitting at the wheel's bottom corners */}
+          {/* Founder-supplied teddy at the wheel's bottom-left only */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/decor/teddy.svg"
+            src={PROMISE_WHEEL_TEDDY_IMAGE}
             alt=""
             aria-hidden="true"
-            width={72}
-            height={72}
+            width={300}
+            height={446}
             loading="lazy"
             decoding="async"
+            draggable={false}
             style={{
               position: "absolute",
-              left: -16,
-              bottom: -18,
-              width: 72,
+              left: -36,
+              bottom: -24,
+              width: "clamp(100px, 30vw, 118px)",
               height: "auto",
               zIndex: 4,
               pointerEvents: "none",
               userSelect: "none",
-            }}
-          />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/decor/teddy.svg"
-            alt=""
-            aria-hidden="true"
-            width={72}
-            height={72}
-            loading="lazy"
-            decoding="async"
-            style={{
-              position: "absolute",
-              right: -16,
-              bottom: -18,
-              width: 72,
-              height: "auto",
-              transform: "scaleX(-1)",
-              zIndex: 4,
-              pointerEvents: "none",
-              userSelect: "none",
+              filter: "drop-shadow(0 8px 14px rgba(160,20,80,.22))",
             }}
           />
           </div>
