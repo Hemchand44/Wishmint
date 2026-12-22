@@ -109,7 +109,7 @@ export const SCENE_REGISTRY: SceneDef[] = [
   },
   {
     id: "wheel",
-    bg: "butter",
+    bg: "rose",
     displayName: "Promise wheel",
     isAvailable: () => true,
     Component: dynamic(
