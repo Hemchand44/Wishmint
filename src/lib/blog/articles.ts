@@ -7697,7 +7697,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       "long-distance-birthday-surprise-ideas",
       "how-to-make-personalized-birthday-video"
     ]
-  },,
+  },
   {
     "slug": "birthday-surprise-ideas-for-wife",
     "title": "Birthday Surprise Ideas for Your Wife That Feel Personal, Not Last-Minute",
