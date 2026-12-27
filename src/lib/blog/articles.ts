@@ -7709,10 +7709,10 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     "updatedAt": "2026-12-27",
     "readingTime": "6 min read",
     "featuredImage": {
-      "src": "/images/story/Vintage-Photo-Booth.webp",
+      "src": "/blog-images/birthday-surprise-ideas-for-wife.webp",
       "alt": "Romantic birthday surprise for a wife with shared photo memories and warm light",
-      "width": 720,
-      "height": 480
+      "width": 1200,
+      "height": 800
     },
     "primaryKeyword": "Birthday surprise ideas for wife",
     "secondaryKeywords": [
