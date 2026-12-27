@@ -377,6 +377,38 @@ export function LandingFooter() {
                     Blog
                   </Link>
                 </li>
+                <li>
+                  <Link
+                    href="/long-distance-birthday-surprise"
+                    className="footer-nav-link"
+                  >
+                    Long distance birthday surprise
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/birthday-surprise-for-girlfriend"
+                    className="footer-nav-link"
+                  >
+                    Birthday surprise for girlfriend
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/birthday-surprise-for-boyfriend"
+                    className="footer-nav-link"
+                  >
+                    Birthday surprise for boyfriend
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/birthday-surprise-for-best-friend"
+                    className="footer-nav-link"
+                  >
+                    Birthday surprise for best friend
+                  </Link>
+                </li>
               </ul>
             </div>
 

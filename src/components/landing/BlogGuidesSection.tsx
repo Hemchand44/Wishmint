@@ -253,6 +253,30 @@ export function BlogGuidesSection() {
                 <span className="blog-guides-meta">WishMint guide</span>
               </Link>
             </li>
+            <li>
+              <Link href="/birthday-surprise-for-girlfriend" className="blog-guides-card">
+                <span className="blog-guides-category">For Girlfriend</span>
+                <h3 className="blog-guides-card-title">Birthday Surprise for Girlfriend She Can Play With</h3>
+                <p className="blog-guides-card-excerpt">Balloon-pop photos, a scratch-off secret, a promise wheel and a voice reply back — made from your memories together.</p>
+                <span className="blog-guides-meta">WishMint guide</span>
+              </Link>
+            </li>
+            <li>
+              <Link href="/birthday-surprise-for-boyfriend" className="blog-guides-card">
+                <span className="blog-guides-category">For Boyfriend</span>
+                <h3 className="blog-guides-card-title">Birthday Surprise for Boyfriend He Will Actually Replay</h3>
+                <p className="blog-guides-card-excerpt">Your photos, your voice and a letter in one private interactive film link he opens on his birthday.</p>
+                <span className="blog-guides-meta">WishMint guide</span>
+              </Link>
+            </li>
+            <li>
+              <Link href="/birthday-surprise-for-best-friend" className="blog-guides-card">
+                <span className="blog-guides-category">For Best Friend</span>
+                <h3 className="blog-guides-card-title">Birthday Surprise for Best Friend, Full of Inside Jokes</h3>
+                <p className="blog-guides-card-excerpt">The friendship archive, a secret only they get, and promises worth spinning for — in one private film link.</p>
+                <span className="blog-guides-meta">WishMint guide</span>
+              </Link>
+            </li>
             {articles.map((article) => (
               <li key={article.slug}>
                 <Link
