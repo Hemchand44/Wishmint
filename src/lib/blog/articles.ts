@@ -7697,7 +7697,294 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       "long-distance-birthday-surprise-ideas",
       "how-to-make-personalized-birthday-video"
     ]
-  },
+  },,
+  {
+    "slug": "birthday-surprise-ideas-for-wife",
+    "title": "Birthday Surprise Ideas for Your Wife That Feel Personal, Not Last-Minute",
+    "seoTitle": "Birthday Surprise Ideas for Wife: Personal & Romantic",
+    "metaDescription": "Romantic birthday surprise ideas for your wife: a personal film with your photos, voice note and letter, plus small gestures that make her feel truly seen.",
+    "excerpt": "After years together, a generic gift says very little. These birthday surprise ideas for your wife focus on your shared story — photos, your voice, and words only you could write.",
+    "category": "Romantic Celebrations",
+    "publishedAt": "2026-12-27",
+    "updatedAt": "2026-12-27",
+    "readingTime": "6 min read",
+    "featuredImage": {
+      "src": "/images/story/Vintage-Photo-Booth.webp",
+      "alt": "Romantic birthday surprise for a wife with shared photo memories and warm light",
+      "width": 720,
+      "height": 480
+    },
+    "primaryKeyword": "Birthday surprise ideas for wife",
+    "secondaryKeywords": [
+      "Romantic birthday surprise for wife",
+      "Birthday gift for wife online",
+      "Personalized birthday film for wife",
+      "Birthday surprise for wife at home",
+      "Long-distance birthday surprise for wife"
+    ],
+    "blocks": [
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "The hardest person to surprise is often the one you know best. Your wife has seen your usual moves — the cake, the flowers, the dinner booking. What she has not seen is a surprise built entirely from your story together: the first photo, the trip that went wrong, the joke nobody else understands."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "That is the thread running through every idea below. A birthday surprise for your wife does not need to be expensive or elaborate. It needs to prove one thing: you were paying attention, all year, not just today."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "personal-birthday-film",
+        "text": "1. A Personal Birthday Film Made From Your Story"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Start with the surprise she can keep. A "
+          },
+          {
+            "type": "link",
+            "text": "personalized birthday film",
+            "href": "/studio"
+          },
+          {
+            "type": "text",
+            "text": " turns up to 25 of your photos, a voice note in your own voice (up to two minutes), and a letter into a private digital film she opens from a link. It begins with a wax-sealed envelope with her name on it, unfolds your photos like Polaroids, and ends with birthday candles she can blow out using her phone's microphone."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "What makes it feel made for a wife, not a girlfriend, is the material you choose. Skip the posed selfies. Use the wedding-day candid, the first home, the photo where she is laughing mid-sentence. In the voice note, say the things daily life rarely makes room for. If words are hard, the letter step includes an AI helper that drafts from your points, and our guide on "
+          },
+          {
+            "type": "link",
+            "text": "how to write a heartfelt birthday message",
+            "href": "/blog/how-to-write-heartfelt-birthday-message"
+          },
+          {
+            "type": "text",
+            "text": " will help you make it sound like you."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "The film is interactive, too: she pops balloons to reveal photos, scratches open a secret message only she should read, spins a Promise Wheel that lands on a promise from you, and can reply back with a voice note — you get an email the moment she does. It costs ₹49 at the launch price (regular price ₹99), and the private link stays active for 365 days, so she can reopen it whenever she wants."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "morning-she-does-not-plan",
+        "text": "2. A Morning She Does Not Have to Plan"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Ask most wives what they want and the honest answer is often: one morning where nothing is their job. Breakfast made without being asked, kids or chores handled, chai exactly how she likes it. It costs almost nothing, and because it removes work instead of adding an event, it lands deeper than a grand gesture she has to dress up for."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "memory-trail-at-home",
+        "text": "3. A Memory Trail Around the House"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Print five or six small photos from different years and hide them where her day naturally goes — the mirror, the fridge, her bag, the book she is reading. Write one line on the back of each: what you remember about that day. By evening she has walked through your whole story without leaving home. It pairs beautifully with the film above: the trail builds curiosity, the film is the finale."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "promise-not-just-gift",
+        "text": "4. Give a Promise, Not Just a Gift"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "A gift is opened once; a promise keeps working. Promise her the thing she has mentioned three times and you keep postponing — the weekend trip, the repaired balcony, learning her favourite dish. Write it down, date it, and mean it. The Promise Wheel inside the WishMint film is built for exactly this: she spins, and your promise is what she wins."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "if-you-are-apart",
+        "text": "5. If Work or Distance Keeps You Apart"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Many husbands miss the day itself — a posting in another city, a night shift, a work trip that could not move. Distance is exactly where a digital surprise earns its place: choose the birthday-day unlock option so the film opens on her birthday day, or leave the private link always open and send it when she wakes. Our "
+          },
+          {
+            "type": "link",
+            "text": "long-distance birthday surprise",
+            "href": "/long-distance-birthday-surprise"
+          },
+          {
+            "type": "text",
+            "text": " page walks through how it works, and if you want more ideas for celebrating from afar, see "
+          },
+          {
+            "type": "link",
+            "text": "15 long-distance birthday surprise ideas",
+            "href": "/blog/long-distance-birthday-surprise-ideas"
+          },
+          {
+            "type": "text",
+            "text": "."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "small-things-list",
+        "text": "The Small Things She Will Actually Remember"
+      },
+      {
+        "type": "list",
+        "items": [
+          [
+            {
+              "type": "text",
+              "text": "Saying what you admire about her, specifically, out loud — not just 'happy birthday'."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "text": "Recreating one small ritual from your early days together, even imperfectly."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "text": "Handling the whole day's logistics yourself, including the parts she usually reminds you about."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "text": "A handwritten line somewhere unexpected — her pillow, her lunchbox, the bathroom mirror."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "text": "Ending the day by asking what she wants the next year to look like, and listening."
+            }
+          ]
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Notice what is not on this list: anything that needs a big budget. Wives rarely measure the day in rupees. They measure it in whether they felt known."
+          }
+        ]
+      },
+      {
+        "type": "quote",
+        "text": "The best birthday surprise for your wife is not the biggest one. It is the one only her husband could have made."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "putting-it-together",
+        "text": "Putting It Together in One Evening"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "You do not need a free weekend to pull this off. Pick your photos, record the voice note somewhere quiet, write the letter, and seal the film — most people finish in one sitting. Add the memory trail or the unplanned morning on the day itself, and you have a birthday that feels considered from start to finish. For more romantic angles, our "
+          },
+          {
+            "type": "link",
+            "text": "romantic birthday surprise ideas for your partner",
+            "href": "/blog/romantic-birthday-surprise-ideas-for-partner"
+          },
+          {
+            "type": "text",
+            "text": " go further."
+          }
+        ]
+      },
+      {
+        "type": "cta",
+        "eyebrow": "Make her birthday feel personal this year",
+        "heading": "Create a birthday film from your photos, voice and letter.",
+        "body": "Balloon-pop photos, a scratch-open secret, a Promise Wheel and her voice reply back to you — ₹49 launch price, private link active for 365 days.",
+        "buttonLabel": "Create her surprise",
+        "href": "/studio"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a good birthday surprise for my wife at home?",
+        "answer": "Combine a personal keepsake with an easy day: a birthday film made from your photos and voice, a memory trail of printed photos around the house, and a morning where she does not have to plan or manage anything. Personal beats expensive."
+      },
+      {
+        "question": "How can I surprise my wife on her birthday from another city?",
+        "answer": "Send a private digital birthday film she opens from a link. With WishMint you can choose the birthday-day unlock option so it opens on her birthday day, and she can reply with a voice note from inside the film — you are notified by email when she does."
+      },
+      {
+        "question": "What should I write in a birthday letter to my wife?",
+        "answer": "Be specific: one memory only you two share, one thing you admire about her that you rarely say, and one promise for the year ahead. Specifics feel romantic; generic praise does not."
+      },
+      {
+        "question": "How much does a WishMint birthday film for my wife cost?",
+        "answer": "It is ₹49 at the launch price, with a regular price of ₹99. It includes up to 25 photos, a two-minute voice note, a letter, interactive activities, and a private link that stays active for 365 days."
+      },
+      {
+        "question": "Can she watch the film again later?",
+        "answer": "Yes. The private link stays active for 365 days, so she can reopen the film, photos, letter and your voice note whenever she likes."
+      }
+    ],
+    "relatedSlugs": [
+      "romantic-birthday-surprise-ideas-for-partner",
+      "how-to-write-heartfelt-birthday-message",
+      "long-distance-birthday-surprise-ideas"
+    ]
+  }
 ];
 
 export function getAllArticles(): BlogArticle[] {
