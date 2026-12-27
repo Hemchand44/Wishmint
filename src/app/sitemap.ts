@@ -37,6 +37,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.9,
     },
+    ...[
+      "/birthday-surprise-for-girlfriend",
+      "/birthday-surprise-for-boyfriend",
+      "/birthday-surprise-for-best-friend",
+    ].map((path) => ({
+      url: `${BASE_URL}${path}`,
+      lastModified: new Date("2026-12-27T00:00:00.000Z"),
+      changeFrequency: "monthly" as const,
+      priority: 0.9,
+    })),
     {
       url: `${BASE_URL}/blog`,
       lastModified: new Date(`${latestArticleDate}T00:00:00.000Z`),

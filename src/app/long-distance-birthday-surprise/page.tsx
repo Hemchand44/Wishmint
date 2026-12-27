@@ -547,6 +547,21 @@ export default function LongDistanceBirthdaySurprisePage() {
                 </Link>
                 , then turn your favourite one into the film itself.
               </p>
+              <p className="ld-text">
+                Making it for someone specific? See our guides for a{" "}
+                <Link href="/birthday-surprise-for-girlfriend" className="ld-inline-link">
+                  birthday surprise for your girlfriend
+                </Link>
+                , a{" "}
+                <Link href="/birthday-surprise-for-boyfriend" className="ld-inline-link">
+                  birthday surprise for your boyfriend
+                </Link>
+                , or a{" "}
+                <Link href="/birthday-surprise-for-best-friend" className="ld-inline-link">
+                  birthday surprise for your best friend
+                </Link>
+                .
+              </p>
             </section>
 
             <section className="ld-card" aria-labelledby="ld-price-heading">
@@ -562,6 +577,8 @@ export default function LongDistanceBirthdaySurprisePage() {
                 <li>Private link active for 365 days</li>
                 <li>No app download for them</li>
                 <li>No account needed for them</li>
+                <li>Balloon-pop photos and a scratch-off secret message</li>
+                <li>A promise wheel and a reply they can send back</li>
               </ul>
               <p className="ld-price">₹{OFFER_PRICE}</p>
               <p className="ld-price-note">
