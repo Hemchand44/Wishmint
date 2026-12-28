@@ -7984,6 +7984,329 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       "how-to-write-heartfelt-birthday-message",
       "long-distance-birthday-surprise-ideas"
     ]
+  },
+  {
+    "slug": "birthday-surprise-ideas-for-husband",
+    "title": "Birthday Surprise Ideas for Your Husband That He Will Actually Remember",
+    "seoTitle": "Birthday Surprise Ideas for Husband: Personal & Romantic",
+    "metaDescription": "Birthday surprise ideas for your husband that go beyond a shirt and cake: a personal film with your photos and voice, small gestures, and long-distance options.",
+    "excerpt": "He will probably say \"don't do anything.\" He does not mean it the way you think. These birthday surprise ideas for your husband focus on appreciation, your shared story, and feeling chosen.",
+    "category": "Romantic Celebrations",
+    "publishedAt": "2026-12-28",
+    "updatedAt": "2026-12-28",
+    "readingTime": "6 min read",
+    "featuredImage": {
+      "src": "/blog-images/birthday-surprise-ideas-for-husband.webp",
+      "alt": "Romantic birthday surprise for a husband at home with a candlelit cake, couple photo memories, a letter and a glowing heart on a phone",
+      "width": 1200,
+      "height": 800
+    },
+    "primaryKeyword": "Birthday surprise ideas for husband",
+    "secondaryKeywords": [
+      "Romantic birthday surprise for husband",
+      "Birthday gift for husband online",
+      "Personalized birthday film for husband",
+      "Birthday surprise for husband at home",
+      "Long-distance birthday surprise for husband"
+    ],
+    "blocks": [
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Ask most husbands what they want for their birthday and you will hear the same line: \"Kuch mat karo, bas cake le aana.\" Do nothing, just bring a cake. It sounds like he does not care. Usually it means something else — he does not want a fuss, he does not want you stressed, and he genuinely cannot think of a gift he needs."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "That is exactly why a birthday surprise for your husband works best when it is not about the object at all. A shirt gets worn. A watch gets kept in a drawer. What he remembers, months later, is the moment he felt appreciated for who he is in your life — not just wished, but seen."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "personal-birthday-film-for-husband",
+        "text": "1. A Personal Birthday Film From Your Photos, Voice and Letter"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Start with the surprise only you can make. A "
+          },
+          {
+            "type": "link",
+            "text": "personalized birthday film",
+            "href": "/studio"
+          },
+          {
+            "type": "text",
+            "text": " built from your photos together, a voice note in your own voice, and a letter that types itself out on screen turns your whole story into a few private minutes he can open on his phone — no app, no account for him to create."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Choose photos with a story, not just the prettiest ones: the first trip, the blurry selfie he still laughs about, the festival at home, an ordinary evening that meant more than it looked. Add a two-minute voice note saying the things that rarely get said in daily life. Inside the film he can pop balloons to reveal photos, scratch open a secret message from you, spin a Promise Wheel, and reply back with an emoji, a message or a voice note of his own — our guide to the "
+          },
+          {
+            "type": "link",
+            "text": "interactive birthday surprise film",
+            "href": "/blog/interactive-birthday-surprise-film"
+          },
+          {
+            "type": "text",
+            "text": " explains how each moment works."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "You can tick the birthday-day unlock option so the film opens on his birthday, or leave the private link always open if you want to send it the moment it is ready. Either way, the link stays active for 365 days, so he can reopen it whenever he likes."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "say-what-you-admire",
+        "text": "2. Tell Him, Specifically, What You Admire"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Husbands hear \"happy birthday\" from everyone. They almost never hear a clear, specific account of what they mean to their own family. That gap is your opportunity."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Write three things, with examples: one quality you rely on, one moment this year you were proud of him, and one small everyday thing he does that you notice even if you never say it. If words do not come easily, our guide on "
+          },
+          {
+            "type": "link",
+            "text": "how to write a heartfelt birthday message",
+            "href": "/blog/how-to-write-heartfelt-birthday-message"
+          },
+          {
+            "type": "text",
+            "text": " gives you a simple structure to follow. Put it in the film's letter, in a card, or say it out loud over dinner — the format matters less than the specificity."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "a-day-without-responsibility",
+        "text": "3. Give Him One Day Without Responsibility"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "For many husbands, the rarest gift is a day where nothing is expected of him. No errands, no fixing, no planning, no \"while you are out, could you also…\". Handle the logistics yourself, keep his favourite food ready, and protect a few genuinely free hours for whatever he enjoys — a match, a long drive, a nap without guilt."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "It costs almost nothing, and it lands harder than most purchases, because it says: today, you are not the provider or the problem-solver. Today you are just celebrated."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "memory-trail-at-home",
+        "text": "4. A Small Memory Trail at Home"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "If you are celebrating at home, print five or six photos from different years and place them where he will find them through the day — his wallet, the bathroom mirror, beside his tea, inside the book he is reading. Under each one, write a single line: where it was, and what you remember feeling."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "By evening he has walked through your story together without a single decoration needing to be perfect. Pair it with the film as the final reveal, and the whole day builds towards one moment."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "long-distance-husband",
+        "text": "5. If Work or Distance Keeps You Apart"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Plenty of couples spend birthdays in different cities — a work posting, a transfer, a trip that could not move. Distance makes a generic \"HBD\" message feel even thinner, and it is also where a personal film earns its place: it travels instantly, opens on his phone wherever he is, and carries your actual voice."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "Send it with a short message telling him to open it somewhere quiet, not between meetings. If you are planning the whole day from afar, our "
+          },
+          {
+            "type": "link",
+            "text": "long-distance birthday surprise",
+            "href": "/long-distance-birthday-surprise"
+          },
+          {
+            "type": "text",
+            "text": " page covers timing and delivery in detail. A small food delivery to his door at the same hour makes the distance feel briefly, pleasantly smaller."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "small-things-he-remembers",
+        "text": "The Small Things He Will Actually Remember"
+      },
+      {
+        "type": "list",
+        "items": [
+          [
+            {
+              "type": "text",
+              "text": "Hearing, in your voice, one specific thing you admire about him — not a forwarded quote."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "text": "A photo he had forgotten existed, with the story behind it written by you."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "text": "His favourite meal made or ordered without him having to choose, book or pay."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "text": "A promise he can actually claim — a weekend plan, a movie night, a morning with no alarms — waiting on the Promise Wheel inside his film."
+            }
+          ],
+          [
+            {
+              "type": "text",
+              "text": "Being replied to: when he sends a voice reply from inside the film, answer it the same day, while the feeling is still fresh."
+            }
+          ]
+        ]
+      },
+      {
+        "type": "quote",
+        "text": "Most husbands do not want a bigger birthday. They want one clear sign that the person who knows them best still chooses them, on purpose."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "id": "putting-it-together",
+        "text": "Putting It Together in One Evening"
+      },
+      {
+        "type": "paragraph",
+        "segments": [
+          {
+            "type": "text",
+            "text": "You do not need a free weekend. Pick up to 25 photos, record your voice note somewhere quiet, write the letter, add a secret message and a few promises, and seal the film in one sitting. Add the memory trail or the responsibility-free day on the birthday itself. For the other side of the same idea, see our "
+          },
+          {
+            "type": "link",
+            "text": "birthday surprise ideas for your wife",
+            "href": "/blog/birthday-surprise-ideas-for-wife"
+          },
+          {
+            "type": "text",
+            "text": ", and for wider inspiration, these "
+          },
+          {
+            "type": "link",
+            "text": "romantic birthday surprise ideas for your partner",
+            "href": "/blog/romantic-birthday-surprise-ideas-for-partner"
+          },
+          {
+            "type": "text",
+            "text": "."
+          }
+        ]
+      },
+      {
+        "type": "cta",
+        "eyebrow": "Make his birthday feel personal this year",
+        "heading": "Create a birthday film from your photos, voice and letter.",
+        "body": "Balloon-pop photos, a scratch-open secret, a Promise Wheel and his voice reply back to you — ₹49 launch price, private link active for 365 days.",
+        "buttonLabel": "Create his surprise",
+        "href": "/studio"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a good birthday surprise for my husband at home?",
+        "answer": "Combine appreciation with ease: a personal birthday film made from your photos, voice note and letter, a small memory trail of printed photos around the house, his favourite food, and one day with no errands or responsibilities expected of him."
+      },
+      {
+        "question": "What if my husband says he does not want anything for his birthday?",
+        "answer": "He usually means he does not want a fuss or expense, not that he does not want to feel appreciated. Keep it private and personal — a film he opens on his phone, a specific message about what you admire, and a relaxed day — rather than a big party or an expensive gift."
+      },
+      {
+        "question": "How can I surprise my husband on his birthday from another city?",
+        "answer": "Send a personalized birthday film he can open on his phone wherever he is, with your photos, a two-minute voice note and a letter. You can tick the birthday-day unlock option so it opens on his birthday, and the private link stays active for 365 days. Pair it with a food delivery at an agreed hour."
+      },
+      {
+        "question": "What should I write in a birthday letter to my husband?",
+        "answer": "Be specific: one quality you rely on, one moment this year you were proud of him, one everyday thing he does that you notice, and one promise for the year ahead. Specific appreciation feels romantic; generic praise does not."
+      },
+      {
+        "question": "How much does a WishMint birthday film for my husband cost?",
+        "answer": "It is ₹49 at the launch price, with a regular price of ₹99. It includes up to 25 photos, a two-minute voice note, a letter, interactive activities like balloon-pop photos, a scratch secret and a Promise Wheel, and a private link that stays active for 365 days."
+      }
+    ],
+    "relatedSlugs": [
+      "birthday-surprise-ideas-for-wife",
+      "romantic-birthday-surprise-ideas-for-partner",
+      "how-to-write-heartfelt-birthday-message"
+    ]
   }
 ];
 
