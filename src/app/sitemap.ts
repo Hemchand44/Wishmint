@@ -48,6 +48,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     })),
     {
+      url: `${BASE_URL}/long-distance-new-year-surprise`,
+      lastModified: new Date("2026-12-28T00:00:00.000Z"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
       url: `${BASE_URL}/blog`,
       lastModified: new Date(`${latestArticleDate}T00:00:00.000Z`),
       changeFrequency: "weekly",
