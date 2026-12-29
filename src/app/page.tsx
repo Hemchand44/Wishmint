@@ -24,8 +24,8 @@ import {
   buildTwitterCard,
 } from "@/lib/seo";
 
-const homeTitle = `Long Distance Birthday Surprise Online | WishMint (₹${OFFER_PRICE})`;
-const homeDescription = `Plan an unforgettable long distance birthday surprise with WishMint. Turn photos, a voice note & heartfelt birthday wishes into a private ₹${OFFER_PRICE} film link.`;
+const homeTitle = "Long Distance Birthday Surprise Online | WishMint";
+const homeDescription = `Plan an unforgettable long distance birthday surprise with WishMint. Turn photos, a voice note & heartfelt birthday wishes into a private surprise film link.`;
 
 /* ── Page Metadata ──────────────────────────────────────────────────── */
 export const metadata: Metadata = {
@@ -39,13 +39,13 @@ export const metadata: Metadata = {
   },
   openGraph: buildOpenGraph({
     title: "Long Distance Birthday Surprise Online | WishMint",
-    description: `Turn cherished photos, a personal voice note, and heartfelt birthday wishes into a private surprise happy birthday film in 5 minutes for ₹${OFFER_PRICE}.`,
+    description: `Turn cherished photos, a personal voice note, and heartfelt birthday wishes into a private surprise happy birthday film in 5 minutes.`,
     url: "/",
     images: [DEFAULT_OG_IMAGE],
   }),
   twitter: buildTwitterCard({
     title: "Long Distance Birthday Surprise Online | WishMint",
-    description: `Turn cherished photos, a personal voice note, and heartfelt birthday wishes into a private long distance birthday surprise film for ₹${OFFER_PRICE}.`,
+    description: `Turn cherished photos, a personal voice note, and heartfelt birthday wishes into a private long distance birthday surprise film.`,
   }),
   robots: {
     index: true,
