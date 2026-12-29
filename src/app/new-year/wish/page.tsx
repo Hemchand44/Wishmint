@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import NewYearWish from "./NewYearWish";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "A New Year Surprise For You",
   description:
