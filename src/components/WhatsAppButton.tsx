@@ -13,7 +13,8 @@ export function WhatsAppButton() {
     pathname.startsWith("/p/") ||
     pathname === "/studio" ||
     pathname.startsWith("/studio/") ||
-    pathname.startsWith("/design-system")
+    pathname.startsWith("/design-system") ||
+    pathname.startsWith("/new-year/wish")
   ) {
     return null;
   }
