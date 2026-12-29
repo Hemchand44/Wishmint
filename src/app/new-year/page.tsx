@@ -4,6 +4,7 @@ import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
 import NewYearCreator from "./NewYearCreator";
+import { nyHand, nyScript } from "./fonts";
 
 const PAGE_PATH = "/new-year";
 const HERO_IMAGE = "/new-year/hero.webp";
@@ -93,6 +94,7 @@ export default function NewYearPage() {
     <>
       <LandingNav />
       <main
+        className={`${nyScript.variable} ${nyHand.variable}`}
         style={{
           minHeight: "100dvh",
           background:
@@ -116,14 +118,26 @@ export default function NewYearPage() {
           </p>
           <h1
             style={{
-              fontSize: "clamp(2.2rem, 6vw, 3.6rem)",
+              fontFamily: "var(--ny-script), cursive",
+              fontSize: "clamp(2.8rem, 8vw, 4.6rem)",
               lineHeight: 1.12,
               margin: "0 0 16px",
               fontWeight: 700,
+              textShadow: "0 4px 30px rgba(255,170,110,0.4)",
             }}
           >
             Send a Happy New Year surprise they can play with
           </h1>
+          <p
+            style={{
+              fontFamily: "var(--ny-hand), cursive",
+              fontSize: 27,
+              color: "#ffe3c2",
+              margin: "0 0 18px",
+            }}
+          >
+            Because some feelings deserve more than a forwarded image.
+          </p>
           <p
             style={{
               fontSize: 18,
@@ -141,7 +155,7 @@ export default function NewYearPage() {
           <NewYearCreator />
 
           <section style={{ marginTop: 44 }}>
-            <h2 style={{ fontSize: 26, margin: "0 0 16px" }}>
+            <h2 style={{ fontFamily: "var(--ny-script), cursive", fontSize: 38, fontWeight: 700, margin: "0 0 16px" }}>
               What is inside the surprise?
             </h2>
             <ul
@@ -161,7 +175,7 @@ export default function NewYearPage() {
           </section>
 
           <section style={{ marginTop: 44 }}>
-            <h2 style={{ fontSize: 26, margin: "0 0 16px" }}>
+            <h2 style={{ fontFamily: "var(--ny-script), cursive", fontSize: 38, fontWeight: 700, margin: "0 0 16px" }}>
               Questions, answered
             </h2>
             {faqs.map((item) => (

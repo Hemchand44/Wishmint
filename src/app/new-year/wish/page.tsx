@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import NewYearWish from "./NewYearWish";
+import { nyHand, nyScript } from "../fonts";
 
 export const instant = false;
 
@@ -29,5 +30,9 @@ export default async function NewYearWishPage({
   const params = await searchParams;
   const senderName = clean(params.name, "Someone who loves you");
   const relation = clean(params.relation, "Friend");
-  return <NewYearWish senderName={senderName} relation={relation} />;
+  return (
+    <div className={`${nyScript.variable} ${nyHand.variable}`}>
+      <NewYearWish senderName={senderName} relation={relation} />
+    </div>
+  );
 }
