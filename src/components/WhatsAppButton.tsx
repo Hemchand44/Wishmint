@@ -1,12 +1,20 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 const WHATSAPP_URL =
   "https://wa.me/919795381078?text=Hi%20WishMint!%20I%20want%20to%20order%20a%20birthday%20surprise%20film.";
 
 export function WhatsAppButton() {
-  const pathname = usePathname();
+  const [pathname, setPathname] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPathname(window.location.pathname);
+  }, []);
+
+  if (pathname === null) {
+    return null;
+  }
 
   // Keep the recipient film experience and the Studio clean.
   if (
