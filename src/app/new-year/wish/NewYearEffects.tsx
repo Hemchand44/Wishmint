@@ -80,40 +80,50 @@ export function Fireworks() {
     canvas.style.height = `${height}px`;
 
     const weak = weakDevice();
-    const colors = ["#ffd166", "#ff8fab", "#7c6bd9", "#4cc9f0", "#ffffff"];
+    const colors = [
+      "#ffd166", "#e75480", "#ff8fab", "#7c6bd9", "#3fa7a0",
+      "#4cc9f0", "#f2a541", "#ffffff", "#b8f26d",
+    ];
+
     type Particle = {
       x: number; y: number; vx: number; vy: number;
       life: number; maxLife: number; color: string; size: number;
     };
     const particles: Particle[] = [];
-    const perBurst = small ? 16 : weak ? 20 : 26;
+    // Balanced show: fuller than the ultra-light version (~260 particles
+    // over 6 waves) but still far below the original heavy version.
+    const perBurst = small ? 24 : weak ? 32 : 44;
+
     const spawnBurst = () => {
-      const cx = canvas.width * (0.15 + Math.random() * 0.7);
-      const cy = canvas.height * (0.12 + Math.random() * 0.36);
+      const cx = canvas.width * (0.12 + Math.random() * 0.76);
+      const cy = canvas.height * (0.1 + Math.random() * 0.4);
       const color = colors[Math.floor(Math.random() * colors.length)];
+      const accent = colors[Math.floor(Math.random() * colors.length)];
       for (let i = 0; i < perBurst; i += 1) {
-        const angle = (i / perBurst) * Math.PI * 2 + Math.random() * 0.1;
-        const speed = (1.1 + Math.random() * 2.2) * scale;
-        const life = 45 + Math.random() * 30;
+        const angle = (i / perBurst) * Math.PI * 2 + Math.random() * 0.12;
+        const speed = (1.5 + Math.random() * 3.1) * scale;
+        const life = 55 + Math.random() * 40;
         particles.push({
           x: cx, y: cy,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          life, maxLife: life, color,
-          size: 1.4 + Math.random() * 1.2,
+          life, maxLife: life,
+          color: i % 5 === 0 ? accent : color,
+          size: 1.8 + Math.random() * 1.7,
         });
       }
     };
 
-    const waves = small ? 2 : 4;
+    const waves = small ? 2 : 6;
     const timers: number[] = [];
     for (let wave = 0; wave < waves; wave += 1) {
-      timers.push(window.setTimeout(spawnBurst, wave * 700));
+      timers.push(window.setTimeout(spawnBurst, wave * 650));
     }
 
     let raf = 0;
     let frames = 0;
-    const maxFrames = small ? 150 : 240;
+    const maxFrames = small ? 170 : 330;
+
     const stop = () => {
       timers.forEach((t) => window.clearTimeout(t));
       cancelAnimationFrame(raf);
@@ -142,15 +152,23 @@ export function Fireworks() {
           particles.splice(i, 1);
           continue;
         }
-        ctx.globalAlpha = Math.max(p.life / p.maxLife, 0);
+        const alpha = Math.max(p.life / p.maxLife, 0);
         ctx.fillStyle = p.color;
+        // Soft halo from a larger faint dot instead of shadowBlur,
+        // which is the most expensive canvas operation on phones.
+        ctx.globalAlpha = alpha * 0.22;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = alpha;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
+
       // Loop ends with the show: idle page uses zero CPU.
-      if (frames < maxFrames && (particles.length > 0 || frames < waves * 42)) {
+      if (frames < maxFrames && (particles.length > 0 || frames < waves * 40)) {
         raf = requestAnimationFrame(tick);
       } else {
         stop();
