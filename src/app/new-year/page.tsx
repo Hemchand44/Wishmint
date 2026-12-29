@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LandingFooter } from "@/components/landing/LandingFooter";
-import { LandingNav } from "@/components/landing/LandingNav";
 import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
 import NewYearCreator from "./NewYearCreator";
 import { nyHand, nyScript } from "./fonts";
@@ -23,8 +21,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: HERO_IMAGE,
-        width: 1200,
-        height: 800,
+        width: 960,
+        height: 640,
         type: "image/webp",
         alt: "A cheerful snowman beside a glowing New Year greeting card under snowfall and fireworks",
       },
@@ -92,7 +90,7 @@ const jsonLd = {
 export default function NewYearPage() {
   return (
     <>
-      <LandingNav />
+      <header style={{position:"absolute",top:0,left:0,right:0,padding:"18px 20px",zIndex:2}}><Link href="/" style={{color:"#fff",fontWeight:800,textDecoration:"none",fontSize:20}}>WishMint</Link></header>
       <main
         className={`${nyScript.variable} ${nyHand.variable}`}
         style={{
@@ -210,7 +208,7 @@ export default function NewYearPage() {
           }}
         />
       </main>
-      <LandingFooter />
+      <footer style={{background:"#0d1638",color:"#dbe2ff",padding:"24px 20px",textAlign:"center",fontSize:14}}><Link href="/" style={{color:"#ffd9a0"}}>WishMint</Link> · <Link href="/studio" style={{color:"#ffd9a0"}}>Make a birthday film</Link></footer>
     </>
   );
 }

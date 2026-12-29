@@ -5,13 +5,15 @@ export const nyScript = Dancing_Script({
   subsets: ["latin"],
   weight: ["700"],
   display: "swap",
+  preload: false,
   variable: "--ny-script",
 });
 
 /* Handwriting — card / letter message */
 export const nyHand = Caveat({
   subsets: ["latin"],
-  weight: ["500", "700"],
+  weight: ["700"],
   display: "swap",
+  preload: false,
   variable: "--ny-hand",
 });
