@@ -234,6 +234,14 @@ export function BlogGuidesSection() {
 
           <ul className="blog-guides-grid">
             <li>
+              <Link href="/new-year" className="blog-guides-card">
+                <span className="blog-guides-category">Free · New Year</span>
+                <h3 className="blog-guides-card-title">Free Happy New Year Surprise Link — Snowman, Card & Fireworks</h3>
+                <p className="blog-guides-card-excerpt">Add your name, pick who it is for, and share a New Year wish link with snowfall, balloon pop and fireworks. Free, no sign-up.</p>
+                <span className="blog-guides-meta">Free tool</span>
+              </Link>
+            </li>
+            <li>
               <Link
                 href="/long-distance-birthday-surprise"
                 className="blog-guides-card"
