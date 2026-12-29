@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import localFont from "next/font/local";
 import "./globals.css";
 import { AnalyticsGate } from "@/components/seo/AnalyticsGate";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import {
   SITE_URL,
   DEFAULT_OG_IMAGE,
@@ -149,6 +151,9 @@ export default function RootLayout({
       </head>
       <body className="font-[family-name:var(--font-ui)] antialiased">
         {children}
+        <Suspense fallback={null}>
+          <WhatsAppButton />
+        </Suspense>
         <AnalyticsGate />
       </body>
     </html>
