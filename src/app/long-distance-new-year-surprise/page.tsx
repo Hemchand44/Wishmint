@@ -635,6 +635,13 @@ export default function LongDistanceNewYearSurprisePage() {
               </div>
             </section>
           </div>
+          <p style={{ textAlign: "center", margin: "8px auto 40px", maxWidth: 640, lineHeight: 1.7 }}>
+            Want something free and instant first? Create a{" "}
+            <Link href="/new-year" style={{ fontWeight: 700 }}>
+              free Happy New Year surprise link
+            </Link>{" "}
+            with a snowman, card and fireworks — just your name and who it is for.
+          </p>
         </main>
         <LandingFooter />
       </div>
