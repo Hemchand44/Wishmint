@@ -8,10 +8,19 @@ const PAGE_PATH = "/new-year";
 const HERO_IMAGE = "/new-year/hero.webp";
 
 const pageDescription =
-  "Create a free Happy New Year surprise in seconds: add your name, pick who it is for, and share a magical link with snowfall, a snowman, a sealed card, balloon pop, a scratch secret and fireworks. No sign-up, no payment.";
+  "Create a free Happy New Year surprise link in seconds — an online New Year card with snowfall, a snowman, balloon pop wishes and fireworks. Add your name, pick girlfriend, best friend or family, and share on WhatsApp. No sign-up, no payment.";
 
 export const metadata: Metadata = {
-  title: "Free Happy New Year Surprise Link — Create & Share in Seconds",
+  title: "Free Happy New Year Surprise Link & Online Card — Create in Seconds",
+  keywords: [
+    "happy new year surprise",
+    "new year wish link",
+    "happy new year card online free",
+    "new year wishes for girlfriend",
+    "new year wishes for best friend",
+    "free new year greeting card",
+    "happy new year wishes link",
+  ],
   description: pageDescription,
   alternates: { canonical: PAGE_PATH },
   openGraph: buildOpenGraph({
@@ -48,6 +57,18 @@ const faqs = [
   {
     q: "Can I send it to my girlfriend, boyfriend or family?",
     a: "Yes. Choose girlfriend, boyfriend, wife, husband, best friend, mother, father, sister, brother, friend or family — the card message changes to match who it is for.",
+  },
+  {
+    q: "How do I send a New Year wish link on WhatsApp?",
+    a: "Add your name, choose who it is for, and tap Create. You get a personal New Year wish link you can paste into any WhatsApp chat — it opens in their browser, with no app to install and no account needed.",
+  },
+  {
+    q: "Is this an online Happy New Year card?",
+    a: "It is more than a card. Inside the link there is a sealed card with a message for your relationship, plus snowfall, a snowman, balloon pop wishes, a scratch secret, fireworks and a countdown — a free online Happy New Year card they can play with.",
+  },
+  {
+    q: "How long does my New Year wish link keep working?",
+    a: "The link carries your name and relationship inside it, so it keeps opening as long as wishmint.in is online. There is no expiry date and nothing to renew — send it on 31 December or any day after.",
   },
   {
     q: "When should I send the link?",
@@ -184,6 +205,35 @@ export default function NewYearPage() {
                 </p>
               </div>
             ))}
+          </section>
+
+          <section style={{ marginTop: 44 }}>
+            <h2 style={{ fontFamily: "var(--ny-script), cursive", fontSize: 38, fontWeight: 700, margin: "0 0 16px" }}>
+              New Year wishes for girlfriend, best friend & family
+            </h2>
+            <p style={{ lineHeight: 1.7, color: "#dbe2ff", margin: "0 0 14px" }}>
+              A forwarded image is forgotten by morning. This free Happy New
+              Year surprise feels personal because the card inside is written
+              for your relationship — romantic New Year wishes for your
+              girlfriend or boyfriend, warm ones for your wife or husband,
+              playful ones for your best friend, and heartfelt ones for
+              mother, father, sister, brother and family.
+            </p>
+            <p style={{ lineHeight: 1.7, color: "#dbe2ff", margin: 0 }}>
+              Sending wishes from another city? Read our{" "}
+              <Link href="/long-distance-new-year-surprise" style={{ color: "#ffd9a0", fontWeight: 600 }}>
+                long-distance New Year surprise guide
+              </Link>
+              , try the free{" "}
+              <Link href="/birthday-message-generator" style={{ color: "#ffd9a0", fontWeight: 600 }}>
+                birthday message generator
+              </Link>{" "}
+              for the next birthday, or see how an{" "}
+              <Link href="/blog/interactive-birthday-surprise-film" style={{ color: "#ffd9a0", fontWeight: 600 }}>
+                interactive surprise film
+              </Link>{" "}
+              works.
+            </p>
           </section>
 
           <p style={{ marginTop: 36, color: "#dbe2ff", lineHeight: 1.65 }}>
