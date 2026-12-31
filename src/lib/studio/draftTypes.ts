@@ -4,6 +4,7 @@
 
 import { ThemeId, ToneId } from "@/lib/config/themes";
 import { TierId, DEFAULT_TIER_ID } from "@/lib/config/pricing";
+import { OccasionId, DEFAULT_OCCASION, asOccasion } from "@/lib/config/occasions";
 
 export interface DraftPhoto {
   id: string;
@@ -29,6 +30,7 @@ export interface DraftState {
   // Step 1
   recipientName: string;
   relationship: string;
+  occasion: OccasionId;
   birthdayDate: string; // ISO date string "YYYY-MM-DD"
   coverPhoto: string | null;
   coverPhotoDesktop: string | null;
@@ -62,6 +64,7 @@ export const EMPTY_DRAFT: DraftState = {
   tierId: DEFAULT_TIER_ID,
   recipientName: "",
   relationship: "",
+  occasion: DEFAULT_OCCASION,
   birthdayDate: "",
   coverPhoto: null,
   coverPhotoDesktop: null,
@@ -109,6 +112,7 @@ export function fromPersistedDraft(p: PersistedDraft): DraftState {
     ...rest,
     creatorPhone: typeof rest.creatorPhone === "string" ? rest.creatorPhone : "",
     creatorEmail: typeof rest.creatorEmail === "string" ? rest.creatorEmail : "",
+    occasion: asOccasion((rest as { occasion?: unknown }).occasion),
     secretMessage: typeof rest.secretMessage === "string" ? rest.secretMessage : "",
     promiseOptions: typeof rest.promiseOptions === "string" ? rest.promiseOptions : "",
     photos: [],
