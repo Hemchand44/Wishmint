@@ -9,6 +9,7 @@ export type RecipientLandingData = {
   overline: string;
   heading: string;
   lede: string;
+  heroImage?: { src: string; alt: string };
   ideasHeading: string;
   ideas: { title: string; text: string }[];
   faqs: { q: string; a: string }[];
@@ -23,6 +24,7 @@ const CSS = `
 .rl-overline{font-family:var(--font-ui);font-size:.8125rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--color-accent-strong);margin:0}
 .rl-title{font-family:var(--font-heading);font-size:clamp(2.25rem,5vw,3.5rem);font-weight:500;color:var(--color-ink-strong);line-height:1.12;margin:0;text-wrap:balance}
 .rl-lede{font-family:var(--font-ui);font-size:1.125rem;line-height:1.7;color:var(--color-text-dark);margin:0;text-wrap:pretty}
+.rl-hero{width:100%;height:auto;border-radius:24px;border:1px solid var(--color-line);box-shadow:var(--shadow-card);display:block}
 .rl-cta-row{display:flex;flex-wrap:wrap;gap:12px}
 .rl-cta-primary,.rl-cta-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;font-family:var(--font-ui);font-size:1rem;font-weight:600;text-decoration:none}
 .rl-cta-primary{background:var(--color-ink-strong);color:var(--color-cta-text);border:1px solid var(--color-ink-strong)}
@@ -83,6 +85,17 @@ export function RecipientLandingPage({ data }: { data: RecipientLandingData }) {
               </div>
               <h1 className="rl-title">{data.heading}</h1>
               <p className="rl-lede">{data.lede}</p>
+              {data.heroImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  className="rl-hero"
+                  src={data.heroImage.src}
+                  alt={data.heroImage.alt}
+                  width={1200}
+                  height={800}
+                  loading="eager"
+                />
+              ) : null}
               <div className="rl-cta-row">
                 <a
                   href={en.landing.footer.instagramUrl}

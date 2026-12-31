@@ -60,6 +60,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${BASE_URL}/anniversary-surprise`,
+      lastModified: new Date("2026-12-31T00:00:00.000Z"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
       url: `${BASE_URL}/birthday-message-generator`,
       lastModified: new Date("2026-12-28T00:00:00.000Z"),
       changeFrequency: "monthly",
