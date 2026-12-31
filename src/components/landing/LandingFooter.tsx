@@ -419,6 +419,14 @@ export function LandingFooter() {
                 </li>
                 <li>
                   <Link
+                    href="/sorry-surprise"
+                    className="footer-nav-link"
+                  >
+                    Sorry surprise
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     href="/birthday-message-generator"
                     className="footer-nav-link"
                   >
