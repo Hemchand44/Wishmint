@@ -9,8 +9,8 @@ const emptySubscribe = () => () => { };
 const CSS = `
 .footer-root {
   background: var(--color-bg-blush);
-  padding-top: var(--space-20);
-  padding-bottom: var(--space-12);
+  padding-top: 52px;
+  padding-bottom: 32px;
   position: relative;
   overflow: hidden;
 }
@@ -38,20 +38,19 @@ const CSS = `
 
 @media (min-width: 640px) and (max-width: 1023px) {
   .footer-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 40px 24px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px 24px;
   }
   .footer-brand-col {
-    grid-column: span 3;
+    grid-column: span 4;
     max-width: 480px;
-    margin-bottom: 8px;
   }
 }
 
 @media (min-width: 1024px) {
   .footer-grid {
-    grid-template-columns: 2.4fr 1.1fr 1.3fr 1.1fr;
-    gap: 56px;
+    grid-template-columns: 1.9fr 0.85fr 1.55fr 1.15fr 0.95fr;
+    gap: 40px;
     align-items: start;
   }
   .footer-brand-col {
@@ -63,7 +62,7 @@ const CSS = `
 .footer-brand-col {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   max-width: 380px;
 }
 
@@ -156,11 +155,11 @@ const CSS = `
   border-radius: 50%;
 }
 
-/* ── Three Nav Columns: Product, Support & Contact, Legal ── */
+/* ── Nav Columns: Explore, Surprises, Support & Contact, Legal ── */
 .footer-col {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
 .footer-col-title {
@@ -190,18 +189,19 @@ const CSS = `
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 5px;
 }
 
 .footer-nav-link {
   font-family: var(--font-ui);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
   color: var(--color-text-dark);
   opacity: 0.88;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
+  min-height: 22px;
   width: fit-content;
   position: relative;
   transition:
@@ -220,7 +220,7 @@ const CSS = `
 
 /* ── Bottom Section: Hairline Gradient Divider & Copyright ── */
 .footer-bottom-divider {
-  margin-top: 56px;
+  margin-top: 36px;
   height: 1px;
   background: linear-gradient(
     90deg,
@@ -233,7 +233,7 @@ const CSS = `
 }
 
 .footer-bottom {
-  padding-top: 24px;
+  padding-top: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -267,7 +267,11 @@ const CSS = `
 
 @media (max-width: 639px) {
   .footer-grid {
-    gap: 36px;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 20px;
+  }
+  .footer-brand-col {
+    grid-column: span 2;
   }
   .footer-bottom {
     flex-direction: column;
@@ -345,11 +349,11 @@ export function LandingFooter() {
               </div>
             </div>
 
-            {/* ── 2. Column: Product ── */}
+            {/* ── 2. Column: Explore ── */}
             <div className="footer-col">
               <h3 className="footer-col-title">
                 <span className="footer-col-dash" aria-hidden="true" />
-                Product
+                Explore
               </h3>
               <ul className="footer-nav-list">
                 <li>
@@ -377,6 +381,16 @@ export function LandingFooter() {
                     Blog
                   </Link>
                 </li>
+              </ul>
+            </div>
+
+            {/* ── 3. Column: Surprises ── */}
+            <div className="footer-col">
+              <h3 className="footer-col-title">
+                <span className="footer-col-dash" aria-hidden="true" />
+                Surprises
+              </h3>
+              <ul className="footer-nav-list">
                 <li>
                   <Link
                     href="/long-distance-birthday-surprise"
@@ -436,7 +450,7 @@ export function LandingFooter() {
               </ul>
             </div>
 
-            {/* ── 3. Column: Support & Contact ── */}
+            {/* ── 4. Column: Support & Contact ── */}
             <div className="footer-col">
               <h3 className="footer-col-title">
                 <span className="footer-col-dash" aria-hidden="true" />
@@ -461,7 +475,7 @@ export function LandingFooter() {
               </ul>
             </div>
 
-            {/* ── 4. Column: Legal ── */}
+            {/* ── 5. Column: Legal ── */}
             <div className="footer-col">
               <h3 className="footer-col-title">
                 <span className="footer-col-dash" aria-hidden="true" />
