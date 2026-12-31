@@ -78,6 +78,10 @@ export default function Page() {
       "label": "Anniversary surprise for your partner"
     },
     {
+      "href": "/sorry-surprise",
+      "label": "Sorry surprise for your partner"
+    },
+    {
       "href": "/blog/romantic-birthday-surprise-ideas-for-partner",
       "label": "Romantic birthday ideas for your partner"
     },

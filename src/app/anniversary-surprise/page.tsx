@@ -88,6 +88,10 @@ export default function Page() {
         ],
         related: [
           {
+            href: "/sorry-surprise",
+            label: "Sorry surprise for your partner",
+          },
+          {
             href: "/long-distance-birthday-surprise",
             label: "Long distance birthday surprise",
           },
