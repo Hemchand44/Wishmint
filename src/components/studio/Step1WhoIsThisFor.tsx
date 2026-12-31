@@ -7,6 +7,7 @@
 import { useRef, useState } from "react";
 import { useDraft } from "@/lib/studio/DraftContext";
 import { TONES, ToneId } from "@/lib/config/themes";
+import { OCCASIONS, OCCASION_ORDER } from "@/lib/config/occasions";
 import { validateStep1 } from "@/lib/studio/giftValidation";
 import en from "@/lib/messages/en.json";
 
@@ -35,6 +36,7 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
     recipientName: draft.recipientName,
     relationship: draft.relationship,
     birthdayDate: draft.birthdayDate,
+    occasion: draft.occasion,
     tone: draft.tone,
   });
 
@@ -80,6 +82,41 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
         </h2>
 
       <p className="step-sub">{noticeText}</p>
+
+      {/* Occasion picker */}
+      <div
+        className="field-group"
+        role="radiogroup"
+        aria-labelledby="occasion-group-label"
+        aria-required="true"
+      >
+        <p id="occasion-group-label" className="field-label">
+          {s.occasionSectionLabel || "What's the occasion?"}{" "}
+          <span className="required-mark" aria-hidden="true">*</span>
+          <span className="sr-only"> (required)</span>
+        </p>
+        <div className="choice-grid">
+          {OCCASION_ORDER.map((occasionId) => {
+            const occasion = OCCASIONS[occasionId];
+            const isSelected = draft.occasion === occasionId;
+            return (
+              <button
+                key={occasionId}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                onClick={() =>
+                  dispatch({ type: "SET_OCCASION", occasion: occasionId })
+                }
+                className={`choice-card${isSelected ? " is-selected" : ""}`}
+              >
+                <span className="choice-card-title">{occasion.label}</span>
+                <span className="choice-card-hint">{occasion.hint}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Recipient name */}
       <div className="field-group">
@@ -148,7 +185,8 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
         )}
       </div>
 
-      {/* Birthday date */}
+      {/* Birthday date — birthday occasion only */}
+      {OCCASIONS[draft.occasion].hasBirthdayDate && (
       <div className="field-group">
         <label htmlFor="birthday-date" className="field-label">
           When is their birthday?{" "}
@@ -184,6 +222,8 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
           </p>
         )}
       </div>
+
+      )}
 
       {/* Tone picker */}
       <div

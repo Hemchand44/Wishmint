@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { SceneDef, AnyGift } from "./types";
+import { OCCASIONS, asOccasion } from "@/lib/config/occasions";
 
 /**
  * Ordered scene registry for the story engine.
@@ -98,7 +99,9 @@ export const SCENE_REGISTRY: SceneDef[] = [
     id: "candles",
     bg: "dusk",
     displayName: "Make a wish",
-    isAvailable: () => true,
+    // Birthday-cake candles belong to birthday films only.
+    isAvailable: (gift: AnyGift) =>
+      OCCASIONS[asOccasion(gift.occasion)].hasCandles,
     Component: dynamic(
       () =>
         import("./scenes/CandlesScene").then(
@@ -130,7 +133,7 @@ export const SCENE_REGISTRY: SceneDef[] = [
   {
     id: "finale",
     bg: "blush",
-    displayName: "Happy birthday",
+    displayName: "Keepsake",
     isAvailable: () => true,
     Component: dynamic(
       () =>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { SceneFrame } from "../SceneFrame";
 import { StoryContext } from "../StoryContext";
 import type { SceneProps } from "../types";
+import { OCCASIONS, asOccasion } from "@/lib/config/occasions";
 
 // ── Keepsake helper (unchanged from LegacyFinaleScene) ──────────────────────
 async function saveKeepsake(root: HTMLElement, name: string, line: string) {
@@ -65,7 +66,7 @@ async function saveKeepsake(root: HTMLElement, name: string, line: string) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "birthday-film-keepsake.png";
+    a.download = "wishmint-keepsake.png";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -163,7 +164,10 @@ export function FinaleScene({ gift, active, reducedMotion, mode }: SceneProps) {
   void isPreview; // available for future preview-mode gating
   const isDevanagari = gift.lang === "hi";
 
-  const greeting = isDevanagari ? "जन्मदिन मुबारक हो," : "Happy birthday,";
+  const occasion = OCCASIONS[asOccasion(gift.occasion)];
+  const greeting = isDevanagari
+    ? occasion.finaleGreetingHi
+    : occasion.finaleGreeting;
 
   // Translation keys from en.json storyScenes
   // We use inline strings with keys: finaleSubline, finaleSave, finaleWatchAgain, finaleCreateOne, finaleCelebrateAgain
@@ -172,7 +176,7 @@ export function FinaleScene({ gift, active, reducedMotion, mode }: SceneProps) {
     save: "Save this memory",
     watchAgain: "Watch again",
     createOne: "Create one for someone",
-    celebrateAgain: "Celebrate again",
+    celebrateAgain: occasion.replayLabel,
   };
 
   // Animation sequencing
@@ -228,7 +232,7 @@ export function FinaleScene({ gift, active, reducedMotion, mode }: SceneProps) {
 
   const handleSave = () => {
     if (wrapRef.current) {
-      void saveKeepsake(wrapRef.current, gift.recipientName, "Happy Birthday");
+      void saveKeepsake(wrapRef.current, gift.recipientName, occasion.keepsakeLine);
     }
   };
 
