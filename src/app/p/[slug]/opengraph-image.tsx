@@ -1,8 +1,9 @@
 import { ImageResponse } from "next/og";
 import { getGiftPreview } from "@/lib/gifts";
 import { THEMES } from "@/lib/config/themes";
+import { OCCASIONS } from "@/lib/config/occasions";
 
-export const alt = "A birthday film is waiting";
+export const alt = "A WishMint film is waiting";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -33,7 +34,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
                     <circle cx="160" cy="110" r="22" fill={theme.accent} />
                 </svg>
                 <div style={{ display: "flex", marginTop: 36, fontSize: 60, color: theme.accent, letterSpacing: 2 }}>
-                    {name ? `For ${name}` : "A birthday film"}
+                    {name ? `For ${name}` : OCCASIONS[preview?.occasion ?? "birthday"].filmNoun}
                 </div>
             </div>
         ),

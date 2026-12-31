@@ -37,6 +37,7 @@ export default function Page() {
     <RecipientLandingPage
       data={{
         path: PAGE_PATH,
+        studioHref: "/studio?occasion=sorry",
         overline: "Sorry surprise",
         heading: "Say sorry in a way they can actually feel",
         lede: "A copied sorry message for your girlfriend or boyfriend gets read once and forgotten. A real apology names what you did, shows you understand how it felt, and says what will change. WishMint lets you say all of that properly: your photos together, your own voice, and a letter, sealed inside a private film they open from one link \u2014 popping balloons to reveal your memories, scratching a secret message, and replying to you with a voice note when they are ready. No pressure, no \u2018sorry, but\u2019 \u2014 just your words, kept safe for them to open in their own time.",

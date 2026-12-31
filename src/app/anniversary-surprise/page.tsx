@@ -37,6 +37,7 @@ export default function Page() {
     <RecipientLandingPage
       data={{
         path: PAGE_PATH,
+        studioHref: "/studio?occasion=anniversary",
         overline: "Anniversary surprise",
         heading: "An anniversary surprise made from the years you have lived together",
         lede: "Flowers wilt and a forwarded wish is forgotten by evening. WishMint turns your favourite photos together, your voice and a letter into a private anniversary film your partner opens from one link — popping balloons to reveal your memories, scratching a secret message, spinning a promise wheel, and replying to you with a voice note. It works whether you are in the same room or celebrating your anniversary from different cities.",
