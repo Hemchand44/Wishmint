@@ -74,6 +74,10 @@ export default function Page() {
       "label": "Long distance birthday surprise"
     },
     {
+      "href": "/anniversary-surprise",
+      "label": "Anniversary surprise for your partner"
+    },
+    {
       "href": "/blog/romantic-birthday-surprise-ideas-for-partner",
       "label": "Romantic birthday ideas for your partner"
     },
