@@ -409,6 +409,22 @@ export function LandingFooter() {
                     Birthday surprise for best friend
                   </Link>
                 </li>
+                <li>
+                  <Link
+                    href="/anniversary-surprise"
+                    className="footer-nav-link"
+                  >
+                    Anniversary surprise
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/birthday-message-generator"
+                    className="footer-nav-link"
+                  >
+                    Birthday message generator
+                  </Link>
+                </li>
               </ul>
             </div>
 
