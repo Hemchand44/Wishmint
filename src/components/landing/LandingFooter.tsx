@@ -440,6 +440,11 @@ export function LandingFooter() {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/valentine" className="footer-nav-link">
+                    Free Valentine surprise
+                  </Link>
+                </li>
+                <li>
                   <Link
                     href="/birthday-message-generator"
                     className="footer-nav-link"

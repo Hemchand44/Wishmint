@@ -92,6 +92,10 @@ export default function Page() {
             label: "Sorry surprise for your partner",
           },
           {
+            href: "/valentine",
+            label: "Free Valentine surprise link",
+          },
+          {
             href: "/long-distance-birthday-surprise",
             label: "Long distance birthday surprise",
           },

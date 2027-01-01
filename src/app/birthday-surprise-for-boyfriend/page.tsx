@@ -82,6 +82,10 @@ export default function Page() {
       "label": "Sorry surprise for your partner"
     },
     {
+      "href": "/valentine",
+      "label": "Free Valentine surprise link"
+    },
+    {
       "href": "/blog/romantic-birthday-surprise-ideas-for-partner",
       "label": "Romantic birthday ideas for your partner"
     },
