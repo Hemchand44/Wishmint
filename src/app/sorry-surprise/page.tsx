@@ -83,13 +83,17 @@ export default function Page() {
           },
           {
             q: "How much does it cost?",
-            a: "WishMint is a one-time payment of \u20b949 at the launch price (regular \u20b999), with no subscription. It includes up to 25 photos, all 4 themes, a two-minute voice note, a letter and the interactive moments.",
+            a: "WishMint is a one-time payment of \u20b949 at the launch price (regular \u20b999), with no subscription. It includes up to 25 photos, a two-minute voice note, a letter, a sealed envelope, a memories scrapbook, a gift-box secret and promise, and a reply back.",
           },
         ],
         related: [
           {
             href: "/anniversary-surprise",
             label: "Anniversary surprise for your partner",
+          },
+          {
+            href: "/valentine",
+            label: "Free Valentine surprise link",
           },
           {
             href: "/birthday-surprise-for-girlfriend",
