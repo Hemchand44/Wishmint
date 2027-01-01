@@ -1,11 +1,12 @@
 /*
  * ChooseSurpriseSection — homepage service list: one card per live
  * WishMint service so visitors can see everything and pick.
- * Only services that actually exist are listed (birthday and sorry
- * films, the free valentine film, and two free surprises — the free
- * Valentine hook page keeps no card of its own, one Valentine card
- * only). Anniversary is NOT
- * listed: its film does not exist yet, so a card would strand users.
+ * Layout is 3 + 3: paid row (birthday film, sorry film, anniversary
+ * surprise) over free row (free valentine film, free New Year, free
+ * message generator) — one Valentine card only. The anniversary card
+ * links to the /anniversary-surprise page, not Studio: the anniversary
+ * film does not exist in Studio yet, so sending users there would
+ * strand them.
  * Server component, lazy-loaded card images, no client JS.
  */
 
@@ -52,12 +53,8 @@ const CSS = `
   gap: 12px;
   text-align: left;
 }
-/* Paid films first, centred as a pair; free surprises below. */
-.choose-surprise-grid-paid {
-  width: 100%;
-  margin-inline: auto;
-}
-.choose-surprise-grid-free > .choose-surprise-card:last-child {
+/* 3 + 3: paid row on top, free row below, both full width. */
+.choose-surprise-grid > .choose-surprise-card:last-child {
   grid-column: 1 / -1;
   width: calc(50% - 6px);
   justify-self: center;
@@ -65,12 +62,8 @@ const CSS = `
 @media (min-width: 820px) {
   .choose-surprise-rows { gap: 18px; }
   .choose-surprise-grid { gap: 18px; }
-  .choose-surprise-grid-paid {
-    /* Same card width as the 3-card free row: two cards + one gap. */
-    max-width: calc(((100% - 36px) * 2 / 3) + 18px);
-  }
-  .choose-surprise-grid-free { grid-template-columns: repeat(3, 1fr); }
-  .choose-surprise-grid-free > .choose-surprise-card:last-child {
+  .choose-surprise-grid { grid-template-columns: repeat(3, 1fr); }
+  .choose-surprise-grid > .choose-surprise-card:last-child {
     grid-column: auto;
     width: auto;
     justify-self: stretch;
@@ -169,6 +162,14 @@ const CARDS: ServiceCard[] = [
     cta: "Make sorry film",
     image: "/service-cards/card-sorry.webp",
     alt: "Sad cute panda holding an apology letter among pink flowers",
+  },
+  {
+    title: "Anniversary Surprise",
+    line: "Your year together in one private film link, from your photos and voice.",
+    href: "/anniversary-surprise",
+    cta: "See anniversary surprise",
+    image: "/service-cards/card-anniversary-couple.webp",
+    alt: "Happy couple looking at polaroid photos of their memories among roses and fairy lights",
   },
   {
     title: "Valentine Film",
