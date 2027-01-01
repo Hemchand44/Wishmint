@@ -41,14 +41,40 @@ const CSS = `
   margin: 0 auto 30px;
   max-width: 560px;
 }
+.choose-surprise-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 .choose-surprise-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
   text-align: left;
 }
+/* Paid films first, centred as a pair; free surprises below. */
+.choose-surprise-grid-paid {
+  width: 100%;
+  margin-inline: auto;
+}
+.choose-surprise-grid-free > .choose-surprise-card:last-child {
+  grid-column: 1 / -1;
+  width: calc(50% - 6px);
+  justify-self: center;
+}
 @media (min-width: 820px) {
-  .choose-surprise-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .choose-surprise-rows { gap: 18px; }
+  .choose-surprise-grid { gap: 18px; }
+  .choose-surprise-grid-paid {
+    /* Same card width as the 3-card free row: two cards + one gap. */
+    max-width: calc(((100% - 36px) * 2 / 3) + 18px);
+  }
+  .choose-surprise-grid-free { grid-template-columns: repeat(3, 1fr); }
+  .choose-surprise-grid-free > .choose-surprise-card:last-child {
+    grid-column: auto;
+    width: auto;
+    justify-self: stretch;
+  }
 }
 .choose-surprise-card {
   background: rgba(255, 253, 251, 0.96);
@@ -173,6 +199,37 @@ const CARDS: ServiceCard[] = [
   },
 ];
 
+const PAID_CARDS = CARDS.filter((card) => !card.free);
+const FREE_CARDS = CARDS.filter((card) => card.free);
+
+function ServiceCardView({ card }: { card: ServiceCard }) {
+  return (
+    <article className="choose-surprise-card">
+      <div className="choose-surprise-media">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={card.image}
+          alt={card.alt}
+          loading="lazy"
+          decoding="async"
+          width={640}
+          height={480}
+        />
+      </div>
+      <div className="choose-surprise-body">
+        <h3 className="choose-surprise-title">{card.title}</h3>
+        <p className="choose-surprise-line">{card.line}</p>
+        <a
+          className={`choose-surprise-btn${card.free ? " is-free" : ""}`}
+          href={card.href}
+        >
+          {card.cta}
+        </a>
+      </div>
+    </article>
+  );
+}
+
 export function ChooseSurpriseSection() {
   return (
     <section className="choose-surprise" aria-label="Choose your surprise">
@@ -184,32 +241,17 @@ export function ChooseSurpriseSection() {
           Films made from your photos, voice and letter — or a free surprise
           you can send right now. Pick what fits the moment.
         </p>
-        <div className="choose-surprise-grid">
-          {CARDS.map((card) => (
-            <article key={card.title} className="choose-surprise-card">
-              <div className="choose-surprise-media">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={card.image}
-                  alt={card.alt}
-                  loading="lazy"
-                  decoding="async"
-                  width={640}
-                  height={480}
-                />
-              </div>
-              <div className="choose-surprise-body">
-                <h3 className="choose-surprise-title">{card.title}</h3>
-                <p className="choose-surprise-line">{card.line}</p>
-                <a
-                  className={`choose-surprise-btn${card.free ? " is-free" : ""}`}
-                  href={card.href}
-                >
-                  {card.cta}
-                </a>
-              </div>
-            </article>
-          ))}
+        <div className="choose-surprise-rows">
+          <div className="choose-surprise-grid choose-surprise-grid-paid">
+            {PAID_CARDS.map((card) => (
+              <ServiceCardView key={card.title} card={card} />
+            ))}
+          </div>
+          <div className="choose-surprise-grid choose-surprise-grid-free">
+            {FREE_CARDS.map((card) => (
+              <ServiceCardView key={card.title} card={card} />
+            ))}
+          </div>
         </div>
       </div>
     </section>
