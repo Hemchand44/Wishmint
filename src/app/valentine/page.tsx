@@ -1,32 +1,33 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
-import ValentineCreator from "./ValentineCreator";
 import { nyHand, nyScript } from "../new-year/fonts";
 
 const PAGE_PATH = "/valentine";
+const STUDIO_PATH = "/studio?occasion=valentine";
 const HERO_IMAGE = "/valentine/hero.webp";
 
-const pageDescription = "Free Valentine surprise link + free Valentine film: up to 25 photos, a voice note and a letter, no payment. Send a heart they fill with petals.";
+const pageDescription =
+  "Make a free Valentine film from up to 25 photos, a voice note and a letter. It ends with the big question — no payment, private link for 365 days.";
 
 export const metadata: Metadata = {
-  title: "Free Valentine Surprise Link & Free Valentine Film",
+  title: "Free Valentine Film With Photos, Voice & Letter",
   keywords: [
-    "valentine surprise",
     "free valentine film",
     "valentine film with photos and voice",
-    "free valentine gift online",
-    "valentine wish link",
-    "online valentine card free",
+    "will you be my valentine link",
     "valentine surprise for girlfriend",
     "valentine surprise for boyfriend",
     "long distance valentine gift",
+    "free valentine gift online",
     "digital valentine gift",
+    "valentine wish link",
+    "online valentine card free",
   ],
   description: pageDescription,
   alternates: { canonical: PAGE_PATH },
   openGraph: buildOpenGraph({
-    title: "Free Valentine Surprise Link & Free Valentine Film | WishMint",
+    title: "Free Valentine Film With Photos, Voice & Letter | WishMint",
     description: pageDescription,
     url: PAGE_PATH,
     images: [
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
     ],
   }),
   twitter: buildTwitterCard({
-    title: "Free Valentine Surprise Link & Free Valentine Film | WishMint",
+    title: "Free Valentine Film With Photos, Voice & Letter | WishMint",
     description: pageDescription,
     images: [HERO_IMAGE],
   }),
@@ -49,36 +50,36 @@ export const metadata: Metadata = {
 
 const faqs = [
   {
-    q: "Is the Valentine surprise really free?",
-    a: "Yes, completely free. There is no sign-up and no payment. Add your name, their name and a small message if you like, then share the link on WhatsApp or anywhere else.",
-  },
-  {
     q: "Can I make a free Valentine film with photos and voice?",
     a: "Yes. In WishMint Studio you can make a free Valentine film from up to 25 of your photos, a two-minute voice note and a letter, ending with a 'Will you be my Valentine?' finale. It is sealed in a private link that stays active for 365 days, with no payment.",
   },
   {
-    q: "What does my partner see when they open the link?",
-    a: "A sealed envelope with their name on it. Inside is a little journey: they tap to fill a heart with petals, pop five hearts to reveal five reasons, scratch open a secret line from you, pick a promise you owe them, and finally read your letter. They can reply with an emoji and a line back.",
+    q: "Is the Valentine film really free?",
+    a: "Yes, completely free. There is no payment step for the Valentine film in Studio and no subscription. Birthday, sorry and anniversary films are paid; the Valentine film is free.",
   },
   {
-    q: "How do I send a Valentine wish link on WhatsApp?",
-    a: "Add both names, tap Create, and use the WhatsApp share button. The link opens in their phone browser — no app to install and no account needed for them.",
+    q: "Where do I make the Valentine film?",
+    a: "The film is made only in WishMint Studio. This page explains how it works; tap 'Make free Valentine film' and Studio opens with the Valentine occasion ready.",
+  },
+  {
+    q: "What does my partner see when they open the film link?",
+    a: "A shy panda with a little question, a sealed envelope, your note with your voice, a memories scrapbook of your photos, a gift box hiding a secret line, your letter, and finally the big question — 'Will you be my Valentine?' They can reply back to you from the film.",
   },
   {
     q: "We are in different cities. Will this still work?",
-    a: "Yes. The surprise travels as a private link, so distance does not matter. It is made for long-distance Valentine wishes — send it on 14 February or any day of Valentine week.",
+    a: "Yes. The film travels as a private link, so distance does not matter. It is made for long-distance Valentine wishes — send it on 14 February or any day of Valentine week, on WhatsApp or anywhere else.",
   },
   {
-    q: "Can they send one back?",
-    a: "Yes. After the letter they can reply to you and get a 'Send one back — free' button, so the surprise can travel both ways in seconds.",
+    q: "How long does my Valentine film link keep working?",
+    a: "The private film link stays active for 365 days. It opens in their phone browser — no app to install and no account needed for them.",
   },
   {
-    q: "How long does my Valentine link keep working?",
-    a: "The link carries both names and your message inside it, so it keeps opening as long as wishmint.in is online. There is no expiry date and nothing to renew.",
+    q: "What do I need to make the film?",
+    a: "Up to 25 photos of the two of you, a voice note of up to two minutes recorded in the browser, and a letter. If words are hard, the built-in letter helper can draft it from your answers.",
   },
   {
-    q: "What if I want something more personal?",
-    a: "Make the free WishMint Valentine film from up to 25 of your photos, a two-minute voice note and a letter, sealed in a private link that stays active for 365 days — completely free, no payment and no subscription.",
+    q: "Can they reply or send one back?",
+    a: "Yes. The film ends with a reply, so they can answer the big question and send a line back to you. They can also make their own free Valentine film in Studio and send it to you.",
   },
 ];
 
@@ -89,18 +90,9 @@ const jsonLd = {
       "@type": "WebPage",
       "@id": `https://wishmint.in${PAGE_PATH}#webpage`,
       url: `https://wishmint.in${PAGE_PATH}`,
-      name: "Free Valentine Surprise Link & Free Valentine Film",
+      name: "Free Valentine Film With Photos, Voice & Letter",
       description: pageDescription,
       isPartOf: { "@id": "https://wishmint.in/#website" },
-    },
-    {
-      "@type": "WebApplication",
-      "@id": `https://wishmint.in${PAGE_PATH}#tool`,
-      name: "WishMint Valentine Surprise",
-      url: `https://wishmint.in${PAGE_PATH}`,
-      applicationCategory: "LifestyleApplication",
-      operatingSystem: "Any",
-      offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
     },
     {
       "@type": "FAQPage",
@@ -113,6 +105,26 @@ const jsonLd = {
     },
   ],
 };
+
+const h2Style = {
+  fontFamily: "var(--ny-script), cursive",
+  fontSize: 38,
+  fontWeight: 700,
+  margin: "0 0 16px",
+} as const;
+
+const bodyStyle = { lineHeight: 1.7, color: "#6d2444", margin: "0 0 14px" } as const;
+
+const ctaStyle = {
+  display: "inline-block",
+  background: "#b83a6e",
+  color: "#fff",
+  fontWeight: 700,
+  textDecoration: "none",
+  padding: "13px 24px",
+  borderRadius: 999,
+  fontSize: 17,
+} as const;
 
 export default function ValentinePage() {
   return (
@@ -155,7 +167,7 @@ export default function ValentinePage() {
               margin: "0 0 14px",
             }}
           >
-            Free · No sign-up · 10 seconds
+            Free film · No payment · Private link
           </p>
           <h1
             style={{
@@ -166,7 +178,7 @@ export default function ValentinePage() {
               fontWeight: 700,
             }}
           >
-            Send a Valentine surprise they fill with petals
+            A free Valentine film from your photos, voice and letter
           </h1>
           <p
             style={{
@@ -178,20 +190,15 @@ export default function ValentinePage() {
           >
             Because some feelings deserve more than a forwarded image.
           </p>
-          <p
-            style={{
-              fontSize: 18,
-              lineHeight: 1.6,
-              color: "#6d2444",
-              margin: "0 0 30px",
-              maxWidth: 620,
-            }}
-          >
-            Your name, their name, one small message and a secret line — one
-            link. Inside it waits a little journey made only for them.
+          <p style={{ ...bodyStyle, fontSize: 18, maxWidth: 640 }}>
+            Turn up to 25 of your photos, a two-minute voice note and a letter
+            into a little Valentine film that ends with the big question:
+            &ldquo;Will you be my Valentine?&rdquo; The film is completely
+            free and is made in WishMint Studio.
           </p>
-
-          <ValentineCreator />
+          <Link href={STUDIO_PATH} style={ctaStyle}>
+            Make free Valentine film
+          </Link>
 
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -210,16 +217,48 @@ export default function ValentinePage() {
           />
 
           <section style={{ marginTop: 44 }}>
-            <h2
+            <h2 style={h2Style}>What is the free Valentine film?</h2>
+            <p style={bodyStyle}>
+              It is a private, personal film made from your own memories — not
+              a forwarded card and not a template with only names changed.
+              Your photos become a memories scrapbook, your voice plays at the
+              tender moment, and your letter carries the words you actually
+              mean. The film is sealed in a private link that stays active for
+              365 days, and making it costs nothing: there is no payment step
+              for the Valentine film.
+            </p>
+            <p style={bodyStyle}>
+              It suits a girlfriend, a boyfriend, a spouse, or the person you
+              have been meaning to ask. If you are in different cities, the
+              link reaches them in seconds on WhatsApp — courier gifts miss
+              dates, a link never does.
+            </p>
+          </section>
+
+          <section style={{ marginTop: 44 }}>
+            <h2 style={h2Style}>How to make it, step by step</h2>
+            <ol
               style={{
-                fontFamily: "var(--ny-script), cursive",
-                fontSize: 38,
-                fontWeight: 700,
-                margin: "0 0 16px",
+                lineHeight: 1.9,
+                fontSize: 16,
+                color: "#6d2444",
+                paddingLeft: 22,
+                margin: "0 0 18px",
               }}
             >
-              What is inside the surprise?
-            </h2>
+              <li>Open Studio with the Valentine occasion ready.</li>
+              <li>Answer a few small questions — how you met, a favourite memory, what your heart wants to say.</li>
+              <li>Add up to 25 photos and record a voice note of up to two minutes.</li>
+              <li>Write your letter, or let the letter helper draft it from your answers.</li>
+              <li>Seal the film free and share the private link on WhatsApp or anywhere.</li>
+            </ol>
+            <Link href={STUDIO_PATH} style={ctaStyle}>
+              Make free Valentine film
+            </Link>
+          </section>
+
+          <section style={{ marginTop: 44 }}>
+            <h2 style={h2Style}>What is inside the film?</h2>
             <ul
               style={{
                 lineHeight: 1.9,
@@ -229,12 +268,12 @@ export default function ValentinePage() {
                 margin: 0,
               }}
             >
-              <li>A sealed envelope with their name on it</li>
-              <li>Tap by tap, petals fill an empty heart</li>
-              <li>Five hearts to pop — five reasons you love them</li>
-              <li>A scratch card hiding your secret line</li>
-              <li>A promise they pick, then your letter as the finale</li>
-              <li>A reply back to you, plus a free “send one back” button</li>
+              <li>A shy panda who has a little question to ask</li>
+              <li>A sealed envelope with a red wax seal</li>
+              <li>Your note, with your own voice playing beside it</li>
+              <li>A memories scrapbook of your photos, polaroid by polaroid</li>
+              <li>A gift box hiding a secret line and a promise</li>
+              <li>Your letter, then the big question finale and their reply</li>
             </ul>
           </section>
 
@@ -247,49 +286,21 @@ export default function ValentinePage() {
               padding: "28px 24px",
             }}
           >
-            <h2
-              style={{
-                fontFamily: "var(--ny-script), cursive",
-                fontSize: 38,
-                fontWeight: 700,
-                margin: "0 0 12px",
-              }}
-            >
-              Want the full film? It&rsquo;s free
+            <h2 style={{ ...h2Style, margin: "0 0 12px" }}>
+              Ready when your heart is
             </h2>
-            <p style={{ lineHeight: 1.7, color: "#6d2444", margin: "0 0 16px" }}>
-              Go beyond the link: make a free Valentine film from up to 25 of
-              your photos, a two-minute voice note and a letter, ending with a
-              &ldquo;Will you be my Valentine?&rdquo; finale. No payment — the
-              private film link stays active for 365 days.
+            <p style={{ ...bodyStyle, margin: "0 0 16px" }}>
+              Valentine week is short and 14 February comes fast. Make the
+              film free in Studio now and send the private link whenever the
+              moment feels right.
             </p>
-            <Link
-              href="/studio?occasion=valentine"
-              style={{
-                display: "inline-block",
-                background: "#b83a6e",
-                color: "#fff",
-                fontWeight: 700,
-                textDecoration: "none",
-                padding: "12px 22px",
-                borderRadius: 999,
-              }}
-            >
-              Make the free Valentine film
+            <Link href={STUDIO_PATH} style={ctaStyle}>
+              Make free Valentine film
             </Link>
           </section>
 
           <section style={{ marginTop: 44 }}>
-            <h2
-              style={{
-                fontFamily: "var(--ny-script), cursive",
-                fontSize: 38,
-                fontWeight: 700,
-                margin: "0 0 16px",
-              }}
-            >
-              Questions, answered
-            </h2>
+            <h2 style={h2Style}>Questions, answered</h2>
             {faqs.map((item) => (
               <div key={item.q} style={{ marginBottom: 20 }}>
                 <h3 style={{ fontSize: 18, margin: "0 0 6px" }}>{item.q}</h3>
@@ -301,46 +312,26 @@ export default function ValentinePage() {
           </section>
 
           <section style={{ marginTop: 44 }}>
-            <h2
-              style={{
-                fontFamily: "var(--ny-script), cursive",
-                fontSize: 38,
-                fontWeight: 700,
-                margin: "0 0 16px",
-              }}
-            >
-              A Valentine gift for long-distance hearts
-            </h2>
-            <p style={{ lineHeight: 1.7, color: "#6d2444", margin: "0 0 14px" }}>
-              Courier gifts miss dates; a link never does. This free Valentine
-              surprise reaches your girlfriend or boyfriend in another city in
-              seconds, and it feels personal because the heart carries their
-              name and the letter carries your words.
-            </p>
-            <p style={{ lineHeight: 1.7, color: "#6d2444", margin: 0 }}>
-              Planning more? See our{" "}
-              <Link
-                href="/birthday-surprise-for-girlfriend"
-                style={{ color: "#b83a6e", fontWeight: 600 }}
-              >
+            <h2 style={h2Style}>More ways to make them feel it</h2>
+            <p style={bodyStyle}>
+              Planning beyond Valentine? See our{" "}
+              <Link href="/birthday-surprise-for-girlfriend" style={{ color: "#b83a6e", fontWeight: 600 }}>
                 birthday surprise for girlfriend
               </Link>
               ,{" "}
-              <Link
-                href="/birthday-surprise-for-boyfriend"
-                style={{ color: "#b83a6e", fontWeight: 600 }}
-              >
+              <Link href="/birthday-surprise-for-boyfriend" style={{ color: "#b83a6e", fontWeight: 600 }}>
                 birthday surprise for boyfriend
-              </Link>{" "}
-              and{" "}
-              <Link
-                href="/anniversary-surprise"
-                style={{ color: "#b83a6e", fontWeight: 600 }}
-              >
+              </Link>
+              ,{" "}
+              <Link href="/anniversary-surprise" style={{ color: "#b83a6e", fontWeight: 600 }}>
                 anniversary surprise
               </Link>{" "}
-              pages — or make the full Valentine film free from your photos and voice note in{" "}
-              <Link href="/studio?occasion=valentine" style={{ color: "#b83a6e", fontWeight: 600 }}>
+              and{" "}
+              <Link href="/sorry-surprise" style={{ color: "#b83a6e", fontWeight: 600 }}>
+                sorry surprise
+              </Link>{" "}
+              pages. For Valentine, the film is free — make it in{" "}
+              <Link href={STUDIO_PATH} style={{ color: "#b83a6e", fontWeight: 600 }}>
                 WishMint Studio
               </Link>
               .
@@ -367,8 +358,8 @@ export default function ValentinePage() {
           WishMint
         </Link>{" "}
         ·{" "}
-        <Link href="/studio?occasion=valentine" style={{ color: "#b83a6e" }}>
-          Make the free Valentine film
+        <Link href={STUDIO_PATH} style={{ color: "#b83a6e" }}>
+          Make free Valentine film
         </Link>
       </footer>
     </>
