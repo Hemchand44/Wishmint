@@ -294,7 +294,7 @@ export default function ValentinePage() {
                 anniversary surprise
               </Link>{" "}
               pages — or make the full film from your photos and voice note in{" "}
-              <Link href="/studio" style={{ color: "#b83a6e", fontWeight: 600 }}>
+              <Link href="/studio?occasion=valentine" style={{ color: "#b83a6e", fontWeight: 600 }}>
                 WishMint Studio
               </Link>
               .
@@ -321,7 +321,7 @@ export default function ValentinePage() {
           WishMint
         </Link>{" "}
         ·{" "}
-        <Link href="/studio" style={{ color: "#b83a6e" }}>
+        <Link href="/studio?occasion=valentine" style={{ color: "#b83a6e" }}>
           Make a personal film
         </Link>
       </footer>

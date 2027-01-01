@@ -50,6 +50,8 @@ const OCCASION_LETTER_GUIDE: Record<OccasionId, string> = {
         "This is an anniversary letter to the sender's partner. It is NOT a birthday: never mention birthdays. Celebrate the years together and end with a happy anniversary wish.",
     sorry:
         "This is an apology letter. It is NOT a birthday: never mention birthdays or celebration. Name what the sender did, acknowledge how it must have felt, and say what will change. No excuses, no 'sorry but'. End with a sincere apology, not a wish.",
+    valentine:
+        "This is a romantic Valentine letter ending with the sender asking the recipient to be their Valentine. It is NOT a birthday: never mention birthdays or apologising. Structure: the first meeting or a tender shared memory, what the sender loves most about them, the feeling they have kept in their heart, and end by gently asking 'Will you be my Valentine?' in the sender's own words.",
     "just-because":
         "This letter has no occasion — the sender is writing just because. It is NOT a birthday: never mention birthdays. End with a warm, simple closing line.",
 };

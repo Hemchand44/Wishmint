@@ -15,6 +15,11 @@ const SorryFilm = dynamic(
   () => import("@/components/film/SorryFilm").then((m) => m.SorryFilm),
   { ssr: false }
 );
+// Valentine scenes load ONLY for valentine films.
+const ValentineFilm = dynamic(
+  () => import("@/components/film/ValentineFilm").then((m) => m.ValentineFilm),
+  { ssr: false }
+);
 import type { FilmGift } from "@/lib/gifts";
 import type { MockGift } from "@/lib/mock/gift-aarav";
 
@@ -51,6 +56,8 @@ export function PublicFilm({ gift }: { gift: FilmGift | MockGift }) {
       <div className="story-page-inner">
         {gift.occasion === "sorry" ? (
           <SorryFilm gift={gift} />
+        ) : gift.occasion === "valentine" ? (
+          <ValentineFilm gift={gift} />
         ) : (
           <StoryStage gift={gift} mode="public" />
         )}

@@ -1,18 +1,19 @@
 // ============================================================
 // WishMint — Occasion Config
 // One film engine, several occasions. Birthday is the original;
-// sorry has its own scenes (SorryFilm, lazy-loaded) (never "Happy Birthday" outside birthday).
+// sorry + valentine have their own scenes (SorryFilm / ValentineFilm,
+// lazy-loaded) (never "Happy Birthday" outside birthday).
 // Values are plain strings in the DB (Gift.occasion), validated here.
 // ============================================================
 
-export type OccasionId = "birthday" | "anniversary" | "sorry" | "just-because";
+export type OccasionId = "birthday" | "anniversary" | "sorry" | "valentine" | "just-because";
 
 export const DEFAULT_OCCASION: OccasionId = "birthday";
 
 // Only occasions with a real, distinct film are offered in Studio.
 // Anniversary / just-because definitions stay for later, but they are
 // not selectable until their own films exist.
-export const OCCASION_ORDER: OccasionId[] = ["birthday", "sorry"];
+export const OCCASION_ORDER: OccasionId[] = ["birthday", "sorry", "valentine"];
 
 export interface OccasionDefinition {
   id: OccasionId;
@@ -78,6 +79,20 @@ export const OCCASIONS: Record<OccasionId, OccasionDefinition> = {
     defaultSecret:
       "A little secret — you matter more to me than my pride ever will. I'm sorry.",
     replayLabel: "Read it again",
+    hasCandles: false,
+    hasBirthdayDate: false,
+  },
+  valentine: {
+    id: "valentine",
+    label: "Valentine",
+    hint: "Ask the big question",
+    finaleGreeting: "Will you be my Valentine,",
+    finaleGreetingHi: "क्या तुम मेरी Valentine बनोगी,",
+    keepsakeLine: "Be My Valentine",
+    filmNoun: "A Valentine film",
+    defaultSecret:
+      "A little secret — har din tumhaare saath hi Valentine lagta hai.",
+    replayLabel: "Feel it again",
     hasCandles: false,
     hasBirthdayDate: false,
   },
