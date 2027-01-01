@@ -64,21 +64,6 @@ const CSS = `
   aspect-ratio: 4 / 3;
   object-fit: cover;
 }
-.choose-surprise-tag {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  font-family: var(--font-ui);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--color-accent-strong);
-  color: #fff;
-  box-shadow: 0 4px 12px -4px rgba(143, 70, 80, 0.55);
-}
-.choose-surprise-tag.is-free { background: #2e7d5b; }
 .choose-surprise-body {
   padding: 14px 16px 16px;
   display: flex;
@@ -133,7 +118,6 @@ const CSS = `
 type ServiceCard = {
   title: string;
   line: string;
-  tag?: string;
   free?: boolean;
   href: string;
   cta: string;
@@ -147,13 +131,12 @@ const CARDS: ServiceCard[] = [
     line: "Photos, your voice and a letter in one private birthday film link.",
     href: "/studio",
     cta: "Make birthday film",
-    image: "/service-cards/card-birthday.webp",
+    image: "/service-cards/card-birthday-family.webp",
     alt: "Happy family celebrating around a birthday cake with balloons",
   },
   {
     title: "Sorry Film",
     line: "Say sorry with a film they play through, not a plain text.",
-    tag: "₹49",
     href: "/studio?occasion=sorry",
     cta: "Make sorry film",
     image: "/service-cards/card-sorry.webp",
@@ -162,7 +145,6 @@ const CARDS: ServiceCard[] = [
   {
     title: "Valentine Film",
     line: "A romantic film that ends with the big question for your Valentine.",
-    tag: "₹49",
     href: "/studio?occasion=valentine",
     cta: "Make Valentine film",
     image: "/service-cards/card-valentine.webp",
@@ -171,7 +153,6 @@ const CARDS: ServiceCard[] = [
   {
     title: "Free Valentine Surprise",
     line: "A free heart they fill with petals, with your secret line inside.",
-    tag: "FREE",
     free: true,
     href: "/valentine",
     cta: "Send free surprise",
@@ -181,7 +162,6 @@ const CARDS: ServiceCard[] = [
   {
     title: "Free New Year Surprise",
     line: "A free Happy New Year link with a snowman, balloons and fireworks.",
-    tag: "FREE",
     free: true,
     href: "/new-year",
     cta: "Send free surprise",
@@ -191,7 +171,6 @@ const CARDS: ServiceCard[] = [
   {
     title: "Birthday Message Generator",
     line: "Free heartfelt birthday messages you can copy in seconds.",
-    tag: "FREE",
     free: true,
     href: "/birthday-message-generator",
     cta: "Write a message",
@@ -224,13 +203,6 @@ export function ChooseSurpriseSection() {
                   width={640}
                   height={480}
                 />
-                {card.tag ? (
-                  <span
-                    className={`choose-surprise-tag${card.free ? " is-free" : ""}`}
-                  >
-                    {card.tag}
-                  </span>
-                ) : null}
               </div>
               <div className="choose-surprise-body">
                 <h3 className="choose-surprise-title">{card.title}</h3>
