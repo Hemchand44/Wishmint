@@ -8,7 +8,7 @@ const PAGE_PATH = "/valentine";
 const HERO_IMAGE = "/valentine/hero.webp";
 
 const pageDescription =
-  "Create a free Valentine surprise link in seconds — they tap to fill a heart with petals and open your sealed letter. Add both names, share on WhatsApp. No sign-up, no payment.";
+  "Create a free Valentine surprise link in seconds — they open an envelope, fill a heart, pop five reasons, scratch a secret and read your letter. Add both names, share on WhatsApp. No sign-up, no payment.";
 
 export const metadata: Metadata = {
   title: "Free Valentine Surprise Link — A Heart They Fill With Petals",
@@ -53,7 +53,7 @@ const faqs = [
   },
   {
     q: "What does my partner see when they open the link?",
-    a: "An empty heart with their name on it and a note that you sealed a letter inside. They tap the heart to fill it with petals, and when it is full your sealed letter opens with your message and name.",
+    a: "A sealed envelope with their name on it. Inside is a little journey: they tap to fill a heart with petals, pop five hearts to reveal five reasons, scratch open a secret line from you, pick a promise you owe them, and finally read your letter. They can reply with an emoji and a line back.",
   },
   {
     q: "How do I send a Valentine wish link on WhatsApp?",
@@ -65,7 +65,7 @@ const faqs = [
   },
   {
     q: "Can they send one back?",
-    a: "Yes. After opening your letter they get a 'Send one back — free' button, so the surprise can travel both ways in seconds.",
+    a: "Yes. After the letter they can reply to you and get a 'Send one back — free' button, so the surprise can travel both ways in seconds.",
   },
   {
     q: "How long does my Valentine link keep working?",
@@ -182,9 +182,8 @@ export default function ValentinePage() {
               maxWidth: 620,
             }}
           >
-            Your name, their name, one small message — and one link. Inside
-            it, an empty heart waits for their taps. Petal by petal it fills,
-            and then your sealed letter opens.
+            Your name, their name, one small message and a secret line — one
+            link. Inside it waits a little journey made only for them.
           </p>
 
           <ValentineCreator />
@@ -225,10 +224,12 @@ export default function ValentinePage() {
                 margin: 0,
               }}
             >
-              <li>An empty heart with their name on it</li>
-              <li>Tap by tap, petals fill the heart</li>
-              <li>Your sealed letter opens when it is full</li>
-              <li>A free “send one back” button, so love travels both ways</li>
+              <li>A sealed envelope with their name on it</li>
+              <li>Tap by tap, petals fill an empty heart</li>
+              <li>Five hearts to pop — five reasons you love them</li>
+              <li>A scratch card hiding your secret line</li>
+              <li>A promise they pick, then your letter as the finale</li>
+              <li>A reply back to you, plus a free “send one back” button</li>
             </ul>
           </section>
 

@@ -6,6 +6,7 @@ export default function ValentineCreator() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [message, setMessage] = useState("");
+  const [secret, setSecret] = useState("");
   const [created, setCreated] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -15,10 +16,11 @@ export default function ValentineCreator() {
       to: to.trim() || "you",
     });
     if (message.trim()) params.set("msg", message.trim().slice(0, 280));
+    if (secret.trim()) params.set("secret", secret.trim().slice(0, 140));
     const origin =
       typeof window !== "undefined" ? window.location.origin : "https://wishmint.in";
     return `${origin}/valentine/for-you?${params.toString()}`;
-  }, [from, to, message]);
+  }, [from, to, message, secret]);
 
   const whatsappShare = `https://wa.me/?text=${encodeURIComponent(
     `I made a little Valentine surprise for you ❤️ Open it when you have a quiet minute: ${link}`
@@ -92,7 +94,18 @@ export default function ValentineCreator() {
         }}
         placeholder="One line only you could write…"
         rows={3}
-        style={{ ...inputStyle, resize: "vertical", marginBottom: 22 }}
+        style={{ ...inputStyle, resize: "vertical" }}
+      />
+
+      <label style={labelStyle}>A secret line to scratch open (optional)</label>
+      <input
+        value={secret}
+        onChange={(event) => {
+          setSecret(event.target.value.slice(0, 140));
+          setCreated(false);
+        }}
+        placeholder="Hidden under a scratch card…"
+        style={{ ...inputStyle, marginBottom: 22 }}
       />
 
       <button
@@ -170,8 +183,9 @@ export default function ValentineCreator() {
             </button>
           </div>
           <p style={{ margin: "14px 0 0", fontSize: 14, color: "#8a5a70" }}>
-            They tap to fill a heart with petals, then your sealed letter
-            opens. No app, no account — it opens in their browser.
+            They open an envelope, tap to fill a heart, pop five reasons,
+            scratch your secret line, pick a promise, then read your letter —
+            and can reply back. No app, no account, it opens in their browser.
           </p>
         </div>
       ) : null}
