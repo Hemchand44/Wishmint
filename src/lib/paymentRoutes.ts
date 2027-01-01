@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { TIERS, type TierId } from "@/lib/config/pricing";
+import { asOccasion, isFreeOccasion } from "@/lib/config/occasions";
 import { editTokenMatches, giftMediaPrefix } from "@/lib/cloudinary";
 import {
     getRazorpayConfig,
@@ -132,6 +133,7 @@ async function fetchGiftForOrder(db: PaymentDbClient, slug: string) {
             status: true,
             creatorPhone: true,
             creatorEmail: true,
+            occasion: true,
             photos: { select: { id: true, publicId: true, externalUrl: true } },
             payments: {
                 orderBy: { createdAt: "desc" },
@@ -350,6 +352,15 @@ export async function handleCreateOrder(request: Request, deps?: PaymentRouteDep
             return bad("This gift is already paid for", 409, {
                 code: "ALREADY_PAID",
                 live: true,
+                slug: gift.slug,
+            });
+        }
+        // Free occasions (Valentine) never take payment — refuse the order
+        // outright so no Razorpay charge can ever be created for them.
+        if (isFreeOccasion(asOccasion(gift.occasion))) {
+            return bad("This film is free — no payment is needed.", 400, {
+                code: "FREE_OCCASION",
+                free: true,
                 slug: gift.slug,
             });
         }

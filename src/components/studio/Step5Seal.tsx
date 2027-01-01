@@ -303,6 +303,7 @@ export function Step5Seal({ onBack }: Step5Props) {
     "Fields marked * are required.";
   const { draft, dispatch, clearDraft } = useDraft();
   const tier = TIERS[draft.tierId];
+  const isFreeFilm = OCCASIONS[draft.occasion].free;
   const theme = THEMES[draft.themeId];
 
   const [sealing, setSealing] = useState(false);
@@ -680,8 +681,28 @@ export function Step5Seal({ onBack }: Step5Props) {
         return;
       }
 
-      // Not live yet means payment is still due (the dev flag skips this step)
-      if (!live) {
+      // Free occasion (Valentine): seal directly, no payment step at all.
+      if (!live && isFreeFilm) {
+        setProgress("Sealing your free film…");
+        const sealRes = await fetch(
+          `/api/gifts/${encodeURIComponent(slug!)}/seal`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ editToken: editToken! }),
+          }
+        );
+        if (sealRes.ok) {
+          live = true;
+          finalizePaidGift();
+        } else {
+          const errData = (await sealRes.json().catch(() => null)) as { error?: string } | null;
+          setSealErrorMessage(errData?.error || t.sealError);
+          setSealError(true);
+          return;
+        }
+      } else if (!live) {
+        // Not live yet means payment is still due (the dev flag skips this step)
         savePendingGift({ slug: slug!, editToken: editToken!, warn: false, editing: false });
         setProgress(t.openingPayment);
         const clientPrefill = {
@@ -731,6 +752,30 @@ export function Step5Seal({ onBack }: Step5Props) {
 
   async function payNow() {
     if (!sealed || paying || checkingStatus) return;
+    if (isFreeFilm) {
+      // Free film left unsealed by an earlier failure: seal, never pay.
+      setPaying(true);
+      try {
+        const sealRes = await fetch(
+          `/api/gifts/${encodeURIComponent(sealed.slug)}/seal`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ editToken: sealed.editToken }),
+          }
+        );
+        if (sealRes.ok) {
+          finalizePaidGift();
+          setSealed({ ...sealed, live: true });
+        } else {
+          setPayError(true);
+        }
+      } catch {
+        setPayError(true);
+      }
+      setPaying(false);
+      return;
+    }
     setPaying(true);
     setPayPhase("opening");
     setPayError(false);
@@ -828,7 +873,7 @@ export function Step5Seal({ onBack }: Step5Props) {
             {sealed.live ? t.sealedLiveTitle : t.sealedTitle}
           </h2>
           <p className="s5-note" style={{ marginTop: 0, opacity: 0.82 }}>
-            {sealed.live ? t.liveNote : t.pendingNote}
+            {sealed.live ? t.liveNote : isFreeFilm ? "Your free film is almost ready — seal it to open the link." : t.pendingNote}
           </p>
           {sealed.warn && (
             <p role="alert" className="s5-note" style={{ opacity: 0.82 }}>
@@ -881,7 +926,9 @@ export function Step5Seal({ onBack }: Step5Props) {
                       : payPhase === "confirming"
                         ? t.payConfirming
                         : t.openingPayment
-                    : t.payNow.replace("{amount}", String(tier.price))}
+                    : isFreeFilm
+                      ? "Seal my free film"
+                      : t.payNow.replace("{amount}", String(tier.price))}
                 </button>
               )}
             </div>
@@ -1253,6 +1300,10 @@ export function Step5Seal({ onBack }: Step5Props) {
             <dd>{OCCASIONS[draft.occasion].label}</dd>
             <dt>{t.summaryPlan}</dt>
             <dd>
+              {isFreeFilm ? (
+                <span>Valentine film · Free</span>
+              ) : (
+                <>
               <span>{t.summaryPlanOffer || OFFER_LABEL} · ₹{OFFER_PRICE}</span>{" "}
               <span
                 style={{
@@ -1271,6 +1322,8 @@ export function Step5Seal({ onBack }: Step5Props) {
                   .replace("{offerPrice}", String(OFFER_PRICE))
                   .replace("{listPrice}", String(LIST_PRICE))}
               </span>
+                </>
+              )}
             </dd>
             <dt>{t.summaryPhotos}</dt>
             <dd>{`${draft.photos.length} / ${tier.photos}`}</dd>
