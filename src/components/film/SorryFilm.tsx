@@ -5,7 +5,7 @@
 // reference video: sad panda plea (playful ERROR if refused)
 // → sealed envelope with wax seal → sorry note (+ voice) →
 // memories scrapbook → gift box tap → long letter → hug
-// finale + reply. Full-bleed generated watercolor artwork per
+// finale + reply. Full-bleed Bubu character artwork per
 // scene, script typography, scrapbook collage, light CSS
 // animations only. Lazy-loaded only for occasion === "sorry"
 // so birthday films never download this code or artwork.
@@ -19,10 +19,12 @@ import { nyHand, nyScript } from "@/app/new-year/fonts";
 type Gift = FilmGift | MockGift;
 
 const ART = {
-  panda: "/sorry-film/panda-sad.webp",
-  envelope: "/sorry-film/envelope.webp",
-  giftbox: "/sorry-film/giftbox.webp",
-  hug: "/sorry-film/hug.webp",
+  sad: "/sorry-film/bubu-sad.webp",
+  crying: "/sorry-film/bubu-crying.webp",
+  envelope: "/sorry-film/bubu-envelope.webp",
+  gift: "/sorry-film/bubu-gift.webp",
+  letter: "/sorry-film/bubu-letter.webp",
+  hug: "/sorry-film/bubu-hug.webp",
 };
 
 const CSS = `
@@ -172,14 +174,19 @@ export function SorryFilm({ gift }: { gift: Gift }) {
     setSent(true);
   }
 
-  const bg =
-    scene === 1 || scene === 2 || scene === 5
+  const bg = refused
+    ? ART.crying
+    : scene === 1
       ? ART.envelope
-      : scene === 4
-        ? null
-        : scene === 6
-          ? ART.hug
-          : ART.panda;
+      : scene === 2
+        ? ART.crying
+        : scene === 4
+          ? null
+          : scene === 5
+            ? ART.letter
+            : scene === 6
+              ? ART.hug
+              : ART.sad;
 
   return (
     <div className={`sf-root ${nyScript.variable} ${nyHand.variable}`}>
@@ -288,7 +295,7 @@ export function SorryFilm({ gift }: { gift: Gift }) {
               onClick={() => setBoxOpen(true)}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ART.giftbox} alt="Two ribbon gift boxes with rose petals" loading="lazy" />
+              <img src={ART.gift} alt="Bubu holding a pink gift box" loading="lazy" />
             </button>
             {boxOpen ? (
               <div className="sf-burst" aria-hidden>
