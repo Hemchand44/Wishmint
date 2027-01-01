@@ -22,6 +22,8 @@ import { Step5Seal } from "@/components/studio/Step5Seal";
 import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 import { triggerSideSparkles } from "@/lib/film/sideSparkles";
 import en from "@/lib/messages/en.json";
+import { useDraft } from "@/lib/studio/DraftContext";
+import { OCCASIONS } from "@/lib/config/occasions";
 
 const TOTAL_STEPS = 5;
 
@@ -43,6 +45,7 @@ const STEP_LABELS = [
  * - PlanChip reads ?tier= on the client.
  */
 export function StudioShell() {
+  const { draft } = useDraft();
   const [step, setStep] = useState(0); // 0-indexed
   const [sheetOpen, setSheetOpen] = useState(false);
   const [previewKey, setPreviewKey] = useState(0); // bump to replay preview
@@ -156,7 +159,7 @@ export function StudioShell() {
 
             {/* Price chip */}
             <div className="studio-plan">
-              <PlanChip />
+              <PlanChip free={OCCASIONS[draft.occasion].free} />
             </div>
           </div>
         </header>

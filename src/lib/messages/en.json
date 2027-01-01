@@ -464,11 +464,11 @@
         "letterPlaceholder": "Write the words only you can say..."
       },
       "anniversary": {
-        "prompt1": "What's one moment from your story you never want to forget?",
-        "prompt2": "What do you love most about the life you share?",
-        "prompt3": "What promise do you want to make for the years ahead?",
-        "voiceIntro": "Optional. Up to 2 minutes. Tell them what these years with them have meant.",
-        "letterPlaceholder": "Write to the person you would choose again..."
+        "prompt1": "How did you first meet — what do you still remember about that first meeting?",
+        "prompt2": "What's your sweetest memory from this year together, the one you keep replaying?",
+        "prompt3": "What promise do you want to make for the coming year together?",
+        "voiceIntro": "Optional. Up to 2 minutes. Tell them what this year with them has meant, in your own voice.",
+        "letterPlaceholder": "Write to the person you would choose again — your first meeting, your sweetest memory, your promise for the coming year..."
       },
       "sorry": {
         "prompt1": "What happened — say it plainly, in your own words?",

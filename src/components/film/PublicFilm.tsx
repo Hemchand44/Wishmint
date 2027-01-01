@@ -20,6 +20,11 @@ const ValentineFilm = dynamic(
   () => import("@/components/film/ValentineFilm").then((m) => m.ValentineFilm),
   { ssr: false }
 );
+// Anniversary scenes load ONLY for anniversary films.
+const AnniversaryFilm = dynamic(
+  () => import("@/components/film/AnniversaryFilm").then((m) => m.AnniversaryFilm),
+  { ssr: false }
+);
 import type { FilmGift } from "@/lib/gifts";
 import type { MockGift } from "@/lib/mock/gift-aarav";
 
@@ -58,6 +63,8 @@ export function PublicFilm({ gift }: { gift: FilmGift | MockGift }) {
           <SorryFilm gift={gift} />
         ) : gift.occasion === "valentine" ? (
           <ValentineFilm gift={gift} />
+        ) : gift.occasion === "anniversary" ? (
+          <AnniversaryFilm gift={gift} />
         ) : (
           <StoryStage gift={gift} mode="public" />
         )}

@@ -314,7 +314,12 @@ function SinglePlanCard({
             letterSpacing: "0.02em",
           }}
         >
-          {en.landing.pricing.oneTimePayment}
+          {en.landing.pricing.oneTimePayment} Birthday and sorry films.
+          The{" "}
+          <a href="/studio?occasion=valentine" style={{ color: "#2e7d5b", fontWeight: 700 }}>
+            Valentine film is free
+          </a>
+          .
         </p>
       </div>
 

@@ -47,7 +47,7 @@ Rules:
 const OCCASION_LETTER_GUIDE: Record<OccasionId, string> = {
     birthday: "This is a birthday letter. End with a short birthday wish.",
     anniversary:
-        "This is an anniversary letter to the sender's partner. It is NOT a birthday: never mention birthdays. Celebrate the years together and end with a happy anniversary wish.",
+        "This is an anniversary letter to the sender's partner. It is NOT a birthday: never mention birthdays, apologising, or asking them to be your Valentine. Structure: how they first met, their sweetest memory from the time together, what this year with them has meant, and a promise for the coming year. End with a happy anniversary wish.",
     sorry:
         "This is an apology letter. It is NOT a birthday: never mention birthdays or celebration. Name what the sender did, acknowledge how it must have felt, and say what will change. No excuses, no 'sorry but'. End with a sincere apology, not a wish.",
     valentine:

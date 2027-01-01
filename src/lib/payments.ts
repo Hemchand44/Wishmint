@@ -44,6 +44,7 @@ export interface GiftWithPaymentsSummary {
     status: string;
     creatorPhone?: string | null;
     creatorEmail?: string | null;
+    occasion?: string | null;
     photos?: Array<{
         id: string;
         publicId: string | null;

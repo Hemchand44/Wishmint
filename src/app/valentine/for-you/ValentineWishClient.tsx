@@ -676,11 +676,11 @@ export default function ValentineWishClient() {
                 color: "#6d2444",
               }}
             >
-              Want to say it with your own photos and voice? Make a personal
-              WishMint film — up to 25 photos, a two-minute voice note and a
-              letter, sealed in a private link for ₹49 launch price (regular ₹99).{" "}
+              Want to say it with your own photos and voice? Make the free
+              WishMint Valentine film — up to 25 photos, a two-minute voice note and a
+              letter, sealed in a private link, completely free.{" "}
               <Link href="/studio?occasion=valentine" style={{ color: "#b83a6e", fontWeight: 700 }}>
-                Make the full film
+                Make the free film
               </Link>
             </p>
           </section>

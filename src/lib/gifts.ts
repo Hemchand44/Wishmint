@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { giftAarav, type MockGift } from "@/lib/mock/gift-aarav";
-import { giftSorryDemo, giftValentineDemo } from "@/lib/mock/gift-occasions";
+import { giftAnniversaryDemo, giftSorryDemo, giftValentineDemo } from "@/lib/mock/gift-occasions";
 import { asOccasion, occasionFinaleMessage, type OccasionId } from "@/lib/config/occasions";
 import { THEMES, type ThemeId } from "@/lib/config/themes";
 import {
@@ -20,6 +20,7 @@ const STATIC_DEMO_GIFTS: Record<string, MockGift> = {
     aarav: giftAarav,
     "sorry-demo": giftSorryDemo,
     "valentine-demo": giftValentineDemo,
+    "anniversary-demo": giftAnniversaryDemo,
 };
 
 function getStaticDemoGift(slug: string): MockGift | null {
