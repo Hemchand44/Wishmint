@@ -3,8 +3,7 @@ import { RecipientLandingPage } from "@/components/landing/RecipientLandingPage"
 import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
 
 const PAGE_PATH = "/anniversary-surprise";
-const pageDescription =
-  "An anniversary surprise made from your own memories: turn up to 25 photos, a two-minute voice note and a letter into a private interactive WishMint film for ₹49. Balloon-pop photos, a secret scratch message, a promise wheel and a voice reply back — perfect when you are celebrating from different cities.";
+const pageDescription = "Anniversary surprise from your own memories: 25 photos, your voice and a letter in a private interactive film for ₹49, even from different cities.";
 
 const heroImage = {
   url: "/blog-images/anniversary-surprise.webp",

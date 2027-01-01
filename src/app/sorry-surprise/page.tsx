@@ -3,8 +3,7 @@ import { RecipientLandingPage } from "@/components/landing/RecipientLandingPage"
 import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
 
 const PAGE_PATH = "/sorry-surprise";
-const pageDescription =
-  "A sorry surprise that says more than a text: turn up to 25 photos, a two-minute voice note and a letter into a private interactive WishMint film for \u20b949. Say sorry to your girlfriend or boyfriend with balloon-pop memories, a secret scratch message and a voice reply back \u2014 even from another city.";
+const pageDescription = "Sorry surprise that says more than a text: 25 photos, your voice and a letter in a private interactive sorry film for ₹49, with a reply back.";
 
 const heroImage = {
   url: "/blog-images/sorry-surprise.webp",

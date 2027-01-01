@@ -3,7 +3,7 @@ import { RecipientLandingPage } from "@/components/landing/RecipientLandingPage"
 import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
 
 const PAGE_PATH = "/birthday-surprise-for-girlfriend";
-const pageDescription = "A birthday surprise for your girlfriend: turn up to 25 photos, a two-minute voice note and a letter into a private interactive WishMint film for ₹49. Balloon-pop photos, a secret scratch message, a promise wheel and a voice reply back.";
+const pageDescription = "Birthday surprise for your girlfriend: 25 photos, your voice and a letter in a private interactive film for ₹49, with balloon-pop photos and a voice reply.";
 
 export const metadata: Metadata = {
   title: "Birthday Surprise for Girlfriend She Can Play With",

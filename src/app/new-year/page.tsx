@@ -7,8 +7,7 @@ import { nyHand, nyScript } from "./fonts";
 const PAGE_PATH = "/new-year";
 const HERO_IMAGE = "/new-year/hero.webp";
 
-const pageDescription =
-  "Create a free Happy New Year surprise link in seconds — an online New Year card with snowfall, a snowman, balloon pop wishes and fireworks. Add your name, pick girlfriend, best friend or family, and share on WhatsApp. No sign-up, no payment.";
+const pageDescription = "Create a free Happy New Year surprise link in seconds: snowfall, a snowman, balloon wishes and fireworks. Add your name and share on WhatsApp. No sign-up.";
 
 export const metadata: Metadata = {
   title: "Free Happy New Year Surprise Link & Online Card — Create in Seconds",
