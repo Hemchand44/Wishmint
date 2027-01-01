@@ -4,6 +4,7 @@
 // ============================================================
 
 import { ThemeId } from "@/lib/config/themes";
+import type { OccasionId } from "@/lib/config/occasions";
 
 export interface MockPhoto {
   id: string;
@@ -20,6 +21,7 @@ export interface MockGift {
   recipientName: string;
   relationship: string;
   tone: "romantic" | "best-friend" | "family" | "funny";
+  occasion?: OccasionId;
   theme: ThemeId;
   coverPhoto?: string;
   coverPhotoDesktop?: string;

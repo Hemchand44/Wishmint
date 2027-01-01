@@ -1,6 +1,8 @@
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { giftAarav, type MockGift } from "@/lib/mock/gift-aarav";
+import { giftSorryDemo } from "@/lib/mock/gift-occasions";
+import { asOccasion, occasionFinaleMessage, type OccasionId } from "@/lib/config/occasions";
 import { THEMES, type ThemeId } from "@/lib/config/themes";
 import {
     normalisePromiseOptions,
@@ -16,6 +18,7 @@ export type GiftStatusResult =
 /** Explicit allowlist of static fallback demos served without DB records. */
 const STATIC_DEMO_GIFTS: Record<string, MockGift> = {
     aarav: giftAarav,
+    "sorry-demo": giftSorryDemo,
 };
 
 function getStaticDemoGift(slug: string): MockGift | null {
@@ -140,15 +143,17 @@ export async function getGiftBySlug(slug: string): Promise<GiftStatusResult | nu
         }
     }
 
+    let occasion: OccasionId = "birthday";
     let secretMessage = normaliseSecretMessage(undefined);
     let promiseOptions = normalisePromiseOptions(undefined);
     try {
         const activity = await prisma.gift.findUnique({
             where: { slug },
-            select: { secretMessage: true, promiseOptions: true },
+            select: { secretMessage: true, promiseOptions: true, occasion: true },
         });
         if (activity) {
-            secretMessage = normaliseSecretMessage(activity.secretMessage);
+            occasion = asOccasion(activity.occasion);
+            secretMessage = normaliseSecretMessage(activity.secretMessage, occasion);
             promiseOptions = normalisePromiseOptions(activity.promiseOptions);
         }
     } catch {
@@ -186,7 +191,8 @@ export async function getGiftBySlug(slug: string): Promise<GiftStatusResult | nu
             voiceSrc: voiceUrl(row.voicePublicId), // real audio URL arrives with the Cloudinary step
             letter: row.letter,
             lang: row.lang === "hi" ? "hi" : "en",
-            finaleMessage: `Happy Birthday, ${row.recipientName}`,
+            occasion,
+            finaleMessage: occasionFinaleMessage(occasion, row.recipientName),
             slug,
             secretMessage,
             promiseOptions,
@@ -201,7 +207,7 @@ export async function getGiftBySlug(slug: string): Promise<GiftStatusResult | nu
  */
 export async function getGiftPreview(
     slug: string
-): Promise<{ name: string | null; themeId: ThemeId } | null> {
+): Promise<{ name: string | null; themeId: ThemeId; occasion: OccasionId } | null> {
     const row = await prisma.gift.findUnique({
         where: { slug },
         select: {
@@ -218,11 +224,23 @@ export async function getGiftPreview(
         return {
             name: formatSafePreviewName(demo.recipientName, true),
             themeId: demo.theme,
+            occasion: asOccasion(demo.occasion),
         };
     }
 
+    let occasion: OccasionId = "birthday";
+    try {
+        const extra = await prisma.gift.findUnique({
+            where: { slug },
+            select: { occasion: true },
+        });
+        if (extra) occasion = asOccasion(extra.occasion);
+    } catch {
+        // occasion column not migrated yet — birthday wording is the fallback.
+    }
     return {
         name: formatSafePreviewName(row.recipientName, row.showNameInPreview),
         themeId: asTheme(row.theme),
+        occasion,
     };
 }

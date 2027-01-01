@@ -18,6 +18,7 @@ import {
 import { DraftState, EMPTY_DRAFT, toPersistedDraft, fromPersistedDraft } from "./draftTypes";
 import { DraftAction, draftReducer } from "./draftReducer";
 import type { StorageLike } from "./pendingGift";
+import { isOccasionId } from "@/lib/config/occasions";
 
 export const DRAFT_STORAGE_KEY = "bf_studio_draft_v1";
 const EMPTY_PERSISTED_JSON = JSON.stringify(toPersistedDraft(EMPTY_DRAFT));
@@ -85,6 +86,13 @@ export function DraftProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const stored = loadDraftFromStorage();
     if (stored) dispatch({ type: "RESET", draft: stored });
+    // Landing pages deep-link their occasion: /studio?occasion=sorry
+    try {
+      const param = new URLSearchParams(window.location.search).get("occasion");
+      if (isOccasionId(param)) dispatch({ type: "SET_OCCASION", occasion: param });
+    } catch {
+      // ignore malformed URLs
+    }
     hydrated.current = true;
   }, []);
 

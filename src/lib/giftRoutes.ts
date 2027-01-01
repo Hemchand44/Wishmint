@@ -15,10 +15,12 @@ import {
     VOICE_MAX_BYTES,
 } from "@/lib/config/pricing";
 import { THEMES, type ThemeId } from "@/lib/config/themes";
+import { OCCASIONS, asOccasion, type OccasionId } from "@/lib/config/occasions";
 import {
     validateRecipientName,
     validateRelationship,
     validateBirthdayDate,
+    validateOccasion,
     validateTone,
     validateMemory1,
     validateMemory2,
@@ -161,7 +163,8 @@ function intIn(v: unknown, min: number, max: number): number | null {
 interface ValidatedGiftFields {
     recipientName: string;
     relationship: string;
-    birthdayDate: Date;
+    birthdayDate: Date | null;
+    occasion: OccasionId;
     tone: string;
     memory1: string;
     memory2: string;
@@ -192,10 +195,19 @@ function parseAndValidateGiftFields(
     const relationship = text(body.relationship, 40);
     if (!relationship) return { ok: false, response: bad("Relationship is required") };
 
-    const birthdayError = validateBirthdayDate(body.birthdayDate);
-    if (birthdayError) return { ok: false, response: bad(birthdayError) };
-    const birthdayDate = isoDate(body.birthdayDate);
-    if (!birthdayDate) return { ok: false, response: bad("Birthday date is required") };
+    const occasionError = validateOccasion(body.occasion);
+    if (occasionError) return { ok: false, response: bad(occasionError) };
+    const occasion = asOccasion(body.occasion);
+
+    // Birthday date is required only for the birthday occasion; other
+    // occasions (anniversary / sorry / just because) store no date.
+    let birthdayDate: Date | null = null;
+    if (OCCASIONS[occasion].hasBirthdayDate) {
+        const birthdayError = validateBirthdayDate(body.birthdayDate);
+        if (birthdayError) return { ok: false, response: bad(birthdayError) };
+        birthdayDate = isoDate(body.birthdayDate) ?? null;
+        if (!birthdayDate) return { ok: false, response: bad("Birthday date is required") };
+    }
 
     const letterError = validateLetter(body.letter);
     if (letterError) return { ok: false, response: bad(letterError) };
@@ -231,6 +243,7 @@ function parseAndValidateGiftFields(
     }
 
     const isScheduled =
+        OCCASIONS[occasion].hasBirthdayDate &&
         body.scheduledDate !== undefined &&
         body.scheduledDate !== null &&
         body.scheduledDate !== "";
@@ -289,6 +302,7 @@ function parseAndValidateGiftFields(
             recipientName,
             relationship,
             birthdayDate,
+            occasion,
             tone,
             memory1,
             memory2,
@@ -359,8 +373,8 @@ export async function handleCreateGift(request: Request, deps?: GiftRouteDeps) {
                 } catch (e) {
                     if (!isMissingColumn(e)) throw e;
                     // Activity columns not migrated yet — create without them.
-                    const { secretMessage: _s, promiseOptions: _p, ...legacy } = createData;
-                    void _s; void _p;
+                    const { secretMessage: _s, promiseOptions: _p, occasion: _o, ...legacy } = createData;
+                    void _s; void _p; void _o;
                     await db.gift.create({ data: legacy });
                 }
                 return NextResponse.json({ slug, editToken, live: goLive }, { status: 201 });
@@ -443,8 +457,8 @@ export async function handleUpdateGift(
             });
         } catch (e) {
             if (!isMissingColumn(e)) throw e;
-            const { secretMessage: _s, promiseOptions: _p, ...legacy } = validated.data;
-            void _s; void _p;
+            const { secretMessage: _s, promiseOptions: _p, occasion: _o, ...legacy } = validated.data;
+            void _s; void _p; void _o;
             await db.gift.update({ where: { id: gift.id }, data: legacy });
         }
 

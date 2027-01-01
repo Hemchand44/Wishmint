@@ -14,6 +14,8 @@ export type RecipientLandingData = {
   ideas: { title: string; text: string }[];
   faqs: { q: string; a: string }[];
   related: { href: string; label: string }[];
+  /** Studio deep link, e.g. "/studio?occasion=sorry" */
+  studioHref?: string;
 };
 
 const CSS = `
@@ -105,7 +107,7 @@ export function RecipientLandingPage({ data }: { data: RecipientLandingData }) {
                 >
                   DM &lsquo;WISH&rsquo; to order
                 </a>
-                <Link href="/studio" className="rl-cta-secondary">
+                <Link href={data.studioHref || "/studio"} className="rl-cta-secondary">
                   Create on wishmint.in
                 </Link>
               </div>

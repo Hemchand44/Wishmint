@@ -6,7 +6,15 @@
 // data-theme on the root preserves gift theme tokens.
 // ============================================================
 
+import dynamic from "next/dynamic";
 import { StoryStage } from "@/components/film/story/StoryStage";
+
+// Sorry film scenes load ONLY for sorry films — birthday films
+// never download this code (performance architecture).
+const SorryFilm = dynamic(
+  () => import("@/components/film/SorryFilm").then((m) => m.SorryFilm),
+  { ssr: false }
+);
 import type { FilmGift } from "@/lib/gifts";
 import type { MockGift } from "@/lib/mock/gift-aarav";
 
@@ -41,7 +49,11 @@ export function PublicFilm({ gift }: { gift: FilmGift | MockGift }) {
     <main data-theme={gift.theme} className="story-page-wrap">
       <style>{FRAME_CSS}</style>
       <div className="story-page-inner">
-        <StoryStage gift={gift} mode="public" />
+        {gift.occasion === "sorry" ? (
+          <SorryFilm gift={gift} />
+        ) : (
+          <StoryStage gift={gift} mode="public" />
+        )}
       </div>
     </main>
   );

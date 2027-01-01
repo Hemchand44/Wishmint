@@ -64,10 +64,26 @@
       "overline": "Inside the film",
       "heading": "Not just a video. A little world to play in.",
       "items": [
-        { "icon": "🎈", "title": "Balloon Pop", "body": "Tap the balloons, photos pop out." },
-        { "icon": "💌", "title": "Scratch Secret", "body": "A hidden message under a love note." },
-        { "icon": "🎡", "title": "Promise Wheel", "body": "Spin the wheel, win a promise." },
-        { "icon": "🎙️", "title": "Send a Reply", "body": "They can reply with a voice note." }
+        {
+          "icon": "🎈",
+          "title": "Balloon Pop",
+          "body": "Tap the balloons, photos pop out."
+        },
+        {
+          "icon": "💌",
+          "title": "Scratch Secret",
+          "body": "A hidden message under a love note."
+        },
+        {
+          "icon": "🎡",
+          "title": "Promise Wheel",
+          "body": "Spin the wheel, win a promise."
+        },
+        {
+          "icon": "🎙️",
+          "title": "Send a Reply",
+          "body": "They can reply with a voice note."
+        }
       ]
     },
     "demo": {
@@ -351,7 +367,8 @@
         "title": "Who is this for?",
         "namePlaceholder": "Their name",
         "relationshipPlaceholder": "How do you know them? (e.g. Maa, best friend, Bhai)",
-        "toneSectionLabel": "What's the mood of this gift?"
+        "toneSectionLabel": "What's the mood of this gift?",
+        "occasionSectionLabel": "What's the occasion?"
       },
       "2": {
         "title": "A few memories",
@@ -399,8 +416,9 @@
       }
     },
     "preview": {
-      "openButton": "Preview gift",
-      "close": "Close preview"
+      "replay": "Replay preview",
+      "caption": "MOBILE PREVIEW",
+      "liveLabel": "Live preview"
     },
     "reelProgress": {
       "frameLabel": "Scene {current} of {total}",
@@ -412,11 +430,6 @@
     },
     "planChip": {
       "unlock": "₹{price} to unlock"
-    },
-    "preview": {
-      "replay": "Replay preview",
-      "caption": "MOBILE PREVIEW",
-      "liveLabel": "Live preview"
     },
     "stepKicker": "Step {n} of {total}",
     "requiredNotice": "Fields marked * are required.",
@@ -441,6 +454,36 @@
       "memory2Required": "Please share what you love most about them.",
       "coverPhotoRequired": "Please select a cover photo for your letter.",
       "photosRequired": "Please add at least one photo."
+    },
+    "occasionPrompts": {
+      "birthday": {
+        "prompt1": "What's one memory you both always laugh about?",
+        "prompt2": "What do you love most about them?",
+        "prompt3": "What do you want them to never forget?",
+        "voiceIntro": "Optional. Up to 2 minutes. Say what you would say if you were there.",
+        "letterPlaceholder": "Write the words only you can say..."
+      },
+      "anniversary": {
+        "prompt1": "What's one moment from your story you never want to forget?",
+        "prompt2": "What do you love most about the life you share?",
+        "prompt3": "What promise do you want to make for the years ahead?",
+        "voiceIntro": "Optional. Up to 2 minutes. Tell them what these years with them have meant.",
+        "letterPlaceholder": "Write to the person you would choose again..."
+      },
+      "sorry": {
+        "prompt1": "What happened — say it plainly, in your own words?",
+        "prompt2": "How do you think it felt for them?",
+        "prompt3": "What will you do differently from now on?",
+        "voiceIntro": "Optional. Up to 2 minutes. A sorry in your own voice lands differently — no excuses, just honesty.",
+        "letterPlaceholder": "Name what you did, how it must have felt, and what will change..."
+      },
+      "just-because": {
+        "prompt1": "What's one small moment with them you keep replaying?",
+        "prompt2": "What do you appreciate about them that you rarely say out loud?",
+        "prompt3": "What do you want them to remember on a hard day?",
+        "voiceIntro": "Optional. Up to 2 minutes. Say the thing you keep meaning to say.",
+        "letterPlaceholder": "No occasion, no reason — just the words..."
+      }
     }
   },
   "film": {

@@ -5,6 +5,7 @@
 
 import { LETTER_MAX_CHARS, MEMORY_MAX_CHARS } from "@/lib/config/pricing";
 import { THEMES } from "@/lib/config/themes";
+import { isOccasionId, OCCASIONS, type OccasionId } from "@/lib/config/occasions";
 import en from "@/lib/messages/en.json";
 
 export const RECIPIENT_NAME_MAX_CHARS = 60;
@@ -73,6 +74,13 @@ export function validateBirthdayDate(val: unknown): string | null {
   if (Number.isNaN(d.getTime())) {
     return v.birthdayDateInvalid || "Please enter a valid birthday date.";
   }
+  return null;
+}
+
+/** Validates occasion. Missing = birthday (old clients/drafts). */
+export function validateOccasion(val: unknown): string | null {
+  if (val === undefined || val === null || val === "") return null;
+  if (!isOccasionId(val)) return "Please choose an occasion.";
   return null;
 }
 
@@ -252,6 +260,7 @@ export function validateStep1(data: {
   recipientName?: string;
   relationship?: string;
   birthdayDate?: string;
+  occasion?: OccasionId | string | null;
   tone?: string | null;
 }): Step1Errors {
   const errors: Step1Errors = {};
@@ -261,8 +270,12 @@ export function validateStep1(data: {
   const relErr = validateRelationship(data.relationship);
   if (relErr) errors.relationship = relErr;
 
-  const bdayErr = validateBirthdayDate(data.birthdayDate);
-  if (bdayErr) errors.birthdayDate = bdayErr;
+  // Birthday date is required only for the birthday occasion.
+  const occasion = isOccasionId(data.occasion) ? data.occasion : "birthday";
+  if (OCCASIONS[occasion].hasBirthdayDate) {
+    const bdayErr = validateBirthdayDate(data.birthdayDate);
+    if (bdayErr) errors.birthdayDate = bdayErr;
+  }
 
   const toneErr = validateTone(data.tone);
   if (toneErr) errors.tone = toneErr;
