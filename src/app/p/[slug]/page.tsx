@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { PublicFilm } from "@/components/film/PublicFilm";
 import { LockedGift } from "@/components/film/LockedGift";
 import { getGiftBySlug, getGiftPreview } from "@/lib/gifts";
+import { OCCASIONS } from "@/lib/config/occasions";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -12,9 +13,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
     const preview = await getGiftPreview(slug);
     const name = preview?.name ?? null;
+    const filmNoun = OCCASIONS[preview?.occasion ?? "birthday"].filmNoun;
     const title = name
-        ? `A birthday film is waiting for ${name}`
-        : "A birthday film is waiting for you";
+        ? `${filmNoun} is waiting for ${name}`
+        : `${filmNoun} is waiting for you`;
     const description = "Tap to open your surprise.";
     return {
         title,

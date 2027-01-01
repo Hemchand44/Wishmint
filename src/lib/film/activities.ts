@@ -2,6 +2,8 @@
 // Old gifts (created before these fields existed) simply fall back to these,
 // so every film gets the activities without any sender input being required.
 
+import { OCCASIONS, type OccasionId } from "@/lib/config/occasions";
+
 export const DEFAULT_SECRET_MESSAGE =
   "A little secret — your smile is the reason this whole film exists. Happy birthday!";
 
@@ -40,9 +42,12 @@ export function normalisePromiseOptions(raw: unknown): string[] {
   return cleaned.length >= 2 ? cleaned : [...DEFAULT_PROMISE_OPTIONS];
 }
 
-export function normaliseSecretMessage(raw: unknown): string {
+export function normaliseSecretMessage(
+  raw: unknown,
+  occasion: OccasionId = "birthday"
+): string {
   if (typeof raw === "string" && raw.trim()) {
     return raw.trim().slice(0, SECRET_MESSAGE_MAX_CHARS);
   }
-  return DEFAULT_SECRET_MESSAGE;
+  return OCCASIONS[occasion].defaultSecret;
 }

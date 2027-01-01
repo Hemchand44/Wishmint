@@ -24,6 +24,7 @@ import {
 import { TIERS, AI_MAX_REGENERATIONS, LETTER_MAX_CHARS } from "@/lib/config/pricing";
 import { OFFER_LABEL, OFFER_PRICE, LIST_PRICE } from "@/lib/config/offer";
 import { THEMES } from "@/lib/config/themes";
+import { OCCASIONS } from "@/lib/config/occasions";
 import { FieldLabel } from "./FieldLabel";
 import {
   validateStep1,
@@ -435,6 +436,7 @@ export function Step5Seal({ onBack }: Step5Props) {
           recipientName: draft.recipientName,
           relationship: draft.relationship,
           tone: draft.tone,
+          occasion: draft.occasion,
           memory1: draft.memory1,
           memory2: draft.memory2,
           memory3: draft.memory3,
@@ -483,6 +485,7 @@ export function Step5Seal({ onBack }: Step5Props) {
       recipientName: draft.recipientName,
       relationship: draft.relationship,
       birthdayDate: draft.birthdayDate,
+      occasion: draft.occasion,
       tone: draft.tone,
     });
     const firstStep1Error =
@@ -548,7 +551,10 @@ export function Step5Seal({ onBack }: Step5Props) {
       tier: draft.tierId,
       recipientName: draft.recipientName,
       relationship: draft.relationship,
-      birthdayDate: draft.birthdayDate || null,
+      birthdayDate: OCCASIONS[draft.occasion].hasBirthdayDate
+        ? draft.birthdayDate || null
+        : null,
+      occasion: draft.occasion,
       tone: draft.tone,
       memory1: draft.memory1,
       memory2: draft.memory2,
@@ -556,7 +562,10 @@ export function Step5Seal({ onBack }: Step5Props) {
       theme: themeId,
       letter: draft.letter,
       aiRegenerationsUsed: draft.aiRegenerationsUsed,
-      scheduledDate: tier.scheduled ? draft.scheduledDate : null,
+      scheduledDate:
+        tier.scheduled && OCCASIONS[draft.occasion].hasBirthdayDate
+          ? draft.scheduledDate
+          : null,
       showNameInPreview: draft.showNameInPreview,
       creatorPhone: draft.creatorPhone.trim(),
       creatorEmail: draft.creatorEmail.trim(),
@@ -969,7 +978,10 @@ export function Step5Seal({ onBack }: Step5Props) {
             className="s5-text"
             value={draft.letter}
             maxLength={LETTER_MAX_CHARS}
-            placeholder={t.letterPlaceholder}
+            placeholder={
+              (en.studio as unknown as { occasionPrompts: Record<string, Record<string, string>> })
+                .occasionPrompts[draft.occasion]?.letterPlaceholder || t.letterPlaceholder
+            }
             onChange={(e) => dispatch({ type: "SET_LETTER", text: e.target.value })}
             aria-required="true"
             aria-invalid={touched && !!errors.letter ? "true" : undefined}
@@ -1075,7 +1087,8 @@ export function Step5Seal({ onBack }: Step5Props) {
           )}
         </div>
 
-        {/* Scheduled delivery */}
+        {/* Scheduled delivery — birthday occasion only */}
+        {OCCASIONS[draft.occasion].hasBirthdayDate && (
         <div className="s5-block">
           <button
             type="button"
@@ -1136,6 +1149,8 @@ export function Step5Seal({ onBack }: Step5Props) {
             </div>
           )}
         </div>
+
+        )}
 
         {/* Name in link preview */}
         <div className="s5-block">
@@ -1234,6 +1249,8 @@ export function Step5Seal({ onBack }: Step5Props) {
           <dl className="s5-summary">
             <dt>{t.summaryFor}</dt>
             <dd>{draft.recipientName.trim() || "—"}</dd>
+            <dt>Occasion</dt>
+            <dd>{OCCASIONS[draft.occasion].label}</dd>
             <dt>{t.summaryPlan}</dt>
             <dd>
               <span>{t.summaryPlanOffer || OFFER_LABEL} · ₹{OFFER_PRICE}</span>{" "}

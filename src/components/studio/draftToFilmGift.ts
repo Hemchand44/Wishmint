@@ -5,6 +5,7 @@
 // ============================================================
 
 import { THEMES } from "@/lib/config/themes";
+import { occasionFinaleMessage } from "@/lib/config/occasions";
 import type { DraftState } from "@/lib/studio/draftTypes";
 import type { FilmGift } from "@/lib/gifts";
 import {
@@ -80,8 +81,9 @@ export function draftToFilmGift(draft: DraftState): FilmGift {
     voiceSrc,
     voiceDurationSeconds,
     letter,
-    finaleMessage: `Happy Birthday, ${recipientName}`,
-    secretMessage: normaliseSecretMessage(draft.secretMessage),
+    occasion: draft.occasion,
+    finaleMessage: occasionFinaleMessage(draft.occasion, recipientName),
+    secretMessage: normaliseSecretMessage(draft.secretMessage, draft.occasion),
     promiseOptions: normalisePromiseOptions(draft.promiseOptions),
   };
 }

@@ -5,12 +5,14 @@
 import { DraftState, DraftPhoto, DraftVoiceNote } from "./draftTypes";
 import { ThemeId, ToneId } from "@/lib/config/themes";
 import { TierId } from "@/lib/config/pricing";
+import { OccasionId, OCCASIONS } from "@/lib/config/occasions";
 
 export type DraftAction =
   | { type: "SET_TIER"; tierId: TierId }
   | { type: "SET_RECIPIENT_NAME"; name: string }
   | { type: "SET_RELATIONSHIP"; relationship: string }
   | { type: "SET_BIRTHDAY_DATE"; date: string }
+  | { type: "SET_OCCASION"; occasion: OccasionId }
   | {
       type: "SET_COVER_PHOTO";
       coverPhoto: string | null;
@@ -54,6 +56,15 @@ export function draftReducer(state: DraftState, action: DraftAction): DraftState
       return { ...state, relationship: action.relationship };
     case "SET_BIRTHDAY_DATE":
       return { ...state, birthdayDate: action.date };
+    case "SET_OCCASION":
+      // Non-birthday occasions have no birthday date or scheduled unlock.
+      return {
+        ...state,
+        occasion: action.occasion,
+        scheduledDate: OCCASIONS[action.occasion].hasBirthdayDate
+          ? state.scheduledDate
+          : null,
+      };
     case "SET_COVER_PHOTO":
       return {
         ...state,

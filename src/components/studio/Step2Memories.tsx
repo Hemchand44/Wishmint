@@ -108,6 +108,9 @@ function LetterPrompt({
 export function Step2Memories({ onNext, onBack }: Step2Props) {
   const { draft, dispatch } = useDraft();
   const s = (en.studio.steps as Record<string, Record<string, string>>)["2"];
+  const prompts =
+    (en.studio as unknown as { occasionPrompts: Record<string, Record<string, string>> })
+      .occasionPrompts[draft.occasion] || s;
   const noticeText =
     ((en.studio as Record<string, unknown>).requiredNotice as string) ||
     "Fields marked * are required.";
@@ -159,7 +162,7 @@ export function Step2Memories({ onNext, onBack }: Step2Props) {
       <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
         <LetterPrompt
           id="memory-1"
-          prompt={s.prompt1}
+          prompt={prompts.prompt1 || s.prompt1}
           value={draft.memory1}
           onChange={(v) => dispatch({ type: "SET_MEMORY_1", text: v })}
           index={0}
@@ -172,7 +175,7 @@ export function Step2Memories({ onNext, onBack }: Step2Props) {
         />
         <LetterPrompt
           id="memory-2"
-          prompt={s.prompt2}
+          prompt={prompts.prompt2 || s.prompt2}
           value={draft.memory2}
           onChange={(v) => dispatch({ type: "SET_MEMORY_2", text: v })}
           index={1}
@@ -185,7 +188,7 @@ export function Step2Memories({ onNext, onBack }: Step2Props) {
         />
         <LetterPrompt
           id="memory-3"
-          prompt={s.prompt3}
+          prompt={prompts.prompt3 || s.prompt3}
           value={draft.memory3}
           onChange={(v) => dispatch({ type: "SET_MEMORY_3", text: v })}
           index={2}

@@ -599,7 +599,8 @@ export function Step3Moments({ onNext, onBack }: Step3Props) {
             marginTop: "var(--space-4)", display: "flex", flexDirection: "column",
             alignItems: "center", gap: "var(--space-3)"
           }}>
-            <p style={{ ...introStyle, marginBottom: 0, alignSelf: "flex-start" }}>{m.voiceIntro}</p>
+            <p style={{ ...introStyle, marginBottom: 0, alignSelf: "flex-start" }}>{(en.studio as unknown as { occasionPrompts: Record<string, Record<string, string>> })
+              .occasionPrompts[draft.occasion]?.voiceIntro || m.voiceIntro}</p>
 
             {draft.voiceNote ? (
               <>
