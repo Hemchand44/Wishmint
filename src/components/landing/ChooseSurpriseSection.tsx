@@ -133,7 +133,7 @@ const CSS = `
 type ServiceCard = {
   title: string;
   line: string;
-  tag: string;
+  tag?: string;
   free?: boolean;
   href: string;
   cta: string;
@@ -145,11 +145,10 @@ const CARDS: ServiceCard[] = [
   {
     title: "Birthday Film",
     line: "Photos, your voice and a letter in one private birthday film link.",
-    tag: "₹49",
     href: "/studio",
     cta: "Make birthday film",
     image: "/service-cards/card-birthday.webp",
-    alt: "Cute panda with a birthday cake, balloons and photo memories",
+    alt: "Happy family celebrating around a birthday cake with balloons",
   },
   {
     title: "Sorry Film",
@@ -225,11 +224,13 @@ export function ChooseSurpriseSection() {
                   width={640}
                   height={480}
                 />
-                <span
-                  className={`choose-surprise-tag${card.free ? " is-free" : ""}`}
-                >
-                  {card.tag}
-                </span>
+                {card.tag ? (
+                  <span
+                    className={`choose-surprise-tag${card.free ? " is-free" : ""}`}
+                  >
+                    {card.tag}
+                  </span>
+                ) : null}
               </div>
               <div className="choose-surprise-body">
                 <h3 className="choose-surprise-title">{card.title}</h3>
