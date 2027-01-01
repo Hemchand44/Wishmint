@@ -9,7 +9,7 @@ import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
 const PAGE_PATH = "/long-distance-new-year-surprise";
 const HERO_IMAGE = "/long-distance-new-year-surprise/hero.webp";
 
-const pageDescription = `A long distance New Year surprise for someone in another city: turn up to 25 photos, a two-minute voice note and a letter into a private WishMint film for ₹${OFFER_PRICE}. The link stays always open and active for 365 days, with no app or account needed for them.`;
+const pageDescription = `Long distance New Year surprise film for someone in another city: 25 photos, your voice and a letter for ₹${OFFER_PRICE}. Private link active 365 days.`;
 
 export const metadata: Metadata = {
   title: "Long Distance New Year Surprise: A Film They Open on Their Phone",

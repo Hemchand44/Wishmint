@@ -9,8 +9,7 @@ import MessageGenerator from "./MessageGenerator";
 const PAGE_PATH = "/birthday-message-generator";
 const HERO_IMAGE = "/birthday-message-generator/hero.webp";
 
-const pageDescription =
-  "Free birthday message generator: pick who it is for — girlfriend, boyfriend, wife, husband, best friend, mother, father, sister or brother — choose a romantic, emotional, funny or short tone, add their name, and copy a heartfelt birthday message in seconds. No sign-up.";
+const pageDescription = "Free birthday message generator: pick who it is for and a romantic, emotional, funny or short tone, add their name, and copy a heartfelt message. No sign-up.";
 
 export const metadata: Metadata = {
   title: "Birthday Message Generator: Heartfelt Wishes You Can Copy Free",

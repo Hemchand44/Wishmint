@@ -8,7 +8,7 @@ import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
 
 const PAGE_PATH = "/long-distance-birthday-surprise";
 
-const pageDescription = `A long distance birthday surprise that opens on their birthday: turn up to 25 photos, a two-minute voice note and a letter into a private WishMint film for ₹${OFFER_PRICE}. No app, no account for them, and the link stays active for 365 days.`;
+const pageDescription = `Long distance birthday surprise that opens on their birthday: 25 photos, your voice and a letter in a private film for ₹${OFFER_PRICE}. Link active 365 days.`;
 
 export const metadata: Metadata = {
   title: "Long Distance Birthday Surprise That Opens on Their Birthday",
