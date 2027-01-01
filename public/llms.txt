@@ -3,7 +3,7 @@
 > WishMint (https://wishmint.in) is an online platform for creating private, personalized digital birthday surprise films from photos, memories, a voice note, and a self-typing letter, delivered via an unlisted link for a one-time payment.
 
 ## Canonical Product Facts
-- Pricing: ₹49 INR one-time launch price (regularly ₹99 INR); no subscriptions.
+- Pricing: Birthday and sorry films ₹49 INR one-time launch price (regularly ₹99 INR), no subscriptions. The Valentine film is completely free.
 - Included in every film: Up to 25 photos with Polaroid developing animation, all 4 themes, a browser-recorded voice note (up to 2 minutes), a self-typing letter with optional AI letter drafting (up to 3 drafts), scheduled birthday unlock, interactive moments (balloon-pop photos, a scratch-off secret message, a promise wheel, and a recipient reply with emoji, message or voice note), and a downloadable keepsake.
 - Link Validity & Privacy: Private, unlisted URL active for 365 days from sealing; no app download or recipient account required; gift pages use `noindex, nofollow` and `X-Robots-Tag: noindex, nofollow`.
 - Support & Official Channels: support@wishmint.in (24–48 business hours), https://www.instagram.com/thewishmint, https://www.youtube.com/@thewishmint
@@ -19,6 +19,7 @@
 - [Anniversary Surprise](https://wishmint.in/anniversary-surprise): Anniversary film from up to 25 photos, a two-minute voice note and a letter, with balloon-pop photos, a scratch secret, a promise wheel and a voice reply. Link stays always open for anniversaries (birthday-day unlock is the birthday-specific option), active 365 days, ₹49 launch price.
 - [Sorry Surprise](https://wishmint.in/sorry-surprise): Say sorry to your girlfriend or boyfriend with a film made from up to 25 photos, a two-minute voice note and a letter, with balloon-pop memories, a scratch secret, a promise wheel and a voice reply. Link stays always open for a sorry surprise (birthday-day unlock is the birthday-specific option), active 365 days, ₹49 launch price.
 - [Free Valentine Surprise Link](https://wishmint.in/valentine): Free online Valentine surprise / digital Valentine gift link. Add both names and a small message, share on WhatsApp; they tap to fill a heart with petals and open your sealed letter, with a free send-one-back button. No sign-up, no payment; the link has no expiry.
+- [Free Valentine Film](https://wishmint.in/studio?occasion=valentine): The full Valentine film is free — up to 25 photos, a two-minute voice note and a letter in a private link active 365 days, ending with the big question. No payment. Birthday and sorry films are ₹49 launch price (regular ₹99).
 - [Birthday Message Generator](https://wishmint.in/birthday-message-generator): Free tool — pick girlfriend, boyfriend, wife, husband, best friend, mother, father, sister or brother, choose a romantic, emotional, funny or short tone, add their name, and copy a heartfelt birthday message. No sign-up.
 - [Interactive Birthday Surprise Film](https://wishmint.in/blog/interactive-birthday-surprise-film): How the interactive moments and recipient reply work.
 - [WishMint Blog](https://wishmint.in/blog): Guides on heartfelt birthday messages, long-distance celebrations, and digital birthday gifts.

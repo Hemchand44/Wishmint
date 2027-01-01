@@ -1,8 +1,10 @@
 /*
  * ChooseSurpriseSection — homepage service list: one card per live
  * WishMint service so visitors can see everything and pick.
- * Only services that actually exist are listed (birthday, sorry and
- * valentine films + the three free surprises). Anniversary is NOT
+ * Only services that actually exist are listed (birthday and sorry
+ * films, the free valentine film, and two free surprises — the free
+ * Valentine hook page keeps no card of its own, one Valentine card
+ * only). Anniversary is NOT
  * listed: its film does not exist yet, so a card would strand users.
  * Server component, lazy-loaded card images, no client JS.
  */
@@ -144,20 +146,12 @@ const CARDS: ServiceCard[] = [
   },
   {
     title: "Valentine Film",
-    line: "A romantic film that ends with the big question for your Valentine.",
+    line: "A free romantic film from your photos and voice, ending with the big question.",
+    free: true,
     href: "/studio?occasion=valentine",
-    cta: "Make Valentine film",
+    cta: "Make free Valentine film",
     image: "/service-cards/card-valentine.webp",
     alt: "Shy cute panda holding a red heart among roses",
-  },
-  {
-    title: "Free Valentine Surprise",
-    line: "A free heart they fill with petals, with your secret line inside.",
-    free: true,
-    href: "/valentine",
-    cta: "Send free surprise",
-    image: "/service-cards/card-free-valentine.webp",
-    alt: "A heart filled with pink petals beside a sealed envelope",
   },
   {
     title: "Free New Year Surprise",

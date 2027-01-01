@@ -15,7 +15,7 @@ import {
     VOICE_MAX_BYTES,
 } from "@/lib/config/pricing";
 import { THEMES, type ThemeId } from "@/lib/config/themes";
-import { OCCASIONS, asOccasion, type OccasionId } from "@/lib/config/occasions";
+import { OCCASIONS, asOccasion, isFreeOccasion, type OccasionId } from "@/lib/config/occasions";
 import {
     validateRecipientName,
     validateRelationship,
@@ -104,6 +104,7 @@ export interface GiftRouteDbClient extends GiftRouteDbTx {
             status: string;
             voicePublicId: string | null;
             voiceDurationSeconds?: number | null;
+            occasion?: string | null;
             photos?: Array<{ id: string; publicId: string | null; caption?: string }>;
             payments?: Array<{ status: string }>;
             _count?: { photos: number };
@@ -437,7 +438,7 @@ export async function handleUpdateGift(
             gift.payments?.some((p) => p.status === "paid")
         ) {
             return bad(
-                "This gift is already paid and sealed and cannot be modified.",
+                "This gift is already sealed and cannot be modified.",
                 409,
                 { code: "ALREADY_SEALED", live: true, slug: gift.slug }
             );
@@ -465,6 +466,81 @@ export async function handleUpdateGift(
         return NextResponse.json({ slug: gift.slug, live: false });
     } catch (e) {
         console.error("PATCH /api/gifts/[slug] failed", e);
+        return bad("Something went wrong", 500);
+    }
+}
+
+
+/**
+ * Seals a FREE-occasion film (Valentine) without payment, after media
+ * upload. Paid occasions are refused here — they seal only through a
+ * verified payment, so birthday/sorry can never slip through free.
+ */
+export async function handleSealFreeGift(
+    request: Request,
+    slug: string,
+    deps?: GiftRouteDeps
+) {
+    try {
+        const limiter = deps?.rateLimiter ?? defaultRateLimiter;
+        const ip = extractClientIp(request);
+        const ipLimit = await limiter.consume(RATE_LIMITS.giftsUpdateIp, ip);
+        if (!ipLimit.allowed) return rateLimitExceededResponse(ipLimit);
+        if (!slug || slug.length > 40) return bad("Invalid request");
+        let body: Body;
+        try {
+            body = JSON.parse(await request.text()) as Body;
+        } catch {
+            return bad("Invalid JSON");
+        }
+        const db = deps?.db ?? defaultDb();
+        const gift = await db.gift.findUnique({
+            where: { slug },
+            select: {
+                id: true,
+                slug: true,
+                editTokenHash: true,
+                tier: true,
+                status: true,
+                occasion: true,
+                _count: { select: { photos: true } },
+            },
+        });
+        if (!gift || !editTokenMatches(gift.editTokenHash, body.editToken)) {
+            return bad("Not allowed", 403);
+        }
+        const giftLimit = await limiter.consume(
+            RATE_LIMITS.giftsUpdateGift,
+            giftAuthIdentity(gift.id, gift.editTokenHash)
+        );
+        if (!giftLimit.allowed) return rateLimitExceededResponse(giftLimit);
+        if (gift.status === "sealed") {
+            return NextResponse.json({ slug: gift.slug, live: true, free: true });
+        }
+        if (!isFreeOccasion(asOccasion(gift.occasion))) {
+            return bad("Payment is required for this film.", 402, {
+                code: "PAYMENT_REQUIRED",
+            });
+        }
+        const photoCount = gift._count?.photos ?? gift.photos?.length ?? 0;
+        if (photoCount < 1) {
+            return bad("Please add at least one photo before sealing.", 400, {
+                code: "PHOTO_REQUIRED",
+            });
+        }
+        const tierId = (gift.tier in TIERS ? gift.tier : DEFAULT_TIER_ID) as TierId;
+        const tier = TIERS[tierId];
+        const now = deps?.now?.() ?? new Date();
+        const expiresAt = tier.linkDays
+            ? new Date(now.getTime() + tier.linkDays * 86_400_000)
+            : null;
+        await db.gift.update({
+            where: { id: gift.id },
+            data: { status: "sealed", sealedAt: now, expiresAt },
+        });
+        return NextResponse.json({ slug: gift.slug, live: true, free: true });
+    } catch (e) {
+        console.error("POST /api/gifts/[slug]/seal failed", e);
         return bad("Something went wrong", 500);
     }
 }

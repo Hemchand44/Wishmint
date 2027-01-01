@@ -73,7 +73,7 @@ const faqs = [
   },
   {
     q: "What if I want something more personal?",
-    a: "Make a WishMint film from up to 25 of your photos, a two-minute voice note and a letter, sealed in a private link that stays active for 365 days — ₹49 launch price (regular ₹99), no subscription.",
+    a: "Make the free WishMint Valentine film from up to 25 of your photos, a two-minute voice note and a letter, sealed in a private link that stays active for 365 days — completely free, no payment and no subscription.",
   },
 ];
 
@@ -293,7 +293,7 @@ export default function ValentinePage() {
               >
                 anniversary surprise
               </Link>{" "}
-              pages — or make the full film from your photos and voice note in{" "}
+              pages — or make the full Valentine film free from your photos and voice note in{" "}
               <Link href="/studio?occasion=valentine" style={{ color: "#b83a6e", fontWeight: 600 }}>
                 WishMint Studio
               </Link>
@@ -322,7 +322,7 @@ export default function ValentinePage() {
         </Link>{" "}
         ·{" "}
         <Link href="/studio?occasion=valentine" style={{ color: "#b83a6e" }}>
-          Make a personal film
+          Make the free Valentine film
         </Link>
       </footer>
     </>

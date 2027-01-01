@@ -37,6 +37,8 @@ export interface OccasionDefinition {
   hasCandles: boolean;
   /** Whether a date + birthday-day unlock applies */
   hasBirthdayDate: boolean;
+  /** Free films seal without payment (Valentine, Hemchand's decision 1 Jan 2027) */
+  free: boolean;
 }
 
 export const OCCASIONS: Record<OccasionId, OccasionDefinition> = {
@@ -53,6 +55,7 @@ export const OCCASIONS: Record<OccasionId, OccasionDefinition> = {
     replayLabel: "Celebrate again",
     hasCandles: true,
     hasBirthdayDate: true,
+    free: false,
   },
   anniversary: {
     id: "anniversary",
@@ -67,6 +70,7 @@ export const OCCASIONS: Record<OccasionId, OccasionDefinition> = {
     replayLabel: "Watch the glow again",
     hasCandles: false,
     hasBirthdayDate: false,
+    free: false,
   },
   sorry: {
     id: "sorry",
@@ -81,11 +85,12 @@ export const OCCASIONS: Record<OccasionId, OccasionDefinition> = {
     replayLabel: "Read it again",
     hasCandles: false,
     hasBirthdayDate: false,
+    free: false,
   },
   valentine: {
     id: "valentine",
     label: "Valentine",
-    hint: "Ask the big question",
+    hint: "Ask the big question — free",
     finaleGreeting: "Will you be my Valentine,",
     finaleGreetingHi: "क्या तुम मेरी Valentine बनोगी,",
     keepsakeLine: "Be My Valentine",
@@ -95,6 +100,7 @@ export const OCCASIONS: Record<OccasionId, OccasionDefinition> = {
     replayLabel: "Feel it again",
     hasCandles: false,
     hasBirthdayDate: false,
+    free: true,
   },
   "just-because": {
     id: "just-because",
@@ -109,6 +115,7 @@ export const OCCASIONS: Record<OccasionId, OccasionDefinition> = {
     replayLabel: "Feel it again",
     hasCandles: false,
     hasBirthdayDate: false,
+    free: false,
   },
 };
 
@@ -122,4 +129,8 @@ export function asOccasion(v: unknown): OccasionId {
 
 export function occasionFinaleMessage(occasion: OccasionId, name: string): string {
   return `${OCCASIONS[occasion].keepsakeLine}, ${name}`;
+}
+
+export function isFreeOccasion(occasion: OccasionId): boolean {
+  return OCCASIONS[occasion].free;
 }
