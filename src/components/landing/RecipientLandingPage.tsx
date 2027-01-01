@@ -45,6 +45,7 @@ const CSS = `
 `;
 
 export function RecipientLandingPage({ data }: { data: RecipientLandingData }) {
+  const isOccasionFilm = Boolean(data.studioHref?.includes("occasion="));
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -126,11 +127,9 @@ export function RecipientLandingPage({ data }: { data: RecipientLandingData }) {
                 ))}
               </div>
               <p className="rl-text">
-                Every WishMint film includes up to 25 photos, a voice note of
-                up to two minutes, a letter, all 4 themes, and interactive
-                moments — balloon-pop photos, a scratch-off secret message, a
-                promise wheel, and a reply they can send back with an emoji, a
-                message or a voice note. You get an email when they reply.
+                {isOccasionFilm
+                  ? "This film includes up to 25 photos, a voice note of up to two minutes, a letter, a sealed envelope, a memories scrapbook, a gift-box secret and promise, and a reply they can send back with an emoji or a message. You get an email when they reply."
+                  : "Every WishMint birthday film includes up to 25 photos, a voice note of up to two minutes, a letter, all 4 themes, and interactive moments — balloon-pop photos, a scratch-off secret message, a promise wheel, and a reply they can send back with an emoji, a message or a voice note. You get an email when they reply."}
               </p>
             </section>
 
@@ -142,10 +141,11 @@ export function RecipientLandingPage({ data }: { data: RecipientLandingData }) {
                 Add your photos, record your voice note, and write your
                 letter. Preview the film, seal it, and send the private link
                 on WhatsApp or Instagram. They open it in their phone browser
-                — no app download and no account needed for them. Tick the
-                birthday-day option if the film should unlock on their
-                birthday day, or leave it unticked to keep the link always
-                open. The private link stays active for 365 days.
+                — no app download and no account needed for them.{" "}
+                {isOccasionFilm
+                  ? "The link stays always open, so they can open it the moment it reaches them."
+                  : "Tick the birthday-day option if the film should unlock on their birthday day, or leave it unticked to keep the link always open."}{" "}
+                The private link stays active for 365 days.
               </p>
               <p className="rl-price">
                 ₹{OFFER_PRICE}{" "}
@@ -171,7 +171,7 @@ export function RecipientLandingPage({ data }: { data: RecipientLandingData }) {
 
             <section className="rl-card" aria-labelledby="rl-related-heading">
               <h2 id="rl-related-heading" className="rl-heading">
-                More birthday surprise ideas
+                {isOccasionFilm ? "More surprise ideas" : "More birthday surprise ideas"}
               </h2>
               <ul className="rl-related">
                 {data.related.map((link) => (

@@ -1,10 +1,10 @@
 # WishMint
 
-> WishMint (https://wishmint.in) is an online platform for creating private, personalized digital surprise films (birthday, sorry, Valentine and anniversary) from photos, memories, a voice note, and a self-typing letter, delivered via an unlisted link for a one-time payment.
+> WishMint (https://wishmint.in) is an online platform for creating private, personalized digital surprise films (birthday, sorry, Valentine and anniversary) from photos, memories, a voice note, and a self-typing letter, delivered via a private, unlisted link. Birthday, sorry and anniversary films are a one-time payment; the Valentine film is free.
 
 ## Canonical Product Facts
 - Pricing: Birthday, sorry and anniversary films ₹49 INR one-time launch price (regularly ₹99 INR), no subscriptions. The Valentine film is completely free.
-- Included in every film: Up to 25 photos with Polaroid developing animation, all 4 themes, a browser-recorded voice note (up to 2 minutes), a self-typing letter with optional AI letter drafting (up to 3 drafts), scheduled birthday unlock, interactive moments (balloon-pop photos, a scratch-off secret message, a promise wheel, and a recipient reply with emoji, message or voice note), and a downloadable keepsake.
+- Included in every film: Up to 25 photos, a browser-recorded voice note (up to 2 minutes), and a self-typing letter with optional AI letter drafting (up to 3 drafts), plus a recipient reply. Birthday films add all 4 themes, an optional birthday-day unlock (otherwise the link stays always open; there is no recipient-time-zone midnight unlock), balloon-pop photos, a scratch-off secret message, a promise wheel and a downloadable keepsake. Sorry, Valentine and anniversary films are their own experiences with a sealed envelope, a memories scrapbook and a gift-box secret/promise, and their links stay always open.
 - Link Validity & Privacy: Private, unlisted URL active for 365 days from sealing; no app download or recipient account required; gift pages use `noindex, nofollow` and `X-Robots-Tag: noindex, nofollow`.
 - Support & Official Channels: support@wishmint.in (24–48 business hours), https://www.instagram.com/thewishmint, https://www.youtube.com/@thewishmint
 - WhatsApp Orders: You can also order a birthday surprise film on WhatsApp at https://wa.me/919795381078 — send your photos, voice note and letter in the chat.
