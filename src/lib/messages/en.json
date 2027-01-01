@@ -483,6 +483,13 @@
         "prompt3": "What do you want them to remember on a hard day?",
         "voiceIntro": "Optional. Up to 2 minutes. Say the thing you keep meaning to say.",
         "letterPlaceholder": "No occasion, no reason — just the words..."
+      },
+      "valentine": {
+        "prompt1": "How did you first meet — what do you still remember about that moment?",
+        "prompt2": "What's your sweetest memory together, the one you keep replaying?",
+        "prompt3": "What's the one thing in your heart you have never said out loud?",
+        "voiceIntro": "Optional. Up to 2 minutes. Say it in your own voice — the question lands differently when they hear you ask it.",
+        "letterPlaceholder": "Write the words from your heart, ending with your big question..."
       }
     }
   },

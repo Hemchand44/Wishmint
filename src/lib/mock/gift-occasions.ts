@@ -1,8 +1,7 @@
 // ============================================================
-// Static sorry demo film.
-// Served without a DB record at /p/sorry-demo so the whole
-// sorry experience can be previewed
-// before any real film is sealed.
+// Static occasion demo films (sorry + valentine).
+// Served without DB records at /p/sorry-demo and /p/valentine-demo
+// so the whole experience can be previewed before any real film is sealed.
 // ============================================================
 
 import type { MockGift } from "./gift-aarav";
@@ -51,3 +50,47 @@ Take your time. I am here.`,
   ],
 };
 
+
+const valentineDemoPhotos = [
+  { id: "val-p1", src: "/demo/aarav-1.jpg", caption: "Pehli mulaqat wali shaam", tiltSeed: 3.2 },
+  { id: "val-p2", src: "/demo/aarav-2.jpg", caption: "Tumhaari woh hasi", tiltSeed: -4.7 },
+  { id: "val-p3", src: "/demo/aarav-3.jpg", caption: "Hum, har pyaare din", tiltSeed: 2.1 },
+];
+
+export const giftValentineDemo: MockGift = {
+  id: "mock-valentine-demo",
+  recipientName: "Priya",
+  relationship: "Girlfriend",
+  tone: "romantic",
+  occasion: "valentine",
+  theme: "rose-gold",
+  coverPhoto: "/demo/aarav-1.jpg",
+  coverPhotoDesktop: "/demo/aarav-1.jpg",
+  coverPhotoMobile: "/demo/aarav-1.jpg",
+  photos: valentineDemoPhotos,
+  hasVoiceNote: false,
+  letter: `Priya,
+
+Pehli baar jab tumse mila tha, tab nahi socha tha ki ek din tum meri har khushi ki wajah ban jaogi. Tumhaare saath bitaaya har chhota pal — woh chai, woh lambi baatein, tumhaari woh hasi — ab meri sabse badi daulat hai.
+
+Kuch baatein dil mein kabse thi, bas kehne ki himmat aaj hui hai. Tum sirf meri pasand nahi ho, tum woh sukoon ho jo har din chahiye.
+
+Bas ek sawaal hai, jo agle pal mein poochhne wala hoon. Jawaab dil se dena.`,
+  lang: "en",
+  finaleMessage: "Be My Valentine, Priya",
+  secretMessage:
+    "A little secret — har din tumhaare saath hi Valentine lagta hai. 💗",
+  promiseOptions: [
+    "Har Sunday tumhaari pasand ki chai",
+    "Ek lambi walk, sirf hum dono",
+    "Tumhaari favourite jagah, meri treat",
+    "Phone-free ek poori shaam",
+    "Har din ek chhoti si wajah muskurane ki",
+    "Tum choose karo, plan mera",
+  ],
+  memories: [
+    "Kuch baatein dil mein kabse thi, bas kehne ki himmat aaj hui hai. Tumhaari muskurahat meri sabse pyaari aadat ban gayi hai. 💗",
+    "Ye chhoti chhoti yaadein hi hain jo har din ko khaas bana deti hain. 🌸",
+    "Ab officially — tum meri Valentine ho. Ye pal hamesha yaad rahega. 🤗🌸",
+  ],
+};

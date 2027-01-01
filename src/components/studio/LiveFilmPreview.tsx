@@ -2,7 +2,7 @@
 
 // ============================================================
 // Birthday Film — Gift Studio: Live Film Preview
-// Renders the REAL film (StoryStage, or SorryFilm for sorry) with draft data converted to a
+// Renders the REAL film (StoryStage, SorryFilm, or ValentineFilm) with draft data converted to a
 // FilmGift. What the sender sees is what the recipient gets.
 // ============================================================
 
@@ -14,6 +14,11 @@ import { StoryStage } from "@/components/film/story/StoryStage";
 // Sorry preview loads the sorry scenes only when sorry is chosen.
 const SorryFilm = dynamic(
   () => import("@/components/film/SorryFilm").then((m) => m.SorryFilm),
+  { ssr: false }
+);
+// Valentine preview loads the valentine scenes only when valentine is chosen.
+const ValentineFilm = dynamic(
+  () => import("@/components/film/ValentineFilm").then((m) => m.ValentineFilm),
   { ssr: false }
 );
 import type { SceneId } from "@/components/film/story/types";
@@ -34,6 +39,8 @@ export function LiveFilmPreview({ startAt }: LiveFilmPreviewProps) {
     >
       {draft.occasion === "sorry" ? (
         <SorryFilm gift={gift} />
+      ) : draft.occasion === "valentine" ? (
+        <ValentineFilm gift={gift} />
       ) : (
         <StoryStage gift={gift} mode="preview" startAt={startAt} embedded />
       )}
