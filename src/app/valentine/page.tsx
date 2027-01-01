@@ -7,12 +7,14 @@ import { nyHand, nyScript } from "../new-year/fonts";
 const PAGE_PATH = "/valentine";
 const HERO_IMAGE = "/valentine/hero.webp";
 
-const pageDescription = "Create a free Valentine surprise link in seconds: they fill a heart, pop five reasons, scratch a secret and read your letter. No sign-up, no payment.";
+const pageDescription = "Free Valentine surprise link + free Valentine film: up to 25 photos, a voice note and a letter, no payment. Send a heart they fill with petals.";
 
 export const metadata: Metadata = {
-  title: "Free Valentine Surprise Link — A Heart They Fill With Petals",
+  title: "Free Valentine Surprise Link & Free Valentine Film",
   keywords: [
     "valentine surprise",
+    "free valentine film",
+    "valentine film with photos and voice",
     "free valentine gift online",
     "valentine wish link",
     "online valentine card free",
@@ -24,7 +26,7 @@ export const metadata: Metadata = {
   description: pageDescription,
   alternates: { canonical: PAGE_PATH },
   openGraph: buildOpenGraph({
-    title: "Free Valentine Surprise Link | WishMint",
+    title: "Free Valentine Surprise Link & Free Valentine Film | WishMint",
     description: pageDescription,
     url: PAGE_PATH,
     images: [
@@ -38,7 +40,7 @@ export const metadata: Metadata = {
     ],
   }),
   twitter: buildTwitterCard({
-    title: "Free Valentine Surprise Link | WishMint",
+    title: "Free Valentine Surprise Link & Free Valentine Film | WishMint",
     description: pageDescription,
     images: [HERO_IMAGE],
   }),
@@ -49,6 +51,10 @@ const faqs = [
   {
     q: "Is the Valentine surprise really free?",
     a: "Yes, completely free. There is no sign-up and no payment. Add your name, their name and a small message if you like, then share the link on WhatsApp or anywhere else.",
+  },
+  {
+    q: "Can I make a free Valentine film with photos and voice?",
+    a: "Yes. In WishMint Studio you can make a free Valentine film from up to 25 of your photos, a two-minute voice note and a letter, ending with a 'Will you be my Valentine?' finale. It is sealed in a private link that stays active for 365 days, with no payment.",
   },
   {
     q: "What does my partner see when they open the link?",
@@ -83,7 +89,7 @@ const jsonLd = {
       "@type": "WebPage",
       "@id": `https://wishmint.in${PAGE_PATH}#webpage`,
       url: `https://wishmint.in${PAGE_PATH}`,
-      name: "Free Valentine Surprise Link",
+      name: "Free Valentine Surprise Link & Free Valentine Film",
       description: pageDescription,
       isPartOf: { "@id": "https://wishmint.in/#website" },
     },
@@ -230,6 +236,47 @@ export default function ValentinePage() {
               <li>A promise they pick, then your letter as the finale</li>
               <li>A reply back to you, plus a free “send one back” button</li>
             </ul>
+          </section>
+
+          <section
+            style={{
+              marginTop: 44,
+              background: "rgba(255,255,255,0.65)",
+              border: "1px solid rgba(184,58,110,0.25)",
+              borderRadius: 24,
+              padding: "28px 24px",
+            }}
+          >
+            <h2
+              style={{
+                fontFamily: "var(--ny-script), cursive",
+                fontSize: 38,
+                fontWeight: 700,
+                margin: "0 0 12px",
+              }}
+            >
+              Want the full film? It&rsquo;s free
+            </h2>
+            <p style={{ lineHeight: 1.7, color: "#6d2444", margin: "0 0 16px" }}>
+              Go beyond the link: make a free Valentine film from up to 25 of
+              your photos, a two-minute voice note and a letter, ending with a
+              &ldquo;Will you be my Valentine?&rdquo; finale. No payment — the
+              private film link stays active for 365 days.
+            </p>
+            <Link
+              href="/studio?occasion=valentine"
+              style={{
+                display: "inline-block",
+                background: "#b83a6e",
+                color: "#fff",
+                fontWeight: 700,
+                textDecoration: "none",
+                padding: "12px 22px",
+                borderRadius: 999,
+              }}
+            >
+              Make the free Valentine film
+            </Link>
           </section>
 
           <section style={{ marginTop: 44 }}>
