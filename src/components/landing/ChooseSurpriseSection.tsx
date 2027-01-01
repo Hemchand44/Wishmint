@@ -4,9 +4,7 @@
  * Layout is 3 + 3: paid row (birthday film, sorry film, anniversary
  * surprise) over free row (free valentine film, free New Year, free
  * message generator) — one Valentine card only. The anniversary card
- * links to the /anniversary-surprise page, not Studio: the anniversary
- * film does not exist in Studio yet, so sending users there would
- * strand them.
+ * links straight to the anniversary Studio occasion.
  * Server component, lazy-loaded card images, no client JS.
  */
 
@@ -164,10 +162,10 @@ const CARDS: ServiceCard[] = [
     alt: "Sad cute panda holding an apology letter among pink flowers",
   },
   {
-    title: "Anniversary Surprise",
+    title: "Anniversary Film",
     line: "Your year together in one private film link, from your photos and voice.",
-    href: "/anniversary-surprise",
-    cta: "See anniversary surprise",
+    href: "/studio?occasion=anniversary",
+    cta: "Make anniversary film",
     image: "/service-cards/card-anniversary-couple.webp",
     alt: "Happy couple looking at polaroid photos of their memories among roses and fairy lights",
   },

@@ -1,7 +1,8 @@
 // ============================================================
 // WishMint — Occasion Config
 // One film engine, several occasions. Birthday is the original;
-// sorry + valentine have their own scenes (SorryFilm / ValentineFilm,
+// sorry, valentine + anniversary have their own scenes (SorryFilm /
+// ValentineFilm / AnniversaryFilm,
 // lazy-loaded) (never "Happy Birthday" outside birthday).
 // Values are plain strings in the DB (Gift.occasion), validated here.
 // ============================================================
@@ -11,9 +12,10 @@ export type OccasionId = "birthday" | "anniversary" | "sorry" | "valentine" | "j
 export const DEFAULT_OCCASION: OccasionId = "birthday";
 
 // Only occasions with a real, distinct film are offered in Studio.
-// Anniversary / just-because definitions stay for later, but they are
-// not selectable until their own films exist.
-export const OCCASION_ORDER: OccasionId[] = ["birthday", "sorry", "valentine"];
+// Just-because stays defined for later, but is not selectable until
+// its own film exists. Anniversary is a paid film (free: false),
+// like birthday/sorry; only Valentine is free.
+export const OCCASION_ORDER: OccasionId[] = ["birthday", "sorry", "valentine", "anniversary"];
 
 export interface OccasionDefinition {
   id: OccasionId;
@@ -60,14 +62,14 @@ export const OCCASIONS: Record<OccasionId, OccasionDefinition> = {
   anniversary: {
     id: "anniversary",
     label: "Anniversary",
-    hint: "Us, another year",
+    hint: "Ek saal, aur har din tum",
     finaleGreeting: "Happy anniversary,",
     finaleGreetingHi: "सालगिरह मुबारक हो,",
     keepsakeLine: "Happy Anniversary",
     filmNoun: "An anniversary film",
     defaultSecret:
       "A little secret — I would choose you again, in every lifetime, on every ordinary day.",
-    replayLabel: "Watch the glow again",
+    replayLabel: "START AGAIN",
     hasCandles: false,
     hasBirthdayDate: false,
     free: false,

@@ -3,8 +3,7 @@ import { RecipientLandingPage } from "@/components/landing/RecipientLandingPage"
 import { buildOpenGraph, buildTwitterCard } from "@/lib/seo";
 
 const PAGE_PATH = "/anniversary-surprise";
-const pageDescription =
-  "An anniversary surprise made from your own memories: turn up to 25 photos, a two-minute voice note and a letter into a private interactive WishMint film for ₹49. Balloon-pop photos, a secret scratch message, a promise wheel and a voice reply back — perfect when you are celebrating from different cities.";
+const pageDescription = "Anniversary surprise from your own memories: 25 photos, your voice and a letter in a private interactive film for ₹49, even from different cities.";
 
 const heroImage = {
   url: "/blog-images/anniversary-surprise.webp",
@@ -37,15 +36,16 @@ export default function Page() {
     <RecipientLandingPage
       data={{
         path: PAGE_PATH,
+        studioHref: "/studio?occasion=anniversary",
         overline: "Anniversary surprise",
         heading: "An anniversary surprise made from the years you have lived together",
-        lede: "Flowers wilt and a forwarded wish is forgotten by evening. WishMint turns your favourite photos together, your voice and a letter into a private anniversary film your partner opens from one link — popping balloons to reveal your memories, scratching a secret message, spinning a promise wheel, and replying to you with a voice note. It works whether you are in the same room or celebrating your anniversary from different cities.",
+        lede: "Flowers wilt and a forwarded wish is forgotten by evening. WishMint turns your favourite photos together, your voice and a letter into a private anniversary film your partner opens from one link — opening a sealed envelope, scrolling a scrapbook of your memories, tapping a gift box for a secret line, and replying to you at the end. It works whether you are in the same room or celebrating your anniversary from different cities.",
         heroImage: { src: heroImage.url, alt: heroImage.alt },
         ideasHeading: "What to put in your anniversary film",
         ideas: [
           {
             title: "Your story, year by year",
-            text: "Up to 25 photos — the first trip, the wedding day, the silly selfies only you two understand — developing one by one like Polaroids.",
+            text: "Up to 25 photos — the first trip, the wedding day, the silly selfies only you two understand — in a memories scrapbook of tilted Polaroids, one by one.",
           },
           {
             title: "Your voice, saying it again",
@@ -53,11 +53,11 @@ export default function Page() {
           },
           {
             title: "A secret only for them",
-            text: "Hide a scratch-off secret message inside the film — an inside joke, a confession, or the plan for your next trip together.",
+            text: "Hide a secret line inside the gift box in the film — an inside joke, a confession, or the plan for your next trip together.",
           },
           {
-            title: "A promise they win",
-            text: "Add your own promises to the Promise Wheel — a long hug, their favourite dessert, a weekend with phones off — and let them spin to win one.",
+            title: "A promise for the coming year",
+            text: "Add your own promise — a long hug, their favourite dessert, a weekend with phones off — and it appears with the secret in the gift box.",
           },
         ],
         faqs: [
@@ -71,7 +71,7 @@ export default function Page() {
           },
           {
             q: "Is WishMint only for birthdays?",
-            a: "The film itself — your photos, voice note, letter and the interactive moments — works for any occasion, including anniversaries. The one birthday-specific option is the birthday-day unlock: tick it and a film unlocks on the recipient's birthday day. For an anniversary, simply leave it unticked and the link stays always open.",
+            a: "No. WishMint has a dedicated anniversary film — its own experience with a sealed envelope, a memories scrapbook and a Happy Anniversary finale, not a birthday film with changed words. There is no unlock question for anniversaries; the link stays always open.",
           },
           {
             q: "How long does the private link stay active?",
@@ -79,7 +79,7 @@ export default function Page() {
           },
           {
             q: "Can my partner reply to the film?",
-            a: "Yes. At the end they can send back an emoji, a short message or a voice note, and you get an email notification when they reply.",
+            a: "Yes. At the end they can send back an emoji or a short message, and you get an email notification when they reply.",
           },
           {
             q: "How much does it cost?",

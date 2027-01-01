@@ -7,8 +7,7 @@ import { nyHand, nyScript } from "../new-year/fonts";
 const PAGE_PATH = "/valentine";
 const HERO_IMAGE = "/valentine/hero.webp";
 
-const pageDescription =
-  "Create a free Valentine surprise link in seconds — they open an envelope, fill a heart, pop five reasons, scratch a secret and read your letter. Add both names, share on WhatsApp. No sign-up, no payment.";
+const pageDescription = "Create a free Valentine surprise link in seconds: they fill a heart, pop five reasons, scratch a secret and read your letter. No sign-up, no payment.";
 
 export const metadata: Metadata = {
   title: "Free Valentine Surprise Link — A Heart They Fill With Petals",
