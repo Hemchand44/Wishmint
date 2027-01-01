@@ -39,7 +39,7 @@ export default function Page() {
         studioHref: "/studio?occasion=sorry",
         overline: "Sorry surprise",
         heading: "Say sorry in a way they can actually feel",
-        lede: "A copied sorry message for your girlfriend or boyfriend gets read once and forgotten. A real apology names what you did, shows you understand how it felt, and says what will change. WishMint lets you say all of that properly: your photos together, your own voice, and a letter, sealed inside a private film they open from one link \u2014 popping balloons to reveal your memories, scratching a secret message, and replying to you with a voice note when they are ready. No pressure, no \u2018sorry, but\u2019 \u2014 just your words, kept safe for them to open in their own time.",
+        lede: "A copied sorry message for your girlfriend or boyfriend gets read once and forgotten. A real apology names what you did, shows you understand how it felt, and says what will change. WishMint lets you say all of that properly: your photos together, your own voice, and a letter, sealed inside a private film they open from one link \u2014 scrolling a scrapbook of your memories, tapping a gift box for your secret line and promise, and replying to you when they are ready. No pressure, no \u2018sorry, but\u2019 \u2014 just your words, kept safe for them to open in their own time.",
         heroImage: { src: heroImage.url, alt: heroImage.alt },
         ideasHeading: "What to put in your sorry film",
         ideas: [
@@ -57,7 +57,7 @@ export default function Page() {
           },
           {
             title: "A promise they can hold you to",
-            text: "Hide what will change in the scratch-off secret message, or add small real promises to the Promise Wheel \u2014 and then actually keep them. A surprise can follow a sorry; it can never replace one.",
+            text: "Hide what will change as the secret line inside the gift box, and add the promise that goes with it \u2014 and then actually keep them. A surprise can follow a sorry; it can never replace one.",
           },
         ],
         faqs: [
@@ -71,7 +71,7 @@ export default function Page() {
           },
           {
             q: "Is WishMint only for birthdays?",
-            a: "The film itself \u2014 your photos, voice note, letter and the interactive moments \u2014 works for any occasion, including saying sorry. The one birthday-specific option is the birthday-day unlock: tick it and a film unlocks on the recipient\u2019s birthday day. For a sorry surprise, simply leave it unticked and the link stays always open.",
+            a: "No. WishMint has a dedicated sorry film \u2014 its own experience with a sealed envelope, a memories scrapbook, a gift-box secret and a hug finale, not a birthday film with changed words. There is no unlock question for sorry films; the link stays always open.",
           },
           {
             q: "How long does the private link stay active?",
