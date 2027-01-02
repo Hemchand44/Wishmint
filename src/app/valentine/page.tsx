@@ -8,12 +8,13 @@ const STUDIO_PATH = "/studio?occasion=valentine";
 const HERO_IMAGE = "/valentine/hero.webp";
 
 const pageDescription =
-  "Make a free Valentine film from up to 25 photos, a voice note and a letter. It ends with the big question — no payment, private link for 365 days.";
+  "Send a free Valentine surprise link: make a film from 25 photos, a voice note and a letter, ending with 'Will you be my Valentine?' No payment, 365 days.";
 
 export const metadata: Metadata = {
-  title: "Free Valentine Film With Photos, Voice & Letter",
+  title: "Free Valentine Surprise Link & Film With Photos",
   keywords: [
     "free valentine film",
+    "free valentine surprise link",
     "valentine film with photos and voice",
     "will you be my valentine link",
     "valentine surprise for girlfriend",
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
   description: pageDescription,
   alternates: { canonical: PAGE_PATH },
   openGraph: buildOpenGraph({
-    title: "Free Valentine Film With Photos, Voice & Letter | WishMint",
+    title: "Free Valentine Surprise Link & Film With Photos | WishMint",
     description: pageDescription,
     url: PAGE_PATH,
     images: [
@@ -41,7 +42,7 @@ export const metadata: Metadata = {
     ],
   }),
   twitter: buildTwitterCard({
-    title: "Free Valentine Film With Photos, Voice & Letter | WishMint",
+    title: "Free Valentine Surprise Link & Film With Photos | WishMint",
     description: pageDescription,
     images: [HERO_IMAGE],
   }),
@@ -52,6 +53,10 @@ const faqs = [
   {
     q: "Can I make a free Valentine film with photos and voice?",
     a: "Yes. In WishMint Studio you can make a free Valentine film from up to 25 of your photos, a two-minute voice note and a letter, ending with a 'Will you be my Valentine?' finale. It is sealed in a private link that stays active for 365 days, with no payment.",
+  },
+  {
+    q: "Can I send a free 'Will you be my Valentine' link?",
+    a: "Yes. Make the free Valentine film in Studio and you get a private surprise link to send on WhatsApp or anywhere. Your partner opens it in their phone browser — photos, your voice and your letter play through, and it ends by asking 'Will you be my Valentine?' with a reply option. No payment and no app for them.",
   },
   {
     q: "Is the Valentine film really free?",
@@ -90,7 +95,7 @@ const jsonLd = {
       "@type": "WebPage",
       "@id": `https://wishmint.in${PAGE_PATH}#webpage`,
       url: `https://wishmint.in${PAGE_PATH}`,
-      name: "Free Valentine Film With Photos, Voice & Letter",
+      name: "Free Valentine Surprise Link & Film With Photos",
       description: pageDescription,
       isPartOf: { "@id": "https://wishmint.in/#website" },
     },
