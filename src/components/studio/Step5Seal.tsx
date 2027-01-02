@@ -486,6 +486,7 @@ export function Step5Seal({ onBack }: Step5Props) {
       recipientName: draft.recipientName,
       relationship: draft.relationship,
       birthdayDate: draft.birthdayDate,
+      anniversaryDate: draft.anniversaryDate,
       occasion: draft.occasion,
       tone: draft.tone,
     });
@@ -493,6 +494,7 @@ export function Step5Seal({ onBack }: Step5Props) {
       step1Errors.recipientName ||
       step1Errors.relationship ||
       step1Errors.birthdayDate ||
+      step1Errors.anniversaryDate ||
       step1Errors.tone;
     if (firstStep1Error) {
       setSealError(true);
@@ -555,6 +557,10 @@ export function Step5Seal({ onBack }: Step5Props) {
       birthdayDate: OCCASIONS[draft.occasion].hasBirthdayDate
         ? draft.birthdayDate || null
         : null,
+      anniversaryDate:
+        OCCASIONS[draft.occasion].dateField === "anniversary"
+          ? draft.anniversaryDate || null
+          : null,
       occasion: draft.occasion,
       tone: draft.tone,
       memory1: draft.memory1,

@@ -20,6 +20,7 @@ export interface Step1Errors {
   recipientName?: string;
   relationship?: string;
   birthdayDate?: string;
+  anniversaryDate?: string;
   tone?: string;
 }
 
@@ -73,6 +74,21 @@ export function validateBirthdayDate(val: unknown): string | null {
   const d = new Date(`${val.trim()}T00:00:00.000Z`);
   if (Number.isNaN(d.getTime())) {
     return v.birthdayDateInvalid || "Please enter a valid birthday date.";
+  }
+  return null;
+}
+
+/** Validates anniversary date (optional — empty is fine). */
+export function validateAnniversaryDate(val: unknown): string | null {
+  if (val === undefined || val === null || (typeof val === "string" && !val.trim())) {
+    return null;
+  }
+  if (typeof val !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(val.trim())) {
+    return v.anniversaryDateInvalid || "Please enter a valid anniversary date.";
+  }
+  const d = new Date(`${val.trim()}T00:00:00.000Z`);
+  if (Number.isNaN(d.getTime())) {
+    return v.anniversaryDateInvalid || "Please enter a valid anniversary date.";
   }
   return null;
 }
@@ -260,6 +276,7 @@ export function validateStep1(data: {
   recipientName?: string;
   relationship?: string;
   birthdayDate?: string;
+  anniversaryDate?: string;
   occasion?: OccasionId | string | null;
   tone?: string | null;
 }): Step1Errors {
@@ -275,6 +292,11 @@ export function validateStep1(data: {
   if (OCCASIONS[occasion].hasBirthdayDate) {
     const bdayErr = validateBirthdayDate(data.birthdayDate);
     if (bdayErr) errors.birthdayDate = bdayErr;
+  }
+  // Anniversary date is optional; sorry/valentine ask for no date at all.
+  if (OCCASIONS[occasion].dateField === "anniversary") {
+    const annErr = validateAnniversaryDate(data.anniversaryDate);
+    if (annErr) errors.anniversaryDate = annErr;
   }
 
   const toneErr = validateTone(data.tone);

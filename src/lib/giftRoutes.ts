@@ -20,6 +20,7 @@ import {
     validateRecipientName,
     validateRelationship,
     validateBirthdayDate,
+    validateAnniversaryDate,
     validateOccasion,
     validateTone,
     validateMemory1,
@@ -165,6 +166,7 @@ interface ValidatedGiftFields {
     recipientName: string;
     relationship: string;
     birthdayDate: Date | null;
+    anniversaryDate: Date | null;
     occasion: OccasionId;
     tone: string;
     memory1: string;
@@ -200,14 +202,20 @@ function parseAndValidateGiftFields(
     if (occasionError) return { ok: false, response: bad(occasionError) };
     const occasion = asOccasion(body.occasion);
 
-    // Birthday date is required only for the birthday occasion; other
-    // occasions (anniversary / sorry / just because) store no date.
+    // Birthday date is required only for the birthday occasion.
+    // Anniversary date is optional. Sorry/valentine ask for no date.
     let birthdayDate: Date | null = null;
     if (OCCASIONS[occasion].hasBirthdayDate) {
         const birthdayError = validateBirthdayDate(body.birthdayDate);
         if (birthdayError) return { ok: false, response: bad(birthdayError) };
         birthdayDate = isoDate(body.birthdayDate) ?? null;
         if (!birthdayDate) return { ok: false, response: bad("Birthday date is required") };
+    }
+    let anniversaryDate: Date | null = null;
+    if (OCCASIONS[occasion].dateField === "anniversary") {
+        const anniversaryError = validateAnniversaryDate(body.anniversaryDate);
+        if (anniversaryError) return { ok: false, response: bad(anniversaryError) };
+        anniversaryDate = isoDate(body.anniversaryDate) ?? null;
     }
 
     const letterError = validateLetter(body.letter);
@@ -303,6 +311,7 @@ function parseAndValidateGiftFields(
             recipientName,
             relationship,
             birthdayDate,
+            anniversaryDate,
             occasion,
             tone,
             memory1,
@@ -374,7 +383,7 @@ export async function handleCreateGift(request: Request, deps?: GiftRouteDeps) {
                 } catch (e) {
                     if (!isMissingColumn(e)) throw e;
                     // Activity columns not migrated yet — create without them.
-                    const { secretMessage: _s, promiseOptions: _p, occasion: _o, ...legacy } = createData;
+                    const { secretMessage: _s, promiseOptions: _p, occasion: _o, anniversaryDate: _a, ...legacy } = createData;
                     void _s; void _p; void _o;
                     await db.gift.create({ data: legacy });
                 }
@@ -458,7 +467,7 @@ export async function handleUpdateGift(
             });
         } catch (e) {
             if (!isMissingColumn(e)) throw e;
-            const { secretMessage: _s, promiseOptions: _p, occasion: _o, ...legacy } = validated.data;
+            const { secretMessage: _s, promiseOptions: _p, occasion: _o, anniversaryDate: _a, ...legacy } = validated.data;
             void _s; void _p; void _o;
             await db.gift.update({ where: { id: gift.id }, data: legacy });
         }

@@ -25,6 +25,7 @@ model Gift {
   recipientName        String    @default("")
   relationship         String    @default("")
   birthdayDate         DateTime? @db.Date
+  anniversaryDate      DateTime? @db.Date
   occasion             String    @default("birthday") // "birthday" | "anniversary" | "sorry" | "just-because"
   tone                 String?
   memory1              String    @default("")

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { DraftProvider } from "@/lib/studio/DraftContext";
 
 export const metadata: Metadata = {
   title: "Create a Digital Surprise | WishMint Studio",
@@ -12,5 +11,5 @@ export default function StudioLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <DraftProvider>{children}</DraftProvider>;
+  return <>{children}</>;
 }

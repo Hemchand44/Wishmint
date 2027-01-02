@@ -27,6 +27,7 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
   const nameInputRef = useRef<HTMLInputElement>(null);
   const relInputRef = useRef<HTMLInputElement>(null);
   const birthdayInputRef = useRef<HTMLInputElement>(null);
+  const anniversaryInputRef = useRef<HTMLInputElement>(null);
   const toneGroupRef = useRef<HTMLDivElement>(null);
 
   const [touched, setTouched] = useState(false);
@@ -36,6 +37,7 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
     recipientName: draft.recipientName,
     relationship: draft.relationship,
     birthdayDate: draft.birthdayDate,
+    anniversaryDate: draft.anniversaryDate,
     occasion: draft.occasion,
     tone: draft.tone,
   });
@@ -44,6 +46,7 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
     errors.recipientName ||
       errors.relationship ||
       errors.birthdayDate ||
+      errors.anniversaryDate ||
       errors.tone
   );
 
@@ -65,6 +68,10 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
     }
     if (errors.birthdayDate) {
       birthdayInputRef.current?.focus();
+      return;
+    }
+    if (errors.anniversaryDate) {
+      anniversaryInputRef.current?.focus();
       return;
     }
     if (errors.tone) {
@@ -225,6 +232,36 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
 
       )}
 
+      {/* Anniversary date — anniversary occasion only, optional.
+          Sorry and Valentine ask for no date at all. */}
+      {OCCASIONS[draft.occasion].dateField === "anniversary" && (
+      <div className="field-group">
+        <label htmlFor="anniversary-date" className="field-label">
+          When is your anniversary?{" "}
+          <span className="field-optional">(optional)</span>
+        </label>
+        <input
+          ref={anniversaryInputRef}
+          id="anniversary-date"
+          type="date"
+          value={draft.anniversaryDate}
+          onChange={(e) =>
+            dispatch({ type: "SET_ANNIVERSARY_DATE", date: e.target.value })
+          }
+          className={`studio-input${touched && errors.anniversaryDate ? shakeClass : ""}`}
+          aria-invalid={touched && !!errors.anniversaryDate ? "true" : undefined}
+          aria-describedby={
+            touched && errors.anniversaryDate ? "anniversary-date-error" : undefined
+          }
+        />
+        {touched && errors.anniversaryDate && (
+          <p id="anniversary-date-error" role="alert" className="step-error">
+            {errors.anniversaryDate}
+          </p>
+        )}
+      </div>
+      )}
+
       {/* Tone picker */}
       <div
         ref={toneGroupRef}
@@ -270,7 +307,8 @@ export function Step1WhoIsThisFor({ onNext }: Step1Props) {
             role={
               !errors.recipientName &&
               !errors.relationship &&
-              !errors.birthdayDate
+              !errors.birthdayDate &&
+              !errors.anniversaryDate
                 ? "alert"
                 : undefined
             }
