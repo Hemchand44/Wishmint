@@ -15,19 +15,29 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function StudioPage({
+async function StudioWithOccasion({
   searchParams,
 }: {
   searchParams: Promise<{ occasion?: string }>;
 }) {
   const { occasion } = await searchParams;
   return (
+    <DraftProvider initialOccasion={isOccasionId(occasion) ? occasion : undefined}>
+      <StudioShell />
+    </DraftProvider>
+  );
+}
+
+export default function StudioPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ occasion?: string }>;
+}) {
+  return (
     <div data-surface="blush">
-      <DraftProvider initialOccasion={isOccasionId(occasion) ? occasion : undefined}>
-        <Suspense>
-          <StudioShell />
-        </Suspense>
-      </DraftProvider>
+      <Suspense>
+        <StudioWithOccasion searchParams={searchParams} />
+      </Suspense>
     </div>
   );
 }
