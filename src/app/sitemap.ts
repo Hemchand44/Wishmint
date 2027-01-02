@@ -27,7 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: `${BASE_URL}`,
-      lastModified: LAST_MODIFIED,
+      lastModified: new Date("2027-01-01T00:00:00.000Z"),
       changeFrequency: "weekly",
       priority: 1.0,
     },
@@ -43,7 +43,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       "/birthday-surprise-for-best-friend",
     ].map((path) => ({
       url: `${BASE_URL}${path}`,
-      lastModified: new Date("2026-12-27T00:00:00.000Z"),
+      lastModified: new Date("2026-12-31T00:00:00.000Z"),
       changeFrequency: "monthly" as const,
       priority: 0.9,
     })),
@@ -61,19 +61,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${BASE_URL}/anniversary-surprise`,
-      lastModified: new Date("2026-12-31T00:00:00.000Z"),
+      lastModified: new Date("2027-01-01T00:00:00.000Z"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
       url: `${BASE_URL}/sorry-surprise`,
-      lastModified: new Date("2026-12-31T00:00:00.000Z"),
+      lastModified: new Date("2027-01-01T00:00:00.000Z"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
       url: `${BASE_URL}/valentine`,
-      lastModified: new Date("2027-01-01T00:00:00.000Z"),
+      lastModified: new Date("2027-01-02T00:00:00.000Z"),
       changeFrequency: "monthly",
       priority: 0.9,
     },
