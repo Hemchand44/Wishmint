@@ -39,6 +39,8 @@ export interface OccasionDefinition {
   hasCandles: boolean;
   /** Whether a date + birthday-day unlock applies */
   hasBirthdayDate: boolean;
+  /** Which date Step 1 asks for: birthday, anniversary (optional), or none */
+  dateField: "birthday" | "anniversary" | null;
   /** Free films seal without payment (Valentine, Hemchand's decision 1 Jan 2027) */
   free: boolean;
 }
@@ -57,6 +59,7 @@ export const OCCASIONS: Record<OccasionId, OccasionDefinition> = {
     replayLabel: "Celebrate again",
     hasCandles: true,
     hasBirthdayDate: true,
+    dateField: "birthday",
     free: false,
   },
   anniversary: {
@@ -72,6 +75,7 @@ export const OCCASIONS: Record<OccasionId, OccasionDefinition> = {
     replayLabel: "START AGAIN",
     hasCandles: false,
     hasBirthdayDate: false,
+    dateField: "anniversary",
     free: false,
   },
   sorry: {
@@ -87,6 +91,7 @@ export const OCCASIONS: Record<OccasionId, OccasionDefinition> = {
     replayLabel: "Read it again",
     hasCandles: false,
     hasBirthdayDate: false,
+    dateField: null,
     free: false,
   },
   valentine: {
@@ -102,6 +107,7 @@ export const OCCASIONS: Record<OccasionId, OccasionDefinition> = {
     replayLabel: "Feel it again",
     hasCandles: false,
     hasBirthdayDate: false,
+    dateField: null,
     free: true,
   },
   "just-because": {
@@ -117,6 +123,7 @@ export const OCCASIONS: Record<OccasionId, OccasionDefinition> = {
     replayLabel: "Feel it again",
     hasCandles: false,
     hasBirthdayDate: false,
+    dateField: null,
     free: false,
   },
 };

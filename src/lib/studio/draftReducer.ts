@@ -12,6 +12,7 @@ export type DraftAction =
   | { type: "SET_RECIPIENT_NAME"; name: string }
   | { type: "SET_RELATIONSHIP"; relationship: string }
   | { type: "SET_BIRTHDAY_DATE"; date: string }
+  | { type: "SET_ANNIVERSARY_DATE"; date: string }
   | { type: "SET_OCCASION"; occasion: OccasionId }
   | {
       type: "SET_COVER_PHOTO";
@@ -56,6 +57,8 @@ export function draftReducer(state: DraftState, action: DraftAction): DraftState
       return { ...state, relationship: action.relationship };
     case "SET_BIRTHDAY_DATE":
       return { ...state, birthdayDate: action.date };
+    case "SET_ANNIVERSARY_DATE":
+      return { ...state, anniversaryDate: action.date };
     case "SET_OCCASION":
       // Non-birthday occasions have no birthday date or scheduled unlock.
       return {

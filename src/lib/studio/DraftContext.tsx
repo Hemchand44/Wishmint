@@ -18,7 +18,7 @@ import {
 import { DraftState, EMPTY_DRAFT, toPersistedDraft, fromPersistedDraft } from "./draftTypes";
 import { DraftAction, draftReducer } from "./draftReducer";
 import type { StorageLike } from "./pendingGift";
-import { isOccasionId } from "@/lib/config/occasions";
+import { isOccasionId, type OccasionId } from "@/lib/config/occasions";
 
 export const DRAFT_STORAGE_KEY = "bf_studio_draft_v1";
 const EMPTY_PERSISTED_JSON = JSON.stringify(toPersistedDraft(EMPTY_DRAFT));
@@ -76,9 +76,19 @@ export function clearDraftFromStorage(storage: StorageLike | null = defaultStora
   }
 }
 
-export function DraftProvider({ children }: { children: ReactNode }) {
-  // First render must match the server: always start empty.
-  const [draft, dispatch] = useReducer(draftReducer, EMPTY_DRAFT);
+export function DraftProvider({
+  children,
+  initialOccasion,
+}: {
+  children: ReactNode;
+  initialOccasion?: OccasionId;
+}) {
+  // First render matches the server, which reads ?occasion= itself, so a
+  // deep link never flashes the birthday date field for other occasions.
+  const [draft, dispatch] = useReducer(draftReducer, {
+    ...EMPTY_DRAFT,
+    occasion: initialOccasion ?? EMPTY_DRAFT.occasion,
+  });
   const hydrated = useRef(false);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 

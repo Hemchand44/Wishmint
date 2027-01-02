@@ -32,6 +32,7 @@ export interface DraftState {
   relationship: string;
   occasion: OccasionId;
   birthdayDate: string; // ISO date string "YYYY-MM-DD"
+  anniversaryDate: string; // ISO date, optional, anniversary occasion only
   coverPhoto: string | null;
   coverPhotoDesktop: string | null;
   coverPhotoMobile: string | null;
@@ -66,6 +67,7 @@ export const EMPTY_DRAFT: DraftState = {
   relationship: "",
   occasion: DEFAULT_OCCASION,
   birthdayDate: "",
+  anniversaryDate: "",
   coverPhoto: null,
   coverPhotoDesktop: null,
   coverPhotoMobile: null,
@@ -113,6 +115,10 @@ export function fromPersistedDraft(p: PersistedDraft): DraftState {
     creatorPhone: typeof rest.creatorPhone === "string" ? rest.creatorPhone : "",
     creatorEmail: typeof rest.creatorEmail === "string" ? rest.creatorEmail : "",
     occasion: asOccasion((rest as { occasion?: unknown }).occasion),
+    anniversaryDate:
+      typeof (rest as { anniversaryDate?: unknown }).anniversaryDate === "string"
+        ? ((rest as { anniversaryDate: string }).anniversaryDate)
+        : "",
     secretMessage: typeof rest.secretMessage === "string" ? rest.secretMessage : "",
     promiseOptions: typeof rest.promiseOptions === "string" ? rest.promiseOptions : "",
     photos: [],
